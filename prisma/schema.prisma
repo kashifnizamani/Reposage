@@ -19,6 +19,7 @@ model User {
   githubId     String       @unique
   username     String
   avatarUrl    String?
+  accessToken  String?
   repositories Repository[]
 }
 

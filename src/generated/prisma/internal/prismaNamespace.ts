@@ -896,7 +896,8 @@ export const UserScalarFieldEnum = {
   id: 'id',
   githubId: 'githubId',
   username: 'username',
-  avatarUrl: 'avatarUrl'
+  avatarUrl: 'avatarUrl',
+  accessToken: 'accessToken'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]

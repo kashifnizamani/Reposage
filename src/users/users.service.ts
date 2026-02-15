@@ -20,4 +20,30 @@ export class UsersService {
       where: { githubId },
     });
   }
+
+  async findOrCreateGithubUser(data: {
+    githubId: string;
+    username: string;
+    avatarUrl?: string;
+    accessToken: string;
+  }) {
+    const existing = await this.prisma.user.findUnique({
+      where: { githubId: data.githubId },
+    });
+
+    if (existing) {
+      return this.prisma.user.update({
+        where: { githubId: data.githubId },
+        data: {
+          username: data.username,
+          avatarUrl: data.avatarUrl,
+          accessToken: data.accessToken,
+        },
+      });
+    }
+
+    return this.prisma.user.create({
+      data,
+    });
+  }
 }

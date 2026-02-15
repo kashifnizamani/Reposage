@@ -29,6 +29,7 @@ export type UserMinAggregateOutputType = {
   githubId: string | null
   username: string | null
   avatarUrl: string | null
+  accessToken: string | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -36,6 +37,7 @@ export type UserMaxAggregateOutputType = {
   githubId: string | null
   username: string | null
   avatarUrl: string | null
+  accessToken: string | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -43,6 +45,7 @@ export type UserCountAggregateOutputType = {
   githubId: number
   username: number
   avatarUrl: number
+  accessToken: number
   _all: number
 }
 
@@ -52,6 +55,7 @@ export type UserMinAggregateInputType = {
   githubId?: true
   username?: true
   avatarUrl?: true
+  accessToken?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -59,6 +63,7 @@ export type UserMaxAggregateInputType = {
   githubId?: true
   username?: true
   avatarUrl?: true
+  accessToken?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -66,6 +71,7 @@ export type UserCountAggregateInputType = {
   githubId?: true
   username?: true
   avatarUrl?: true
+  accessToken?: true
   _all?: true
 }
 
@@ -146,6 +152,7 @@ export type UserGroupByOutputType = {
   githubId: string
   username: string
   avatarUrl: string | null
+  accessToken: string | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -174,6 +181,7 @@ export type UserWhereInput = {
   githubId?: Prisma.StringFilter<"User"> | string
   username?: Prisma.StringFilter<"User"> | string
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  accessToken?: Prisma.StringNullableFilter<"User"> | string | null
   repositories?: Prisma.RepositoryListRelationFilter
 }
 
@@ -182,6 +190,7 @@ export type UserOrderByWithRelationInput = {
   githubId?: Prisma.SortOrder
   username?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessToken?: Prisma.SortOrderInput | Prisma.SortOrder
   repositories?: Prisma.RepositoryOrderByRelationAggregateInput
 }
 
@@ -193,6 +202,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   username?: Prisma.StringFilter<"User"> | string
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  accessToken?: Prisma.StringNullableFilter<"User"> | string | null
   repositories?: Prisma.RepositoryListRelationFilter
 }, "id" | "githubId">
 
@@ -201,6 +211,7 @@ export type UserOrderByWithAggregationInput = {
   githubId?: Prisma.SortOrder
   username?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessToken?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -214,6 +225,7 @@ export type UserScalarWhereWithAggregatesInput = {
   githubId?: Prisma.StringWithAggregatesFilter<"User"> | string
   username?: Prisma.StringWithAggregatesFilter<"User"> | string
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  accessToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
 }
 
 export type UserCreateInput = {
@@ -221,6 +233,7 @@ export type UserCreateInput = {
   githubId: string
   username: string
   avatarUrl?: string | null
+  accessToken?: string | null
   repositories?: Prisma.RepositoryCreateNestedManyWithoutOwnerInput
 }
 
@@ -229,6 +242,7 @@ export type UserUncheckedCreateInput = {
   githubId: string
   username: string
   avatarUrl?: string | null
+  accessToken?: string | null
   repositories?: Prisma.RepositoryUncheckedCreateNestedManyWithoutOwnerInput
 }
 
@@ -237,6 +251,7 @@ export type UserUpdateInput = {
   githubId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repositories?: Prisma.RepositoryUpdateManyWithoutOwnerNestedInput
 }
 
@@ -245,6 +260,7 @@ export type UserUncheckedUpdateInput = {
   githubId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repositories?: Prisma.RepositoryUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
@@ -253,6 +269,7 @@ export type UserCreateManyInput = {
   githubId: string
   username: string
   avatarUrl?: string | null
+  accessToken?: string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -260,6 +277,7 @@ export type UserUpdateManyMutationInput = {
   githubId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -267,6 +285,7 @@ export type UserUncheckedUpdateManyInput = {
   githubId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -274,6 +293,7 @@ export type UserCountOrderByAggregateInput = {
   githubId?: Prisma.SortOrder
   username?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  accessToken?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -281,6 +301,7 @@ export type UserMaxOrderByAggregateInput = {
   githubId?: Prisma.SortOrder
   username?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  accessToken?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -288,6 +309,7 @@ export type UserMinOrderByAggregateInput = {
   githubId?: Prisma.SortOrder
   username?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  accessToken?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -322,6 +344,7 @@ export type UserCreateWithoutRepositoriesInput = {
   githubId: string
   username: string
   avatarUrl?: string | null
+  accessToken?: string | null
 }
 
 export type UserUncheckedCreateWithoutRepositoriesInput = {
@@ -329,6 +352,7 @@ export type UserUncheckedCreateWithoutRepositoriesInput = {
   githubId: string
   username: string
   avatarUrl?: string | null
+  accessToken?: string | null
 }
 
 export type UserCreateOrConnectWithoutRepositoriesInput = {
@@ -352,6 +376,7 @@ export type UserUpdateWithoutRepositoriesInput = {
   githubId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUncheckedUpdateWithoutRepositoriesInput = {
@@ -359,6 +384,7 @@ export type UserUncheckedUpdateWithoutRepositoriesInput = {
   githubId?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -397,6 +423,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   githubId?: boolean
   username?: boolean
   avatarUrl?: boolean
+  accessToken?: boolean
   repositories?: boolean | Prisma.User$repositoriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -406,6 +433,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   githubId?: boolean
   username?: boolean
   avatarUrl?: boolean
+  accessToken?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -413,6 +441,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   githubId?: boolean
   username?: boolean
   avatarUrl?: boolean
+  accessToken?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -420,9 +449,10 @@ export type UserSelectScalar = {
   githubId?: boolean
   username?: boolean
   avatarUrl?: boolean
+  accessToken?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "githubId" | "username" | "avatarUrl", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "githubId" | "username" | "avatarUrl" | "accessToken", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repositories?: boolean | Prisma.User$repositoriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -440,6 +470,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     githubId: string
     username: string
     avatarUrl: string | null
+    accessToken: string | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -868,6 +899,7 @@ export interface UserFieldRefs {
   readonly githubId: Prisma.FieldRef<"User", 'String'>
   readonly username: Prisma.FieldRef<"User", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
+  readonly accessToken: Prisma.FieldRef<"User", 'String'>
 }
     
 
