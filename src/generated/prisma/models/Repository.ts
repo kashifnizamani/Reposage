@@ -282,10 +282,10 @@ export type RepositoryOrderByWithRelationInput = {
 
 export type RepositoryWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  githubRepoId?: string
   AND?: Prisma.RepositoryWhereInput | Prisma.RepositoryWhereInput[]
   OR?: Prisma.RepositoryWhereInput[]
   NOT?: Prisma.RepositoryWhereInput | Prisma.RepositoryWhereInput[]
-  githubRepoId?: Prisma.StringFilter<"Repository"> | string
   name?: Prisma.StringFilter<"Repository"> | string
   fullName?: Prisma.StringFilter<"Repository"> | string
   language?: Prisma.StringFilter<"Repository"> | string
@@ -298,7 +298,7 @@ export type RepositoryWhereUniqueInput = Prisma.AtLeast<{
   issues?: Prisma.IssueListRelationFilter
   reports?: Prisma.AnalysisReportListRelationFilter
   scores?: Prisma.HealthScoreListRelationFilter
-}, "id">
+}, "id" | "githubRepoId">
 
 export type RepositoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

@@ -10,6 +10,8 @@ import { IssuesModule } from './issues/issues.module';
 import { AnalysisModule } from './analysis/analysis.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
+import { GithubService } from './github/github.service';
+import { GithubModule } from './github/github.module';
 
 @Module({
   imports: [
@@ -22,8 +24,10 @@ import { AuthModule } from './auth/auth.module';
     AnalysisModule,
     HealthModule,
     AuthModule,
+    GithubModule,
+    RepositoriesModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, GithubService],
 })
 export class AppModule {}
