@@ -1,44 +1,42 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, Profile } from 'passport-github2';
 import { ConfigService } from '@nestjs/config';
-import { UsersService } from '../users/users.service';
+
+// Define a type for what this strategy returns to 'req.user'
+export interface AuthenticatedGithubUser {
+  githubId: string;
+  username: string;
+  avatarUrl?: string;
+  accessToken: string;
+}
 
 @Injectable()
 export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
-  constructor(
-    config: ConfigService,
-    private usersService: UsersService,
-  ) {
-    const clientID = config.get<string>('GITHUB_CLIENT_ID');
-    const clientSecret = config.get<string>('GITHUB_CLIENT_SECRET');
-    const callbackURL = config.get<string>('GITHUB_CALLBACK_URL');
-
-    if (!clientID || !clientSecret || !callbackURL) {
-      throw new Error('Missing GitHub OAuth env variables');
-    }
-
+  constructor(config: ConfigService) {
     super({
-      clientID,
-      clientSecret,
-      callbackURL,
-      scope: ['read:user', 'public_repo'],
+      clientID: config.getOrThrow<string>('GITHUB_CLIENT_ID'),
+      clientSecret: config.getOrThrow<string>('GITHUB_CLIENT_SECRET'),
+      callbackURL: config.getOrThrow<string>('GITHUB_CALLBACK_URL'),
+      scope: ['user:email', 'read:user', 'public_repo'],
     });
   }
 
-  async validate(accessToken: string, _refreshToken: string, profile: Profile) {
-    const githubUsername =
-      profile.username || profile.displayName || `user_${profile.id}`;
+  async validate(
+    accessToken: string,
+    _refreshToken: string,
+    profile: Profile,
+  ): Promise<AuthenticatedGithubUser> {
+    if (!profile) {
+      throw new UnauthorizedException('GitHub profile not found');
+    }
 
-    const { id, photos } = profile;
-
-    const user = await this.usersService.findOrCreateGithubUser({
-      githubId: id,
-      username: githubUsername,
-      avatarUrl: photos?.[0]?.value,
+    // Extract exactly what we need
+    return {
+      githubId: profile.id,
+      username: profile.username || profile.displayName || `user_${profile.id}`,
+      avatarUrl: profile.photos?.[0]?.value,
       accessToken,
-    });
-
-    return user;
+    };
   }
 }

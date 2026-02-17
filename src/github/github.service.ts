@@ -6,7 +6,6 @@ import { PrismaService } from '../prisma/prisma.service';
 export class GithubService {
   constructor(private prisma: PrismaService) {}
 
-  // Fetch repos from GitHub
   async fetchUserRepos(accessToken: string) {
     const res = await axios.get('https://api.github.com/user/repos', {
       headers: {
@@ -15,7 +14,6 @@ export class GithubService {
       },
       params: { per_page: 100 },
     });
-
     return res.data;
   }
 
@@ -23,8 +21,11 @@ export class GithubService {
     const repos = await this.fetchUserRepos(accessToken);
 
     for (const repo of repos) {
+      const githubIdStr = repo.id.toString();
+
       await this.prisma.repository.upsert({
-        where: { id: repo.id.toString() },
+        // Search by the UNIQUE githubRepoId, NOT the internal 'id'
+        where: { githubRepoId: githubIdStr },
         update: {
           name: repo.name,
           fullName: repo.full_name,
@@ -34,33 +35,21 @@ export class GithubService {
           size: repo.size,
         },
         create: {
-          githubRepoId: repo.id.toString(),
+          githubRepoId: githubIdStr,
           name: repo.name,
           fullName: repo.full_name,
           language: repo.language || '',
           stars: repo.stargazers_count,
           forks: repo.forks_count,
           size: repo.size,
-          ownerId: userId,
+
+          owner: {
+            connect: { id: userId },
+          },
         },
       });
     }
 
     return { synced: repos.length };
-  }
-
-  async getReposByUserId(userId: string) {
-    return this.prisma.repository.findMany({
-      where: { ownerId: userId },
-      select: {
-        id: true,
-        name: true,
-        fullName: true,
-        language: true,
-        stars: true,
-        forks: true,
-        size: true,
-      },
-    });
   }
 }

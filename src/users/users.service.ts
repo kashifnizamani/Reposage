@@ -1,85 +1,52 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { UserResponseDto } from './dto/user-response.dto';
 
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
-  async createGithubUser(data: {
-    githubId: string;
-    username: string;
-    avatarUrl?: string;
-  }) {
-    return this.prisma.user.create({
-      data,
-    });
-  }
-
-  async findByGithubId(githubId: string) {
-    return this.prisma.user.findUnique({
-      where: { githubId },
-    });
-  }
-
-  async findOrCreateGithubUser(data: {
-    githubId: string;
-    username: string;
-    avatarUrl?: string;
-    accessToken: string;
-  }) {
-    const existing = await this.prisma.user.findUnique({
-      where: { githubId: data.githubId },
-    });
-
-    if (existing) {
-      return this.prisma.user.update({
-        where: { githubId: data.githubId },
-        data: {
-          username: data.username,
-          avatarUrl: data.avatarUrl,
-          accessToken: data.accessToken,
-        },
-      });
-    }
-
-    return this.prisma.user.create({
-      data,
-    });
-  }
-
+  // Combined create/update logic into one source of truth
   async upsertGithubUser(data: {
     githubId: string;
     username: string;
     avatarUrl?: string;
     accessToken: string;
-  }) {
+  }): Promise<UserResponseDto> {
     return this.prisma.user.upsert({
-      where: { githubId: data.githubId }, // must be unique
+      where: { githubId: data.githubId },
       update: {
         username: data.username,
         avatarUrl: data.avatarUrl,
         accessToken: data.accessToken,
       },
-      create: {
-        githubId: data.githubId,
-        username: data.username,
-        avatarUrl: data.avatarUrl,
-        accessToken: data.accessToken,
-      },
+      create: data,
     });
   }
 
-  async getAllUsers() {
-    return this.prisma.user.findMany({
-      select: { id: true, username: true, avatarUrl: true },
+  async findByGithubId(githubId: string): Promise<UserResponseDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { githubId },
     });
+
+    if (!user) {
+      throw new NotFoundException(`User with githubId ${githubId} not found`);
+    }
+    return user;
   }
 
-  // Fetch single user
-  async getUserById(id: string) {
-    return this.prisma.user.findUnique({
+  async getUserById(id: string): Promise<UserResponseDto> {
+    const user = await this.prisma.user.findUnique({
       where: { id },
-      select: { id: true, username: true, avatarUrl: true },
     });
+
+    if (!user) {
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
+    return user;
+  }
+
+  async getAllUsers(): Promise<UserResponseDto[]> {
+    return this.prisma.user.findMany();
   }
 }

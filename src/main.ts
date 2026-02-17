@@ -1,9 +1,17 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors();
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // Strips away properties that don't have decorators in the DTO
+      forbidNonWhitelisted: true, // Throws an error if extra properties are sent
+      transform: true, // Automatically transforms payloads to be instances of DTO classes
+    }),
+  );
 
   const config = new DocumentBuilder()
     .setTitle('Reposage API')

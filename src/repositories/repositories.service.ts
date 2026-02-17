@@ -1,11 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { RepoResponseDto } from './dto/repo-response.dto';
+import { RepoDetailDto } from './dto/repo-detail.dto';
 
 @Injectable()
 export class RepositoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getRepositoryById(repoId: string) {
+  async getRepositoryById(repoId: string): Promise<RepoDetailDto> {
     const repo = await this.prisma.repository.findUnique({
       where: { id: repoId },
       include: {
@@ -18,7 +20,7 @@ export class RepositoriesService {
     });
 
     if (!repo) {
-      throw new Error('Repository not found');
+      throw new NotFoundException(`Repository with id ${repoId} not found`);
     }
 
     const latestScore = repo.scores[0];
@@ -35,5 +37,20 @@ export class RepositoriesService {
       healthScore: latestScore?.score ?? null,
       lastAnalyzed: latestScore?.calculatedAt ?? null,
     };
+  }
+
+  async getReposByUserId(userId: string): Promise<RepoResponseDto[]> {
+    return this.prisma.repository.findMany({
+      where: { ownerId: userId },
+      select: {
+        id: true,
+        name: true,
+        fullName: true,
+        language: true,
+        stars: true,
+        forks: true,
+        size: true,
+      },
+    });
   }
 }

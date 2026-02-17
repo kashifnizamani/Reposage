@@ -2,42 +2,42 @@ import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { GithubService } from 'src/github/github.service';
 import { UsersService } from 'src/users/users.service';
+import { ApiTags, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
+import { UserResponseDto } from 'src/users/dto/user-response.dto';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly usersService: UsersService,
-    private readonly githubService: GithubService, // ✅ inject it here
+    private readonly githubService: GithubService,
   ) {}
 
   @Get('github')
+  @ApiOperation({ summary: 'Redirects to GitHub for authentication' })
   @UseGuards(AuthGuard('github'))
   async githubLogin() {}
 
+  @ApiOkResponse({ type: UserResponseDto })
   @Get('github/callback')
   @UseGuards(AuthGuard('github'))
-  async githubCallback(@Req() req) {
-    const user = req.user; // returned from GithubStrategy
+  async githubCallback(@Req() req): Promise<UserResponseDto> {
+    const user = req.user; // Data from GithubStrategy
 
-    // 1️⃣ Ensure user exists in DB
-    await this.usersService.upsertGithubUser({
+    // Sync User and GET the database record (contains the UUID 'id')
+    const dbUser = await this.usersService.upsertGithubUser({
       githubId: user.githubId,
       username: user.username,
       avatarUrl: user.avatarUrl,
       accessToken: user.accessToken,
     });
 
-    // 2️⃣ Sync GitHub repos
-    const syncResult = await this.githubService.syncUserRepos(
-      user.id, // Prisma User ID
-      user.accessToken, // GitHub OAuth token
-    );
+    try {
+      await this.githubService.syncUserRepos(dbUser.id, user.accessToken);
+    } catch (error) {
+      console.error('Repository sync failed:', error.message);
+    }
 
-    // 3️⃣ Return success JSON
-    return {
-      message: 'GitHub OAuth success + repos synced',
-      syncedRepos: syncResult.synced,
-      userId: user.id,
-    };
+    return dbUser;
   }
 }
