@@ -24,7 +24,6 @@ export class GithubService {
       const githubIdStr = repo.id.toString();
 
       await this.prisma.repository.upsert({
-        // Search by the UNIQUE githubRepoId, NOT the internal 'id'
         where: { githubRepoId: githubIdStr },
         update: {
           name: repo.name,
