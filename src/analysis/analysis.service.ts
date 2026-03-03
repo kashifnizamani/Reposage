@@ -1,24 +1,30 @@
 import { Injectable } from '@nestjs/common';
 import { GitService } from './git/git.service';
-import { CliUtil } from './utils/cli.util';
+import { EslintRunner } from './runners/eslint.runner';
 
 @Injectable()
 export class AnalysisService {
   constructor(
     private readonly gitService: GitService,
-    private readonly cliUtil: CliUtil,
+    private readonly eslintRunner: EslintRunner,
   ) {}
 
-  async testClone() {
-    const path = await this.gitService.cloneRepository(
-      'kashifnizamani',
-      'chat-app-api',
-    );
+  async analyze(owner: string, repo: string, branch = 'main') {
+    const repoPath = await this.gitService.cloneRepository(owner, repo, branch);
+
     try {
-      const result = await this.cliUtil.runCommand('ls', path);
-      console.log(result.stdout);
+      const eslintResult = await this.eslintRunner.run(repoPath);
+
+      return {
+        repository: `${owner}/${repo}`,
+        branch,
+        analysisTimestamp: new Date(),
+        tools: {
+          eslint: eslintResult,
+        },
+      };
     } finally {
-      await this.gitService.cleanupRepository(path);
+      await this.gitService.cleanupRepository(repoPath);
     }
   }
 }

@@ -27,10 +27,12 @@ export class CliUtil {
 
       return { stdout, stderr };
     } catch (error: any) {
-      this.logger.error(`Command failed: ${command}`);
-      this.logger.error(error.stderr || error.message);
+      const enhancedError: any = new Error(`CLI command failed: ${command}`);
+      enhancedError.stdout = error.stdout; // Capture the JSON results here!
+      enhancedError.stderr = error.stderr;
+      enhancedError.code = error.code;
 
-      throw new Error(`CLI command failed: ${error.stderr || error.message}`);
+      throw enhancedError;
     }
   }
 }

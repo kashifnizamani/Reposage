@@ -5,9 +5,8 @@ import { AnalysisService } from './analysis.service';
 export class AnalysisController {
   constructor(private readonly analysisService: AnalysisService) {}
 
-  @Get('test-clone')
-  async test() {
-    await this.analysisService.testClone();
-    return { message: 'Clone test completed' };
+  @Get('analyze')
+  handleAnalyze() {
+    return this.analysisService.analyze('kashifnizamani', 'chat-app-api');
   }
 }

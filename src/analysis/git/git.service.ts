@@ -3,6 +3,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import simpleGit, { SimpleGit } from 'simple-git';
 import { randomUUID } from 'crypto';
+import * as os from 'os';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class GitService {
@@ -17,7 +19,11 @@ export class GitService {
     repo: string,
     branch: string = 'main',
   ): Promise<string> {
-    const tempDir = this.createTempDirectory();
+    const systemTempDir = os.tmpdir(); // e.g., /tmp
+    const analysisRoot = path.join(systemTempDir, 'reposage-analysis');
+
+    // Create a unique folder for this specific analysis run
+    const tempDir = path.join(analysisRoot, `repo-${uuidv4()}`);
 
     const repoUrl = `https://github.com/${owner}/${repo}.git`;
 
