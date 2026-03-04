@@ -22,7 +22,7 @@ export class CliUtil {
     try {
       const { stdout, stderr } = await execAsync(command, {
         cwd: workingDirectory,
-        maxBuffer: 1024 * 1024 * 20, // 20MB buffer (important for large JSON outputs)
+        maxBuffer: 1024 * 1024 * 20,
       });
 
       return { stdout, stderr };

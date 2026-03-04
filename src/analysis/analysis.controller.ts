@@ -7,6 +7,6 @@ export class AnalysisController {
 
   @Get('analyze')
   handleAnalyze() {
-    return this.analysisService.analyze('kashifnizamani', 'chat-app-api');
+    return this.analysisService.analyze('OWASP', 'NodeGoat', 'master');
   }
 }

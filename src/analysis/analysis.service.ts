@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { GitService } from './git/git.service';
 import { EslintRunner } from './runners/eslint.runner';
+import { SemgrepRunner } from './runners/semgrep.runner';
 
 @Injectable()
 export class AnalysisService {
   constructor(
     private readonly gitService: GitService,
     private readonly eslintRunner: EslintRunner,
+    private readonly semgrepRunner: SemgrepRunner,
   ) {}
 
   async analyze(owner: string, repo: string, branch = 'main') {
@@ -14,6 +16,7 @@ export class AnalysisService {
 
     try {
       const eslintResult = await this.eslintRunner.run(repoPath);
+      const securityResult = await this.semgrepRunner.run(repoPath);
 
       return {
         repository: `${owner}/${repo}`,
@@ -21,6 +24,7 @@ export class AnalysisService {
         analysisTimestamp: new Date(),
         tools: {
           eslint: eslintResult,
+          semgrep: securityResult,
         },
       };
     } finally {
