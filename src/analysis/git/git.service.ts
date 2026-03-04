@@ -17,7 +17,7 @@ export class GitService {
   async cloneRepository(
     owner: string,
     repo: string,
-    branch: string = 'main',
+    branch: string = 'master',
   ): Promise<string> {
     const systemTempDir = os.tmpdir(); // e.g., /tmp
     const analysisRoot = path.join(systemTempDir, 'reposage-analysis');

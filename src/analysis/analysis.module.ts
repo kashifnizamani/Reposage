@@ -5,6 +5,7 @@ import { AnalysisController } from './analysis.controller';
 import { CliUtil } from './utils/cli.util';
 import { EslintRunner } from './runners/eslint.runner';
 import { SemgrepRunner } from './runners/semgrep.runner';
+import { GitleaksRunner } from './runners/gitleaks.runner';
 
 @Module({
   providers: [
@@ -13,8 +14,9 @@ import { SemgrepRunner } from './runners/semgrep.runner';
     CliUtil,
     EslintRunner,
     SemgrepRunner,
+    GitleaksRunner,
   ],
-  exports: [GitService, CliUtil, EslintRunner, SemgrepRunner],
+  exports: [GitService, CliUtil, EslintRunner, SemgrepRunner, GitleaksRunner],
   controllers: [AnalysisController],
 })
 export class AnalysisModule {}
