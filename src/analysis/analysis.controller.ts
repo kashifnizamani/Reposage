@@ -20,6 +20,11 @@ export class AnalysisController {
     return this.analysisService.runSecrets('OWASP', 'NodeGoat');
   }
 
+  @Post('duplication')
+  runDuplication(@Body() body: any) {
+    return this.analysisService.runDuplication('OWASP', 'NodeGoat');
+  }
+
   @Post('all')
   runAll(@Body() body: any) {
     return this.analysisService.runAll(body.owner, body.repo);
