@@ -7,7 +7,7 @@ export class AnalysisController {
 
   @Post('eslint')
   runEslint(@Body() body: any) {
-    return this.analysisService.runEslint(body.owner, body.repo);
+    return this.analysisService.runEslint('OWASP', 'NodeGoat');
   }
 
   @Post('security')
