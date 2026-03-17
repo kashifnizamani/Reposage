@@ -12,7 +12,7 @@ export class AnalysisController {
 
   @Post('security')
   runSecurity(@Body() body: any) {
-    return this.analysisService.runSecurity(body.owner, body.repo);
+    return this.analysisService.runSecurity('OWASP', 'NodeGoat');
   }
 
   @Post('secrets')
@@ -27,6 +27,6 @@ export class AnalysisController {
 
   @Post('all')
   runAll(@Body() body: any) {
-    return this.analysisService.runAll(body.owner, body.repo);
+    return this.analysisService.runAll('OWASP', 'NodeGoat');
   }
 }
