@@ -6,9 +6,13 @@ import { SemgrepRunner } from './runners/semgrep.runner';
 import { GitleaksRunner } from './runners/gitleaks.runner';
 import { JscpdRunner } from './runners/jscpd.runner';
 
-import { AnalysisResponse, AnalysisIssue } from './types/analysis.types';
+import { AnalysisResponse } from './dto/analysis-response.dto';
+import { AnalysisIssue } from './dto/analysis-issue.dto';
+import { AnalysisSummary } from './dto/analysis-summary.dto';
 
 import { buildSummary } from './utils/summary.builder';
+import { sortIssues } from './utils/sort.util';
+import { RunAnalysisDto } from './dto/analysis-run.dto';
 
 @Injectable()
 export class AnalysisService {
@@ -20,8 +24,11 @@ export class AnalysisService {
     private readonly jscpdRunner: JscpdRunner,
   ) {}
 
-  async runEslint(owner: string, repo: string) {
-    const path = await this.gitService.cloneRepository(owner, repo);
+  async runEslint(runAnalysisDto: RunAnalysisDto) {
+    const path = await this.gitService.cloneRepository(
+      runAnalysisDto.owner,
+      runAnalysisDto.repo,
+    );
 
     try {
       return await this.eslintRunner.run(path);
@@ -30,8 +37,11 @@ export class AnalysisService {
     }
   }
 
-  async runSecurity(owner: string, repo: string) {
-    const path = await this.gitService.cloneRepository(owner, repo);
+  async runSecurity(runAnalysisDto: RunAnalysisDto) {
+    const path = await this.gitService.cloneRepository(
+      runAnalysisDto.owner,
+      runAnalysisDto.repo,
+    );
 
     try {
       return await this.semgrepRunner.run(path);
@@ -40,8 +50,11 @@ export class AnalysisService {
     }
   }
 
-  async runSecrets(owner: string, repo: string) {
-    const path = await this.gitService.cloneRepository(owner, repo);
+  async runSecrets(runAnalysisDto: RunAnalysisDto) {
+    const path = await this.gitService.cloneRepository(
+      runAnalysisDto.owner,
+      runAnalysisDto.repo,
+    );
 
     try {
       return await this.gitleaksRunner.run(path);
@@ -50,8 +63,11 @@ export class AnalysisService {
     }
   }
 
-  async runDuplication(owner: string, repo: string) {
-    const path = await this.gitService.cloneRepository(owner, repo);
+  async runDuplication(runAnalysisDto: RunAnalysisDto) {
+    const path = await this.gitService.cloneRepository(
+      runAnalysisDto.owner,
+      runAnalysisDto.repo,
+    );
 
     try {
       return await this.jscpdRunner.run(path);
@@ -61,8 +77,11 @@ export class AnalysisService {
   }
 
   // FINAL UNIFIED ENDPOINT
-  async runAll(owner: string, repo: string): Promise<AnalysisResponse> {
-    const path = await this.gitService.cloneRepository(owner, repo);
+  async runAll(runAnalysisDto: RunAnalysisDto): Promise<AnalysisResponse> {
+    const path = await this.gitService.cloneRepository(
+      runAnalysisDto.owner,
+      runAnalysisDto.repo,
+    );
 
     try {
       const [eslint, security, secrets, duplication] = await Promise.all([
@@ -78,13 +97,15 @@ export class AnalysisService {
         ...secrets,
         ...duplication,
       ];
+      const sortedIssues = sortIssues(issues);
+      const limitedIssues = sortedIssues.slice(0, 100); // Limit to top 100 issues
 
       return {
-        repository: `${owner}/${repo}`,
+        repository: `${runAnalysisDto.owner}/${runAnalysisDto.repo}`,
         branch: 'main',
         analyzedAt: new Date(),
         summary: buildSummary(issues),
-        issues,
+        issues: limitedIssues,
       };
     } finally {
       await this.gitService.cleanupRepository(path);

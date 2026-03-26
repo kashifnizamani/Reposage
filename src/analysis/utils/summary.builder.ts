@@ -1,4 +1,5 @@
-import { AnalysisIssue, AnalysisSummary } from '../types/analysis.types';
+import { AnalysisIssue } from '../dto/analysis-issue.dto';
+import { AnalysisSummary } from '../dto/analysis-summary.dto';
 
 export function buildSummary(issues: AnalysisIssue[]): AnalysisSummary {
   const summary: AnalysisSummary = {

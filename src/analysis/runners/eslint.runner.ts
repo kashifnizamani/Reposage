@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import * as fs from 'fs';
 import { CliUtil } from '../utils/cli.util';
-import { AnalysisIssue } from '../types/analysis.types';
+import { AnalysisIssue } from '../dto/analysis-issue.dto';
 import { AnalysisRunner } from './base.runner';
 import { mapEslintSeverity } from '../utils/severity.mapper';
 

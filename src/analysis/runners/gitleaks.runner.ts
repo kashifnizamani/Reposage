@@ -6,7 +6,7 @@ import { readFileSync, unlinkSync, existsSync } from 'fs';
 import * as path from 'path';
 
 import { AnalysisRunner } from './base.runner';
-import { AnalysisIssue } from '../types/analysis.types';
+import { AnalysisIssue } from '../dto/analysis-issue.dto';
 import { mapGitleaksSeverity } from '../utils/severity.mapper';
 
 @Injectable()

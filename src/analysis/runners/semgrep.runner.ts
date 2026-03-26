@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto';
 
 import { CliUtil } from '../utils/cli.util';
 import { AnalysisRunner } from './base.runner';
-import { AnalysisIssue } from '../types/analysis.types';
+import { AnalysisIssue } from '../dto/analysis-issue.dto';
 import { mapSemgrepSeverity } from '../utils/severity.mapper';
 
 @Injectable()
