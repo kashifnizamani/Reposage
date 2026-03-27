@@ -3,10 +3,24 @@ import { GithubStrategy } from './github.strategy';
 import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
 import { GithubModule } from 'src/github/github.module';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { JwtStrategy } from './jwt.strategy';
 
 @Module({
-  imports: [UsersModule, GithubModule],
-  providers: [GithubStrategy],
+  imports: [
+    UsersModule,
+    GithubModule,
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: { expiresIn: '1d' }, // Token valid for 1 day
+      }),
+    }),
+  ],
+  providers: [GithubStrategy, JwtStrategy],
+
   controllers: [AuthController],
 })
 export class AuthModule {}

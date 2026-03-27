@@ -3,7 +3,9 @@ import { AuthGuard } from '@nestjs/passport';
 import { GithubService } from 'src/github/github.service';
 import { UsersService } from 'src/users/users.service';
 import { ApiTags, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
-import { UserResponseDto } from 'src/users/dto/user-response.dto';
+import { AuthResponseDto } from './dto/authResponse.dto';
+import { plainToInstance } from 'class-transformer';
+import { JwtService } from '@nestjs/jwt';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -11,6 +13,7 @@ export class AuthController {
   constructor(
     private readonly usersService: UsersService,
     private readonly githubService: GithubService,
+    private readonly jwtService: JwtService,
   ) {}
 
   @Get('github')
@@ -18,10 +21,10 @@ export class AuthController {
   @UseGuards(AuthGuard('github'))
   async githubLogin() {}
 
-  @ApiOkResponse({ type: UserResponseDto })
+  @ApiOkResponse({ type: AuthResponseDto })
   @Get('github/callback')
   @UseGuards(AuthGuard('github'))
-  async githubCallback(@Req() req): Promise<UserResponseDto> {
+  async githubCallback(@Req() req): Promise<AuthResponseDto> {
     const user = req.user; // Data from GithubStrategy
 
     // Sync User and GET the database record (contains the UUID 'id')
@@ -38,6 +41,19 @@ export class AuthController {
       console.error('Repository sync failed:', error.message);
     }
 
-    return dbUser;
+    const jwt = this.jwtService.sign({
+      username: dbUser.username,
+      sub: dbUser.id,
+    });
+
+    // Wrap the response in the new DTO
+    return plainToInstance(
+      AuthResponseDto,
+      {
+        user: dbUser,
+        accessToken: jwt,
+      },
+      { excludeExtraneousValues: true },
+    );
   }
 }
