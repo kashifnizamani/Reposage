@@ -18,7 +18,7 @@ import {
   calculateHealthScore,
   getHealthGrade,
 } from './utils/health-score.util';
-import { get } from 'axios';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class AnalysisService {
@@ -29,6 +29,7 @@ export class AnalysisService {
     private readonly gitleaksRunner: GitleaksRunner,
     private readonly jscpdRunner: JscpdRunner,
     private readonly jobStore: JobStore,
+    private readonly prisma: PrismaService,
   ) {}
 
   // ─── Public API ────────────────────────────────────────────────────────────
@@ -41,7 +42,6 @@ export class AnalysisService {
     const jobId = randomUUID();
     const job = this.jobStore.create(jobId);
 
-    // Fire and forget — do NOT await this
     this._runInBackground(jobId, dto);
 
     return job;
@@ -60,14 +60,12 @@ export class AnalysisService {
     let repoPath: string | null = null;
 
     try {
-      // Step 1: clone
       this.jobStore.update(jobId, {
         status: 'cloning',
         step: 'Cloning repository…',
       });
       repoPath = await this.gitService.cloneRepository(dto.owner, dto.repo);
 
-      // Step 2: run all tools in parallel
       this.jobStore.update(jobId, {
         status: 'running',
         step: 'Running ESLint, Semgrep, Gitleaks and JSCPD in parallel…',
@@ -80,7 +78,13 @@ export class AnalysisService {
         this.jscpdRunner.run(repoPath),
       ]);
 
-      // Step 3: merge, sort, cap at 50 for DB storage
+      console.log('Tool results:', {
+        eslint: eslint.length,
+        semgrep: security.length,
+        gitleaks: secrets.length,
+        jscpd: duplication.length,
+      });
+
       const allIssues: AnalysisIssue[] = [
         ...eslint,
         ...security,
@@ -104,8 +108,58 @@ export class AnalysisService {
           grade: healthGrade,
         },
 
-        issues: top100, // only top 50 returned / stored
+        issues: top100, // only top 100 returned / stored
       };
+
+      // Only persist if this is an authenticated analysis (repoId provided)
+      if (dto.repositoryId) {
+        const repoId = dto.repositoryId;
+        const summary = result.summary;
+
+        // 1. Create the AnalysisReport
+        const report = await this.prisma.analysisReport.create({
+          data: {
+            repositoryId: dto.repositoryId,
+            totalIssues: summary.totalIssues,
+            critical: summary.bySeverity.critical,
+            high: summary.bySeverity.high,
+            medium: summary.bySeverity.medium,
+            low: summary.bySeverity.low,
+            securityCount: summary.byCategory.security,
+            codeQualityCount: summary.byCategory.code_quality,
+            secretsCount: summary.byCategory.secrets,
+            duplicationCount: summary.byCategory.duplication,
+          },
+        });
+
+        // 2. Bulk insert top 100 issues linked to this report
+        await this.prisma.issue.createMany({
+          data: top100.map((issue) => ({
+            tool: issue.tool,
+            category: issue.category,
+            severity: issue.severity,
+            title: issue.title,
+            description: issue.description,
+            filePath: issue.filePath,
+            line: issue.line ?? null,
+            column: issue.column ?? null,
+            endLine: issue.endLine ?? null,
+            relatedFile: issue.relatedFile ?? null,
+            ruleId: issue.ruleId ?? null,
+            repositoryId: repoId,
+            reportId: report.id,
+          })),
+        });
+
+        // 3. Save health score
+        await this.prisma.healthScore.create({
+          data: {
+            repositoryId: dto.repositoryId,
+            score: healthScore,
+            grade: healthGrade,
+          },
+        });
+      }
 
       this.jobStore.update(jobId, {
         status: 'completed',

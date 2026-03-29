@@ -932,11 +932,19 @@ export type CommitScalarFieldEnum = (typeof CommitScalarFieldEnum)[keyof typeof 
 
 export const IssueScalarFieldEnum = {
   id: 'id',
+  tool: 'tool',
+  category: 'category',
+  severity: 'severity',
+  title: 'title',
+  description: 'description',
   filePath: 'filePath',
   line: 'line',
-  rule: 'rule',
-  severity: 'severity',
-  repositoryId: 'repositoryId'
+  column: 'column',
+  endLine: 'endLine',
+  relatedFile: 'relatedFile',
+  ruleId: 'ruleId',
+  repositoryId: 'repositoryId',
+  reportId: 'reportId'
 } as const
 
 export type IssueScalarFieldEnum = (typeof IssueScalarFieldEnum)[keyof typeof IssueScalarFieldEnum]
@@ -944,11 +952,16 @@ export type IssueScalarFieldEnum = (typeof IssueScalarFieldEnum)[keyof typeof Is
 
 export const AnalysisReportScalarFieldEnum = {
   id: 'id',
-  totalIssues: 'totalIssues',
-  errors: 'errors',
-  warnings: 'warnings',
-  styleIssues: 'styleIssues',
   createdAt: 'createdAt',
+  totalIssues: 'totalIssues',
+  critical: 'critical',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+  securityCount: 'securityCount',
+  codeQualityCount: 'codeQualityCount',
+  secretsCount: 'secretsCount',
+  duplicationCount: 'duplicationCount',
   repositoryId: 'repositoryId'
 } as const
 
@@ -958,6 +971,7 @@ export type AnalysisReportScalarFieldEnum = (typeof AnalysisReportScalarFieldEnu
 export const HealthScoreScalarFieldEnum = {
   id: 'id',
   score: 'score',
+  grade: 'grade',
   calculatedAt: 'calculatedAt',
   repositoryId: 'repositoryId'
 } as const

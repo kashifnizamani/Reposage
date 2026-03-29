@@ -11,7 +11,7 @@ export type JobStatus =
 export interface AnalysisJob {
   id: string;
   status: JobStatus;
-  step: string; // human-readable current step for the frontend
+  step: string;
   result?: AnalysisResponse;
   error?: string;
   createdAt: Date;
@@ -20,7 +20,6 @@ export interface AnalysisJob {
 
 @Injectable()
 export class JobStore {
-  // Simple in-memory map — good enough for FYP demos
   private readonly jobs = new Map<string, AnalysisJob>();
 
   create(id: string): AnalysisJob {

@@ -28,74 +28,130 @@ export type AggregateIssue = {
 
 export type IssueAvgAggregateOutputType = {
   line: number | null
+  column: number | null
+  endLine: number | null
 }
 
 export type IssueSumAggregateOutputType = {
   line: number | null
+  column: number | null
+  endLine: number | null
 }
 
 export type IssueMinAggregateOutputType = {
   id: string | null
+  tool: string | null
+  category: string | null
+  severity: string | null
+  title: string | null
+  description: string | null
   filePath: string | null
   line: number | null
-  rule: string | null
-  severity: string | null
+  column: number | null
+  endLine: number | null
+  relatedFile: string | null
+  ruleId: string | null
   repositoryId: string | null
+  reportId: string | null
 }
 
 export type IssueMaxAggregateOutputType = {
   id: string | null
+  tool: string | null
+  category: string | null
+  severity: string | null
+  title: string | null
+  description: string | null
   filePath: string | null
   line: number | null
-  rule: string | null
-  severity: string | null
+  column: number | null
+  endLine: number | null
+  relatedFile: string | null
+  ruleId: string | null
   repositoryId: string | null
+  reportId: string | null
 }
 
 export type IssueCountAggregateOutputType = {
   id: number
+  tool: number
+  category: number
+  severity: number
+  title: number
+  description: number
   filePath: number
   line: number
-  rule: number
-  severity: number
+  column: number
+  endLine: number
+  relatedFile: number
+  ruleId: number
   repositoryId: number
+  reportId: number
   _all: number
 }
 
 
 export type IssueAvgAggregateInputType = {
   line?: true
+  column?: true
+  endLine?: true
 }
 
 export type IssueSumAggregateInputType = {
   line?: true
+  column?: true
+  endLine?: true
 }
 
 export type IssueMinAggregateInputType = {
   id?: true
+  tool?: true
+  category?: true
+  severity?: true
+  title?: true
+  description?: true
   filePath?: true
   line?: true
-  rule?: true
-  severity?: true
+  column?: true
+  endLine?: true
+  relatedFile?: true
+  ruleId?: true
   repositoryId?: true
+  reportId?: true
 }
 
 export type IssueMaxAggregateInputType = {
   id?: true
+  tool?: true
+  category?: true
+  severity?: true
+  title?: true
+  description?: true
   filePath?: true
   line?: true
-  rule?: true
-  severity?: true
+  column?: true
+  endLine?: true
+  relatedFile?: true
+  ruleId?: true
   repositoryId?: true
+  reportId?: true
 }
 
 export type IssueCountAggregateInputType = {
   id?: true
+  tool?: true
+  category?: true
+  severity?: true
+  title?: true
+  description?: true
   filePath?: true
   line?: true
-  rule?: true
-  severity?: true
+  column?: true
+  endLine?: true
+  relatedFile?: true
+  ruleId?: true
   repositoryId?: true
+  reportId?: true
   _all?: true
 }
 
@@ -187,11 +243,19 @@ export type IssueGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type IssueGroupByOutputType = {
   id: string
-  filePath: string
-  line: number
-  rule: string
+  tool: string
+  category: string
   severity: string
+  title: string
+  description: string
+  filePath: string
+  line: number | null
+  column: number | null
+  endLine: number | null
+  relatedFile: string | null
+  ruleId: string | null
   repositoryId: string
+  reportId: string
   _count: IssueCountAggregateOutputType | null
   _avg: IssueAvgAggregateOutputType | null
   _sum: IssueSumAggregateOutputType | null
@@ -219,22 +283,40 @@ export type IssueWhereInput = {
   OR?: Prisma.IssueWhereInput[]
   NOT?: Prisma.IssueWhereInput | Prisma.IssueWhereInput[]
   id?: Prisma.StringFilter<"Issue"> | string
-  filePath?: Prisma.StringFilter<"Issue"> | string
-  line?: Prisma.IntFilter<"Issue"> | number
-  rule?: Prisma.StringFilter<"Issue"> | string
+  tool?: Prisma.StringFilter<"Issue"> | string
+  category?: Prisma.StringFilter<"Issue"> | string
   severity?: Prisma.StringFilter<"Issue"> | string
+  title?: Prisma.StringFilter<"Issue"> | string
+  description?: Prisma.StringFilter<"Issue"> | string
+  filePath?: Prisma.StringFilter<"Issue"> | string
+  line?: Prisma.IntNullableFilter<"Issue"> | number | null
+  column?: Prisma.IntNullableFilter<"Issue"> | number | null
+  endLine?: Prisma.IntNullableFilter<"Issue"> | number | null
+  relatedFile?: Prisma.StringNullableFilter<"Issue"> | string | null
+  ruleId?: Prisma.StringNullableFilter<"Issue"> | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
+  reportId?: Prisma.StringFilter<"Issue"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
+  report?: Prisma.XOR<Prisma.AnalysisReportScalarRelationFilter, Prisma.AnalysisReportWhereInput>
 }
 
 export type IssueOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  filePath?: Prisma.SortOrder
-  line?: Prisma.SortOrder
-  rule?: Prisma.SortOrder
+  tool?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   severity?: Prisma.SortOrder
+  title?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
+  line?: Prisma.SortOrderInput | Prisma.SortOrder
+  column?: Prisma.SortOrderInput | Prisma.SortOrder
+  endLine?: Prisma.SortOrderInput | Prisma.SortOrder
+  relatedFile?: Prisma.SortOrderInput | Prisma.SortOrder
+  ruleId?: Prisma.SortOrderInput | Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
+  reportId?: Prisma.SortOrder
   repository?: Prisma.RepositoryOrderByWithRelationInput
+  report?: Prisma.AnalysisReportOrderByWithRelationInput
 }
 
 export type IssueWhereUniqueInput = Prisma.AtLeast<{
@@ -242,21 +324,38 @@ export type IssueWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.IssueWhereInput | Prisma.IssueWhereInput[]
   OR?: Prisma.IssueWhereInput[]
   NOT?: Prisma.IssueWhereInput | Prisma.IssueWhereInput[]
-  filePath?: Prisma.StringFilter<"Issue"> | string
-  line?: Prisma.IntFilter<"Issue"> | number
-  rule?: Prisma.StringFilter<"Issue"> | string
+  tool?: Prisma.StringFilter<"Issue"> | string
+  category?: Prisma.StringFilter<"Issue"> | string
   severity?: Prisma.StringFilter<"Issue"> | string
+  title?: Prisma.StringFilter<"Issue"> | string
+  description?: Prisma.StringFilter<"Issue"> | string
+  filePath?: Prisma.StringFilter<"Issue"> | string
+  line?: Prisma.IntNullableFilter<"Issue"> | number | null
+  column?: Prisma.IntNullableFilter<"Issue"> | number | null
+  endLine?: Prisma.IntNullableFilter<"Issue"> | number | null
+  relatedFile?: Prisma.StringNullableFilter<"Issue"> | string | null
+  ruleId?: Prisma.StringNullableFilter<"Issue"> | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
+  reportId?: Prisma.StringFilter<"Issue"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
+  report?: Prisma.XOR<Prisma.AnalysisReportScalarRelationFilter, Prisma.AnalysisReportWhereInput>
 }, "id">
 
 export type IssueOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  filePath?: Prisma.SortOrder
-  line?: Prisma.SortOrder
-  rule?: Prisma.SortOrder
+  tool?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   severity?: Prisma.SortOrder
+  title?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
+  line?: Prisma.SortOrderInput | Prisma.SortOrder
+  column?: Prisma.SortOrderInput | Prisma.SortOrder
+  endLine?: Prisma.SortOrderInput | Prisma.SortOrder
+  relatedFile?: Prisma.SortOrderInput | Prisma.SortOrder
+  ruleId?: Prisma.SortOrderInput | Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
+  reportId?: Prisma.SortOrder
   _count?: Prisma.IssueCountOrderByAggregateInput
   _avg?: Prisma.IssueAvgOrderByAggregateInput
   _max?: Prisma.IssueMaxOrderByAggregateInput
@@ -269,73 +368,136 @@ export type IssueScalarWhereWithAggregatesInput = {
   OR?: Prisma.IssueScalarWhereWithAggregatesInput[]
   NOT?: Prisma.IssueScalarWhereWithAggregatesInput | Prisma.IssueScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Issue"> | string
-  filePath?: Prisma.StringWithAggregatesFilter<"Issue"> | string
-  line?: Prisma.IntWithAggregatesFilter<"Issue"> | number
-  rule?: Prisma.StringWithAggregatesFilter<"Issue"> | string
+  tool?: Prisma.StringWithAggregatesFilter<"Issue"> | string
+  category?: Prisma.StringWithAggregatesFilter<"Issue"> | string
   severity?: Prisma.StringWithAggregatesFilter<"Issue"> | string
+  title?: Prisma.StringWithAggregatesFilter<"Issue"> | string
+  description?: Prisma.StringWithAggregatesFilter<"Issue"> | string
+  filePath?: Prisma.StringWithAggregatesFilter<"Issue"> | string
+  line?: Prisma.IntNullableWithAggregatesFilter<"Issue"> | number | null
+  column?: Prisma.IntNullableWithAggregatesFilter<"Issue"> | number | null
+  endLine?: Prisma.IntNullableWithAggregatesFilter<"Issue"> | number | null
+  relatedFile?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  ruleId?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
   repositoryId?: Prisma.StringWithAggregatesFilter<"Issue"> | string
+  reportId?: Prisma.StringWithAggregatesFilter<"Issue"> | string
 }
 
 export type IssueCreateInput = {
   id?: string
-  filePath: string
-  line: number
-  rule: string
+  tool: string
+  category: string
   severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
   repository: Prisma.RepositoryCreateNestedOneWithoutIssuesInput
+  report: Prisma.AnalysisReportCreateNestedOneWithoutIssuesInput
 }
 
 export type IssueUncheckedCreateInput = {
   id?: string
-  filePath: string
-  line: number
-  rule: string
+  tool: string
+  category: string
   severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
   repositoryId: string
+  reportId: string
 }
 
 export type IssueUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  filePath?: Prisma.StringFieldUpdateOperationsInput | string
-  line?: Prisma.IntFieldUpdateOperationsInput | number
-  rule?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutIssuesNestedInput
+  report?: Prisma.AnalysisReportUpdateOneRequiredWithoutIssuesNestedInput
 }
 
 export type IssueUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  filePath?: Prisma.StringFieldUpdateOperationsInput | string
-  line?: Prisma.IntFieldUpdateOperationsInput | number
-  rule?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type IssueCreateManyInput = {
   id?: string
-  filePath: string
-  line: number
-  rule: string
+  tool: string
+  category: string
   severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
   repositoryId: string
+  reportId: string
 }
 
 export type IssueUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  filePath?: Prisma.StringFieldUpdateOperationsInput | string
-  line?: Prisma.IntFieldUpdateOperationsInput | number
-  rule?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type IssueUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  filePath?: Prisma.StringFieldUpdateOperationsInput | string
-  line?: Prisma.IntFieldUpdateOperationsInput | number
-  rule?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type IssueListRelationFilter = {
@@ -350,37 +512,65 @@ export type IssueOrderByRelationAggregateInput = {
 
 export type IssueCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tool?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  severity?: Prisma.SortOrder
+  title?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
   line?: Prisma.SortOrder
-  rule?: Prisma.SortOrder
-  severity?: Prisma.SortOrder
+  column?: Prisma.SortOrder
+  endLine?: Prisma.SortOrder
+  relatedFile?: Prisma.SortOrder
+  ruleId?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
+  reportId?: Prisma.SortOrder
 }
 
 export type IssueAvgOrderByAggregateInput = {
   line?: Prisma.SortOrder
+  column?: Prisma.SortOrder
+  endLine?: Prisma.SortOrder
 }
 
 export type IssueMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tool?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  severity?: Prisma.SortOrder
+  title?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
   line?: Prisma.SortOrder
-  rule?: Prisma.SortOrder
-  severity?: Prisma.SortOrder
+  column?: Prisma.SortOrder
+  endLine?: Prisma.SortOrder
+  relatedFile?: Prisma.SortOrder
+  ruleId?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
+  reportId?: Prisma.SortOrder
 }
 
 export type IssueMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tool?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  severity?: Prisma.SortOrder
+  title?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   filePath?: Prisma.SortOrder
   line?: Prisma.SortOrder
-  rule?: Prisma.SortOrder
-  severity?: Prisma.SortOrder
+  column?: Prisma.SortOrder
+  endLine?: Prisma.SortOrder
+  relatedFile?: Prisma.SortOrder
+  ruleId?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
+  reportId?: Prisma.SortOrder
 }
 
 export type IssueSumOrderByAggregateInput = {
   line?: Prisma.SortOrder
+  column?: Prisma.SortOrder
+  endLine?: Prisma.SortOrder
 }
 
 export type IssueCreateNestedManyWithoutRepositoryInput = {
@@ -425,20 +615,86 @@ export type IssueUncheckedUpdateManyWithoutRepositoryNestedInput = {
   deleteMany?: Prisma.IssueScalarWhereInput | Prisma.IssueScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type IssueCreateNestedManyWithoutReportInput = {
+  create?: Prisma.XOR<Prisma.IssueCreateWithoutReportInput, Prisma.IssueUncheckedCreateWithoutReportInput> | Prisma.IssueCreateWithoutReportInput[] | Prisma.IssueUncheckedCreateWithoutReportInput[]
+  connectOrCreate?: Prisma.IssueCreateOrConnectWithoutReportInput | Prisma.IssueCreateOrConnectWithoutReportInput[]
+  createMany?: Prisma.IssueCreateManyReportInputEnvelope
+  connect?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+}
+
+export type IssueUncheckedCreateNestedManyWithoutReportInput = {
+  create?: Prisma.XOR<Prisma.IssueCreateWithoutReportInput, Prisma.IssueUncheckedCreateWithoutReportInput> | Prisma.IssueCreateWithoutReportInput[] | Prisma.IssueUncheckedCreateWithoutReportInput[]
+  connectOrCreate?: Prisma.IssueCreateOrConnectWithoutReportInput | Prisma.IssueCreateOrConnectWithoutReportInput[]
+  createMany?: Prisma.IssueCreateManyReportInputEnvelope
+  connect?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+}
+
+export type IssueUpdateManyWithoutReportNestedInput = {
+  create?: Prisma.XOR<Prisma.IssueCreateWithoutReportInput, Prisma.IssueUncheckedCreateWithoutReportInput> | Prisma.IssueCreateWithoutReportInput[] | Prisma.IssueUncheckedCreateWithoutReportInput[]
+  connectOrCreate?: Prisma.IssueCreateOrConnectWithoutReportInput | Prisma.IssueCreateOrConnectWithoutReportInput[]
+  upsert?: Prisma.IssueUpsertWithWhereUniqueWithoutReportInput | Prisma.IssueUpsertWithWhereUniqueWithoutReportInput[]
+  createMany?: Prisma.IssueCreateManyReportInputEnvelope
+  set?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+  disconnect?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+  delete?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+  connect?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+  update?: Prisma.IssueUpdateWithWhereUniqueWithoutReportInput | Prisma.IssueUpdateWithWhereUniqueWithoutReportInput[]
+  updateMany?: Prisma.IssueUpdateManyWithWhereWithoutReportInput | Prisma.IssueUpdateManyWithWhereWithoutReportInput[]
+  deleteMany?: Prisma.IssueScalarWhereInput | Prisma.IssueScalarWhereInput[]
+}
+
+export type IssueUncheckedUpdateManyWithoutReportNestedInput = {
+  create?: Prisma.XOR<Prisma.IssueCreateWithoutReportInput, Prisma.IssueUncheckedCreateWithoutReportInput> | Prisma.IssueCreateWithoutReportInput[] | Prisma.IssueUncheckedCreateWithoutReportInput[]
+  connectOrCreate?: Prisma.IssueCreateOrConnectWithoutReportInput | Prisma.IssueCreateOrConnectWithoutReportInput[]
+  upsert?: Prisma.IssueUpsertWithWhereUniqueWithoutReportInput | Prisma.IssueUpsertWithWhereUniqueWithoutReportInput[]
+  createMany?: Prisma.IssueCreateManyReportInputEnvelope
+  set?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+  disconnect?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+  delete?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+  connect?: Prisma.IssueWhereUniqueInput | Prisma.IssueWhereUniqueInput[]
+  update?: Prisma.IssueUpdateWithWhereUniqueWithoutReportInput | Prisma.IssueUpdateWithWhereUniqueWithoutReportInput[]
+  updateMany?: Prisma.IssueUpdateManyWithWhereWithoutReportInput | Prisma.IssueUpdateManyWithWhereWithoutReportInput[]
+  deleteMany?: Prisma.IssueScalarWhereInput | Prisma.IssueScalarWhereInput[]
+}
+
 export type IssueCreateWithoutRepositoryInput = {
   id?: string
-  filePath: string
-  line: number
-  rule: string
+  tool: string
+  category: string
   severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
+  report: Prisma.AnalysisReportCreateNestedOneWithoutIssuesInput
 }
 
 export type IssueUncheckedCreateWithoutRepositoryInput = {
   id?: string
-  filePath: string
-  line: number
-  rule: string
+  tool: string
+  category: string
   severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
+  reportId: string
 }
 
 export type IssueCreateOrConnectWithoutRepositoryInput = {
@@ -472,109 +728,318 @@ export type IssueScalarWhereInput = {
   OR?: Prisma.IssueScalarWhereInput[]
   NOT?: Prisma.IssueScalarWhereInput | Prisma.IssueScalarWhereInput[]
   id?: Prisma.StringFilter<"Issue"> | string
-  filePath?: Prisma.StringFilter<"Issue"> | string
-  line?: Prisma.IntFilter<"Issue"> | number
-  rule?: Prisma.StringFilter<"Issue"> | string
+  tool?: Prisma.StringFilter<"Issue"> | string
+  category?: Prisma.StringFilter<"Issue"> | string
   severity?: Prisma.StringFilter<"Issue"> | string
+  title?: Prisma.StringFilter<"Issue"> | string
+  description?: Prisma.StringFilter<"Issue"> | string
+  filePath?: Prisma.StringFilter<"Issue"> | string
+  line?: Prisma.IntNullableFilter<"Issue"> | number | null
+  column?: Prisma.IntNullableFilter<"Issue"> | number | null
+  endLine?: Prisma.IntNullableFilter<"Issue"> | number | null
+  relatedFile?: Prisma.StringNullableFilter<"Issue"> | string | null
+  ruleId?: Prisma.StringNullableFilter<"Issue"> | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
+  reportId?: Prisma.StringFilter<"Issue"> | string
+}
+
+export type IssueCreateWithoutReportInput = {
+  id?: string
+  tool: string
+  category: string
+  severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
+  repository: Prisma.RepositoryCreateNestedOneWithoutIssuesInput
+}
+
+export type IssueUncheckedCreateWithoutReportInput = {
+  id?: string
+  tool: string
+  category: string
+  severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
+  repositoryId: string
+}
+
+export type IssueCreateOrConnectWithoutReportInput = {
+  where: Prisma.IssueWhereUniqueInput
+  create: Prisma.XOR<Prisma.IssueCreateWithoutReportInput, Prisma.IssueUncheckedCreateWithoutReportInput>
+}
+
+export type IssueCreateManyReportInputEnvelope = {
+  data: Prisma.IssueCreateManyReportInput | Prisma.IssueCreateManyReportInput[]
+  skipDuplicates?: boolean
+}
+
+export type IssueUpsertWithWhereUniqueWithoutReportInput = {
+  where: Prisma.IssueWhereUniqueInput
+  update: Prisma.XOR<Prisma.IssueUpdateWithoutReportInput, Prisma.IssueUncheckedUpdateWithoutReportInput>
+  create: Prisma.XOR<Prisma.IssueCreateWithoutReportInput, Prisma.IssueUncheckedCreateWithoutReportInput>
+}
+
+export type IssueUpdateWithWhereUniqueWithoutReportInput = {
+  where: Prisma.IssueWhereUniqueInput
+  data: Prisma.XOR<Prisma.IssueUpdateWithoutReportInput, Prisma.IssueUncheckedUpdateWithoutReportInput>
+}
+
+export type IssueUpdateManyWithWhereWithoutReportInput = {
+  where: Prisma.IssueScalarWhereInput
+  data: Prisma.XOR<Prisma.IssueUpdateManyMutationInput, Prisma.IssueUncheckedUpdateManyWithoutReportInput>
 }
 
 export type IssueCreateManyRepositoryInput = {
   id?: string
-  filePath: string
-  line: number
-  rule: string
+  tool: string
+  category: string
   severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
+  reportId: string
 }
 
 export type IssueUpdateWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  filePath?: Prisma.StringFieldUpdateOperationsInput | string
-  line?: Prisma.IntFieldUpdateOperationsInput | number
-  rule?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  report?: Prisma.AnalysisReportUpdateOneRequiredWithoutIssuesNestedInput
 }
 
 export type IssueUncheckedUpdateWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  filePath?: Prisma.StringFieldUpdateOperationsInput | string
-  line?: Prisma.IntFieldUpdateOperationsInput | number
-  rule?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type IssueUncheckedUpdateManyWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  filePath?: Prisma.StringFieldUpdateOperationsInput | string
-  line?: Prisma.IntFieldUpdateOperationsInput | number
-  rule?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type IssueCreateManyReportInput = {
+  id?: string
+  tool: string
+  category: string
+  severity: string
+  title: string
+  description: string
+  filePath: string
+  line?: number | null
+  column?: number | null
+  endLine?: number | null
+  relatedFile?: string | null
+  ruleId?: string | null
+  repositoryId: string
+}
+
+export type IssueUpdateWithoutReportInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repository?: Prisma.RepositoryUpdateOneRequiredWithoutIssuesNestedInput
+}
+
+export type IssueUncheckedUpdateWithoutReportInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type IssueUncheckedUpdateManyWithoutReportInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  severity?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.StringFieldUpdateOperationsInput | string
+  line?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  column?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
 
 export type IssueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tool?: boolean
+  category?: boolean
+  severity?: boolean
+  title?: boolean
+  description?: boolean
   filePath?: boolean
   line?: boolean
-  rule?: boolean
-  severity?: boolean
+  column?: boolean
+  endLine?: boolean
+  relatedFile?: boolean
+  ruleId?: boolean
   repositoryId?: boolean
+  reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
+  report?: boolean | Prisma.AnalysisReportDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["issue"]>
 
 export type IssueSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tool?: boolean
+  category?: boolean
+  severity?: boolean
+  title?: boolean
+  description?: boolean
   filePath?: boolean
   line?: boolean
-  rule?: boolean
-  severity?: boolean
+  column?: boolean
+  endLine?: boolean
+  relatedFile?: boolean
+  ruleId?: boolean
   repositoryId?: boolean
+  reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
+  report?: boolean | Prisma.AnalysisReportDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["issue"]>
 
 export type IssueSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tool?: boolean
+  category?: boolean
+  severity?: boolean
+  title?: boolean
+  description?: boolean
   filePath?: boolean
   line?: boolean
-  rule?: boolean
-  severity?: boolean
+  column?: boolean
+  endLine?: boolean
+  relatedFile?: boolean
+  ruleId?: boolean
   repositoryId?: boolean
+  reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
+  report?: boolean | Prisma.AnalysisReportDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["issue"]>
 
 export type IssueSelectScalar = {
   id?: boolean
+  tool?: boolean
+  category?: boolean
+  severity?: boolean
+  title?: boolean
+  description?: boolean
   filePath?: boolean
   line?: boolean
-  rule?: boolean
-  severity?: boolean
+  column?: boolean
+  endLine?: boolean
+  relatedFile?: boolean
+  ruleId?: boolean
   repositoryId?: boolean
+  reportId?: boolean
 }
 
-export type IssueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "filePath" | "line" | "rule" | "severity" | "repositoryId", ExtArgs["result"]["issue"]>
+export type IssueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tool" | "category" | "severity" | "title" | "description" | "filePath" | "line" | "column" | "endLine" | "relatedFile" | "ruleId" | "repositoryId" | "reportId", ExtArgs["result"]["issue"]>
 export type IssueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
+  report?: boolean | Prisma.AnalysisReportDefaultArgs<ExtArgs>
 }
 export type IssueIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
+  report?: boolean | Prisma.AnalysisReportDefaultArgs<ExtArgs>
 }
 export type IssueIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
+  report?: boolean | Prisma.AnalysisReportDefaultArgs<ExtArgs>
 }
 
 export type $IssuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Issue"
   objects: {
     repository: Prisma.$RepositoryPayload<ExtArgs>
+    report: Prisma.$AnalysisReportPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    filePath: string
-    line: number
-    rule: string
+    tool: string
+    category: string
     severity: string
+    title: string
+    description: string
+    filePath: string
+    line: number | null
+    column: number | null
+    endLine: number | null
+    relatedFile: string | null
+    ruleId: string | null
     repositoryId: string
+    reportId: string
   }, ExtArgs["result"]["issue"]>
   composites: {}
 }
@@ -970,6 +1435,7 @@ readonly fields: IssueFieldRefs;
 export interface Prisma__IssueClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   repository<T extends Prisma.RepositoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RepositoryDefaultArgs<ExtArgs>>): Prisma.Prisma__RepositoryClient<runtime.Types.Result.GetResult<Prisma.$RepositoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  report<T extends Prisma.AnalysisReportDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisReportDefaultArgs<ExtArgs>>): Prisma.Prisma__AnalysisReportClient<runtime.Types.Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1000,11 +1466,19 @@ export interface Prisma__IssueClient<T, Null = never, ExtArgs extends runtime.Ty
  */
 export interface IssueFieldRefs {
   readonly id: Prisma.FieldRef<"Issue", 'String'>
+  readonly tool: Prisma.FieldRef<"Issue", 'String'>
+  readonly category: Prisma.FieldRef<"Issue", 'String'>
+  readonly severity: Prisma.FieldRef<"Issue", 'String'>
+  readonly title: Prisma.FieldRef<"Issue", 'String'>
+  readonly description: Prisma.FieldRef<"Issue", 'String'>
   readonly filePath: Prisma.FieldRef<"Issue", 'String'>
   readonly line: Prisma.FieldRef<"Issue", 'Int'>
-  readonly rule: Prisma.FieldRef<"Issue", 'String'>
-  readonly severity: Prisma.FieldRef<"Issue", 'String'>
+  readonly column: Prisma.FieldRef<"Issue", 'Int'>
+  readonly endLine: Prisma.FieldRef<"Issue", 'Int'>
+  readonly relatedFile: Prisma.FieldRef<"Issue", 'String'>
+  readonly ruleId: Prisma.FieldRef<"Issue", 'String'>
   readonly repositoryId: Prisma.FieldRef<"Issue", 'String'>
+  readonly reportId: Prisma.FieldRef<"Issue", 'String'>
 }
     
 

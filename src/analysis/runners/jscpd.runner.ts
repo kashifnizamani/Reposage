@@ -30,10 +30,12 @@ export class JscpdRunner implements AnalysisRunner {
       const content = readFileSync(reportFile, 'utf-8');
       return this.parseJscpdOutput(content);
     } catch (error: any) {
-      this.logger.error('JSCPD execution failed', {
+      this.logger.error('JSCPD failed', {
         message: error.message,
+        code: error.code,
+        stderr: error.stderr,
+        stdout: error.stdout,
       });
-
       return [];
     } finally {
       // cleanup report directory

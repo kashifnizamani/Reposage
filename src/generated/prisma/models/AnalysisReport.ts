@@ -28,45 +28,70 @@ export type AggregateAnalysisReport = {
 
 export type AnalysisReportAvgAggregateOutputType = {
   totalIssues: number | null
-  errors: number | null
-  warnings: number | null
-  styleIssues: number | null
+  critical: number | null
+  high: number | null
+  medium: number | null
+  low: number | null
+  securityCount: number | null
+  codeQualityCount: number | null
+  secretsCount: number | null
+  duplicationCount: number | null
 }
 
 export type AnalysisReportSumAggregateOutputType = {
   totalIssues: number | null
-  errors: number | null
-  warnings: number | null
-  styleIssues: number | null
+  critical: number | null
+  high: number | null
+  medium: number | null
+  low: number | null
+  securityCount: number | null
+  codeQualityCount: number | null
+  secretsCount: number | null
+  duplicationCount: number | null
 }
 
 export type AnalysisReportMinAggregateOutputType = {
   id: string | null
-  totalIssues: number | null
-  errors: number | null
-  warnings: number | null
-  styleIssues: number | null
   createdAt: Date | null
+  totalIssues: number | null
+  critical: number | null
+  high: number | null
+  medium: number | null
+  low: number | null
+  securityCount: number | null
+  codeQualityCount: number | null
+  secretsCount: number | null
+  duplicationCount: number | null
   repositoryId: string | null
 }
 
 export type AnalysisReportMaxAggregateOutputType = {
   id: string | null
-  totalIssues: number | null
-  errors: number | null
-  warnings: number | null
-  styleIssues: number | null
   createdAt: Date | null
+  totalIssues: number | null
+  critical: number | null
+  high: number | null
+  medium: number | null
+  low: number | null
+  securityCount: number | null
+  codeQualityCount: number | null
+  secretsCount: number | null
+  duplicationCount: number | null
   repositoryId: string | null
 }
 
 export type AnalysisReportCountAggregateOutputType = {
   id: number
-  totalIssues: number
-  errors: number
-  warnings: number
-  styleIssues: number
   createdAt: number
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
   repositoryId: number
   _all: number
 }
@@ -74,45 +99,70 @@ export type AnalysisReportCountAggregateOutputType = {
 
 export type AnalysisReportAvgAggregateInputType = {
   totalIssues?: true
-  errors?: true
-  warnings?: true
-  styleIssues?: true
+  critical?: true
+  high?: true
+  medium?: true
+  low?: true
+  securityCount?: true
+  codeQualityCount?: true
+  secretsCount?: true
+  duplicationCount?: true
 }
 
 export type AnalysisReportSumAggregateInputType = {
   totalIssues?: true
-  errors?: true
-  warnings?: true
-  styleIssues?: true
+  critical?: true
+  high?: true
+  medium?: true
+  low?: true
+  securityCount?: true
+  codeQualityCount?: true
+  secretsCount?: true
+  duplicationCount?: true
 }
 
 export type AnalysisReportMinAggregateInputType = {
   id?: true
-  totalIssues?: true
-  errors?: true
-  warnings?: true
-  styleIssues?: true
   createdAt?: true
+  totalIssues?: true
+  critical?: true
+  high?: true
+  medium?: true
+  low?: true
+  securityCount?: true
+  codeQualityCount?: true
+  secretsCount?: true
+  duplicationCount?: true
   repositoryId?: true
 }
 
 export type AnalysisReportMaxAggregateInputType = {
   id?: true
-  totalIssues?: true
-  errors?: true
-  warnings?: true
-  styleIssues?: true
   createdAt?: true
+  totalIssues?: true
+  critical?: true
+  high?: true
+  medium?: true
+  low?: true
+  securityCount?: true
+  codeQualityCount?: true
+  secretsCount?: true
+  duplicationCount?: true
   repositoryId?: true
 }
 
 export type AnalysisReportCountAggregateInputType = {
   id?: true
-  totalIssues?: true
-  errors?: true
-  warnings?: true
-  styleIssues?: true
   createdAt?: true
+  totalIssues?: true
+  critical?: true
+  high?: true
+  medium?: true
+  low?: true
+  securityCount?: true
+  codeQualityCount?: true
+  secretsCount?: true
+  duplicationCount?: true
   repositoryId?: true
   _all?: true
 }
@@ -205,11 +255,16 @@ export type AnalysisReportGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 
 export type AnalysisReportGroupByOutputType = {
   id: string
-  totalIssues: number
-  errors: number
-  warnings: number
-  styleIssues: number
   createdAt: Date
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
   repositoryId: string
   _count: AnalysisReportCountAggregateOutputType | null
   _avg: AnalysisReportAvgAggregateOutputType | null
@@ -238,24 +293,36 @@ export type AnalysisReportWhereInput = {
   OR?: Prisma.AnalysisReportWhereInput[]
   NOT?: Prisma.AnalysisReportWhereInput | Prisma.AnalysisReportWhereInput[]
   id?: Prisma.StringFilter<"AnalysisReport"> | string
-  totalIssues?: Prisma.IntFilter<"AnalysisReport"> | number
-  errors?: Prisma.IntFilter<"AnalysisReport"> | number
-  warnings?: Prisma.IntFilter<"AnalysisReport"> | number
-  styleIssues?: Prisma.IntFilter<"AnalysisReport"> | number
   createdAt?: Prisma.DateTimeFilter<"AnalysisReport"> | Date | string
+  totalIssues?: Prisma.IntFilter<"AnalysisReport"> | number
+  critical?: Prisma.IntFilter<"AnalysisReport"> | number
+  high?: Prisma.IntFilter<"AnalysisReport"> | number
+  medium?: Prisma.IntFilter<"AnalysisReport"> | number
+  low?: Prisma.IntFilter<"AnalysisReport"> | number
+  securityCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  codeQualityCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  secretsCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  duplicationCount?: Prisma.IntFilter<"AnalysisReport"> | number
   repositoryId?: Prisma.StringFilter<"AnalysisReport"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
+  issues?: Prisma.IssueListRelationFilter
 }
 
 export type AnalysisReportOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  totalIssues?: Prisma.SortOrder
-  errors?: Prisma.SortOrder
-  warnings?: Prisma.SortOrder
-  styleIssues?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  totalIssues?: Prisma.SortOrder
+  critical?: Prisma.SortOrder
+  high?: Prisma.SortOrder
+  medium?: Prisma.SortOrder
+  low?: Prisma.SortOrder
+  securityCount?: Prisma.SortOrder
+  codeQualityCount?: Prisma.SortOrder
+  secretsCount?: Prisma.SortOrder
+  duplicationCount?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   repository?: Prisma.RepositoryOrderByWithRelationInput
+  issues?: Prisma.IssueOrderByRelationAggregateInput
 }
 
 export type AnalysisReportWhereUniqueInput = Prisma.AtLeast<{
@@ -263,22 +330,33 @@ export type AnalysisReportWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.AnalysisReportWhereInput | Prisma.AnalysisReportWhereInput[]
   OR?: Prisma.AnalysisReportWhereInput[]
   NOT?: Prisma.AnalysisReportWhereInput | Prisma.AnalysisReportWhereInput[]
-  totalIssues?: Prisma.IntFilter<"AnalysisReport"> | number
-  errors?: Prisma.IntFilter<"AnalysisReport"> | number
-  warnings?: Prisma.IntFilter<"AnalysisReport"> | number
-  styleIssues?: Prisma.IntFilter<"AnalysisReport"> | number
   createdAt?: Prisma.DateTimeFilter<"AnalysisReport"> | Date | string
+  totalIssues?: Prisma.IntFilter<"AnalysisReport"> | number
+  critical?: Prisma.IntFilter<"AnalysisReport"> | number
+  high?: Prisma.IntFilter<"AnalysisReport"> | number
+  medium?: Prisma.IntFilter<"AnalysisReport"> | number
+  low?: Prisma.IntFilter<"AnalysisReport"> | number
+  securityCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  codeQualityCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  secretsCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  duplicationCount?: Prisma.IntFilter<"AnalysisReport"> | number
   repositoryId?: Prisma.StringFilter<"AnalysisReport"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
+  issues?: Prisma.IssueListRelationFilter
 }, "id">
 
 export type AnalysisReportOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  totalIssues?: Prisma.SortOrder
-  errors?: Prisma.SortOrder
-  warnings?: Prisma.SortOrder
-  styleIssues?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  totalIssues?: Prisma.SortOrder
+  critical?: Prisma.SortOrder
+  high?: Prisma.SortOrder
+  medium?: Prisma.SortOrder
+  low?: Prisma.SortOrder
+  securityCount?: Prisma.SortOrder
+  codeQualityCount?: Prisma.SortOrder
+  secretsCount?: Prisma.SortOrder
+  duplicationCount?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   _count?: Prisma.AnalysisReportCountOrderByAggregateInput
   _avg?: Prisma.AnalysisReportAvgOrderByAggregateInput
@@ -292,80 +370,124 @@ export type AnalysisReportScalarWhereWithAggregatesInput = {
   OR?: Prisma.AnalysisReportScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AnalysisReportScalarWhereWithAggregatesInput | Prisma.AnalysisReportScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"AnalysisReport"> | string
-  totalIssues?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
-  errors?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
-  warnings?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
-  styleIssues?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AnalysisReport"> | Date | string
+  totalIssues?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  critical?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  high?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  medium?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  low?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  securityCount?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  codeQualityCount?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  secretsCount?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  duplicationCount?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
   repositoryId?: Prisma.StringWithAggregatesFilter<"AnalysisReport"> | string
 }
 
 export type AnalysisReportCreateInput = {
   id?: string
-  totalIssues: number
-  errors: number
-  warnings: number
-  styleIssues: number
   createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
   repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
+  issues?: Prisma.IssueCreateNestedManyWithoutReportInput
 }
 
 export type AnalysisReportUncheckedCreateInput = {
   id?: string
-  totalIssues: number
-  errors: number
-  warnings: number
-  styleIssues: number
   createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
   repositoryId: string
+  issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
 }
 
 export type AnalysisReportUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
-  errors?: Prisma.IntFieldUpdateOperationsInput | number
-  warnings?: Prisma.IntFieldUpdateOperationsInput | number
-  styleIssues?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
+  issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
 }
 
 export type AnalysisReportUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
-  errors?: Prisma.IntFieldUpdateOperationsInput | number
-  warnings?: Prisma.IntFieldUpdateOperationsInput | number
-  styleIssues?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type AnalysisReportCreateManyInput = {
   id?: string
-  totalIssues: number
-  errors: number
-  warnings: number
-  styleIssues: number
   createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
   repositoryId: string
 }
 
 export type AnalysisReportUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
-  errors?: Prisma.IntFieldUpdateOperationsInput | number
-  warnings?: Prisma.IntFieldUpdateOperationsInput | number
-  styleIssues?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AnalysisReportUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
-  errors?: Prisma.IntFieldUpdateOperationsInput | number
-  warnings?: Prisma.IntFieldUpdateOperationsInput | number
-  styleIssues?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -379,48 +501,78 @@ export type AnalysisReportOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type AnalysisReportScalarRelationFilter = {
+  is?: Prisma.AnalysisReportWhereInput
+  isNot?: Prisma.AnalysisReportWhereInput
+}
+
 export type AnalysisReportCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  totalIssues?: Prisma.SortOrder
-  errors?: Prisma.SortOrder
-  warnings?: Prisma.SortOrder
-  styleIssues?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  totalIssues?: Prisma.SortOrder
+  critical?: Prisma.SortOrder
+  high?: Prisma.SortOrder
+  medium?: Prisma.SortOrder
+  low?: Prisma.SortOrder
+  securityCount?: Prisma.SortOrder
+  codeQualityCount?: Prisma.SortOrder
+  secretsCount?: Prisma.SortOrder
+  duplicationCount?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
 
 export type AnalysisReportAvgOrderByAggregateInput = {
   totalIssues?: Prisma.SortOrder
-  errors?: Prisma.SortOrder
-  warnings?: Prisma.SortOrder
-  styleIssues?: Prisma.SortOrder
+  critical?: Prisma.SortOrder
+  high?: Prisma.SortOrder
+  medium?: Prisma.SortOrder
+  low?: Prisma.SortOrder
+  securityCount?: Prisma.SortOrder
+  codeQualityCount?: Prisma.SortOrder
+  secretsCount?: Prisma.SortOrder
+  duplicationCount?: Prisma.SortOrder
 }
 
 export type AnalysisReportMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  totalIssues?: Prisma.SortOrder
-  errors?: Prisma.SortOrder
-  warnings?: Prisma.SortOrder
-  styleIssues?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  totalIssues?: Prisma.SortOrder
+  critical?: Prisma.SortOrder
+  high?: Prisma.SortOrder
+  medium?: Prisma.SortOrder
+  low?: Prisma.SortOrder
+  securityCount?: Prisma.SortOrder
+  codeQualityCount?: Prisma.SortOrder
+  secretsCount?: Prisma.SortOrder
+  duplicationCount?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
 
 export type AnalysisReportMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  totalIssues?: Prisma.SortOrder
-  errors?: Prisma.SortOrder
-  warnings?: Prisma.SortOrder
-  styleIssues?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  totalIssues?: Prisma.SortOrder
+  critical?: Prisma.SortOrder
+  high?: Prisma.SortOrder
+  medium?: Prisma.SortOrder
+  low?: Prisma.SortOrder
+  securityCount?: Prisma.SortOrder
+  codeQualityCount?: Prisma.SortOrder
+  secretsCount?: Prisma.SortOrder
+  duplicationCount?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
 
 export type AnalysisReportSumOrderByAggregateInput = {
   totalIssues?: Prisma.SortOrder
-  errors?: Prisma.SortOrder
-  warnings?: Prisma.SortOrder
-  styleIssues?: Prisma.SortOrder
+  critical?: Prisma.SortOrder
+  high?: Prisma.SortOrder
+  medium?: Prisma.SortOrder
+  low?: Prisma.SortOrder
+  securityCount?: Prisma.SortOrder
+  codeQualityCount?: Prisma.SortOrder
+  secretsCount?: Prisma.SortOrder
+  duplicationCount?: Prisma.SortOrder
 }
 
 export type AnalysisReportCreateNestedManyWithoutRepositoryInput = {
@@ -465,22 +617,48 @@ export type AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput = {
   deleteMany?: Prisma.AnalysisReportScalarWhereInput | Prisma.AnalysisReportScalarWhereInput[]
 }
 
+export type AnalysisReportCreateNestedOneWithoutIssuesInput = {
+  create?: Prisma.XOR<Prisma.AnalysisReportCreateWithoutIssuesInput, Prisma.AnalysisReportUncheckedCreateWithoutIssuesInput>
+  connectOrCreate?: Prisma.AnalysisReportCreateOrConnectWithoutIssuesInput
+  connect?: Prisma.AnalysisReportWhereUniqueInput
+}
+
+export type AnalysisReportUpdateOneRequiredWithoutIssuesNestedInput = {
+  create?: Prisma.XOR<Prisma.AnalysisReportCreateWithoutIssuesInput, Prisma.AnalysisReportUncheckedCreateWithoutIssuesInput>
+  connectOrCreate?: Prisma.AnalysisReportCreateOrConnectWithoutIssuesInput
+  upsert?: Prisma.AnalysisReportUpsertWithoutIssuesInput
+  connect?: Prisma.AnalysisReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AnalysisReportUpdateToOneWithWhereWithoutIssuesInput, Prisma.AnalysisReportUpdateWithoutIssuesInput>, Prisma.AnalysisReportUncheckedUpdateWithoutIssuesInput>
+}
+
 export type AnalysisReportCreateWithoutRepositoryInput = {
   id?: string
-  totalIssues: number
-  errors: number
-  warnings: number
-  styleIssues: number
   createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
+  issues?: Prisma.IssueCreateNestedManyWithoutReportInput
 }
 
 export type AnalysisReportUncheckedCreateWithoutRepositoryInput = {
   id?: string
-  totalIssues: number
-  errors: number
-  warnings: number
-  styleIssues: number
   createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
+  issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
 }
 
 export type AnalysisReportCreateOrConnectWithoutRepositoryInput = {
@@ -514,98 +692,254 @@ export type AnalysisReportScalarWhereInput = {
   OR?: Prisma.AnalysisReportScalarWhereInput[]
   NOT?: Prisma.AnalysisReportScalarWhereInput | Prisma.AnalysisReportScalarWhereInput[]
   id?: Prisma.StringFilter<"AnalysisReport"> | string
-  totalIssues?: Prisma.IntFilter<"AnalysisReport"> | number
-  errors?: Prisma.IntFilter<"AnalysisReport"> | number
-  warnings?: Prisma.IntFilter<"AnalysisReport"> | number
-  styleIssues?: Prisma.IntFilter<"AnalysisReport"> | number
   createdAt?: Prisma.DateTimeFilter<"AnalysisReport"> | Date | string
+  totalIssues?: Prisma.IntFilter<"AnalysisReport"> | number
+  critical?: Prisma.IntFilter<"AnalysisReport"> | number
+  high?: Prisma.IntFilter<"AnalysisReport"> | number
+  medium?: Prisma.IntFilter<"AnalysisReport"> | number
+  low?: Prisma.IntFilter<"AnalysisReport"> | number
+  securityCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  codeQualityCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  secretsCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  duplicationCount?: Prisma.IntFilter<"AnalysisReport"> | number
   repositoryId?: Prisma.StringFilter<"AnalysisReport"> | string
+}
+
+export type AnalysisReportCreateWithoutIssuesInput = {
+  id?: string
+  createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
+  repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
+}
+
+export type AnalysisReportUncheckedCreateWithoutIssuesInput = {
+  id?: string
+  createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
+  repositoryId: string
+}
+
+export type AnalysisReportCreateOrConnectWithoutIssuesInput = {
+  where: Prisma.AnalysisReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.AnalysisReportCreateWithoutIssuesInput, Prisma.AnalysisReportUncheckedCreateWithoutIssuesInput>
+}
+
+export type AnalysisReportUpsertWithoutIssuesInput = {
+  update: Prisma.XOR<Prisma.AnalysisReportUpdateWithoutIssuesInput, Prisma.AnalysisReportUncheckedUpdateWithoutIssuesInput>
+  create: Prisma.XOR<Prisma.AnalysisReportCreateWithoutIssuesInput, Prisma.AnalysisReportUncheckedCreateWithoutIssuesInput>
+  where?: Prisma.AnalysisReportWhereInput
+}
+
+export type AnalysisReportUpdateToOneWithWhereWithoutIssuesInput = {
+  where?: Prisma.AnalysisReportWhereInput
+  data: Prisma.XOR<Prisma.AnalysisReportUpdateWithoutIssuesInput, Prisma.AnalysisReportUncheckedUpdateWithoutIssuesInput>
+}
+
+export type AnalysisReportUpdateWithoutIssuesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
+}
+
+export type AnalysisReportUncheckedUpdateWithoutIssuesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type AnalysisReportCreateManyRepositoryInput = {
   id?: string
-  totalIssues: number
-  errors: number
-  warnings: number
-  styleIssues: number
   createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
 }
 
 export type AnalysisReportUpdateWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
-  errors?: Prisma.IntFieldUpdateOperationsInput | number
-  warnings?: Prisma.IntFieldUpdateOperationsInput | number
-  styleIssues?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
 }
 
 export type AnalysisReportUncheckedUpdateWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
-  errors?: Prisma.IntFieldUpdateOperationsInput | number
-  warnings?: Prisma.IntFieldUpdateOperationsInput | number
-  styleIssues?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type AnalysisReportUncheckedUpdateManyWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
-  errors?: Prisma.IntFieldUpdateOperationsInput | number
-  warnings?: Prisma.IntFieldUpdateOperationsInput | number
-  styleIssues?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
+
+/**
+ * Count Type AnalysisReportCountOutputType
+ */
+
+export type AnalysisReportCountOutputType = {
+  issues: number
+}
+
+export type AnalysisReportCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  issues?: boolean | AnalysisReportCountOutputTypeCountIssuesArgs
+}
+
+/**
+ * AnalysisReportCountOutputType without action
+ */
+export type AnalysisReportCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AnalysisReportCountOutputType
+   */
+  select?: Prisma.AnalysisReportCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AnalysisReportCountOutputType without action
+ */
+export type AnalysisReportCountOutputTypeCountIssuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.IssueWhereInput
+}
 
 
 export type AnalysisReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  totalIssues?: boolean
-  errors?: boolean
-  warnings?: boolean
-  styleIssues?: boolean
   createdAt?: boolean
+  totalIssues?: boolean
+  critical?: boolean
+  high?: boolean
+  medium?: boolean
+  low?: boolean
+  securityCount?: boolean
+  codeQualityCount?: boolean
+  secretsCount?: boolean
+  duplicationCount?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
+  issues?: boolean | Prisma.AnalysisReport$issuesArgs<ExtArgs>
+  _count?: boolean | Prisma.AnalysisReportCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["analysisReport"]>
 
 export type AnalysisReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  totalIssues?: boolean
-  errors?: boolean
-  warnings?: boolean
-  styleIssues?: boolean
   createdAt?: boolean
+  totalIssues?: boolean
+  critical?: boolean
+  high?: boolean
+  medium?: boolean
+  low?: boolean
+  securityCount?: boolean
+  codeQualityCount?: boolean
+  secretsCount?: boolean
+  duplicationCount?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["analysisReport"]>
 
 export type AnalysisReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  totalIssues?: boolean
-  errors?: boolean
-  warnings?: boolean
-  styleIssues?: boolean
   createdAt?: boolean
+  totalIssues?: boolean
+  critical?: boolean
+  high?: boolean
+  medium?: boolean
+  low?: boolean
+  securityCount?: boolean
+  codeQualityCount?: boolean
+  secretsCount?: boolean
+  duplicationCount?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["analysisReport"]>
 
 export type AnalysisReportSelectScalar = {
   id?: boolean
-  totalIssues?: boolean
-  errors?: boolean
-  warnings?: boolean
-  styleIssues?: boolean
   createdAt?: boolean
+  totalIssues?: boolean
+  critical?: boolean
+  high?: boolean
+  medium?: boolean
+  low?: boolean
+  securityCount?: boolean
+  codeQualityCount?: boolean
+  secretsCount?: boolean
+  duplicationCount?: boolean
   repositoryId?: boolean
 }
 
-export type AnalysisReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "totalIssues" | "errors" | "warnings" | "styleIssues" | "createdAt" | "repositoryId", ExtArgs["result"]["analysisReport"]>
+export type AnalysisReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "totalIssues" | "critical" | "high" | "medium" | "low" | "securityCount" | "codeQualityCount" | "secretsCount" | "duplicationCount" | "repositoryId", ExtArgs["result"]["analysisReport"]>
 export type AnalysisReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
+  issues?: boolean | Prisma.AnalysisReport$issuesArgs<ExtArgs>
+  _count?: boolean | Prisma.AnalysisReportCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AnalysisReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -618,14 +952,20 @@ export type $AnalysisReportPayload<ExtArgs extends runtime.Types.Extensions.Inte
   name: "AnalysisReport"
   objects: {
     repository: Prisma.$RepositoryPayload<ExtArgs>
+    issues: Prisma.$IssuePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    totalIssues: number
-    errors: number
-    warnings: number
-    styleIssues: number
     createdAt: Date
+    totalIssues: number
+    critical: number
+    high: number
+    medium: number
+    low: number
+    securityCount: number
+    codeQualityCount: number
+    secretsCount: number
+    duplicationCount: number
     repositoryId: string
   }, ExtArgs["result"]["analysisReport"]>
   composites: {}
@@ -1022,6 +1362,7 @@ readonly fields: AnalysisReportFieldRefs;
 export interface Prisma__AnalysisReportClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   repository<T extends Prisma.RepositoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RepositoryDefaultArgs<ExtArgs>>): Prisma.Prisma__RepositoryClient<runtime.Types.Result.GetResult<Prisma.$RepositoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  issues<T extends Prisma.AnalysisReport$issuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisReport$issuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IssuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1052,11 +1393,16 @@ export interface Prisma__AnalysisReportClient<T, Null = never, ExtArgs extends r
  */
 export interface AnalysisReportFieldRefs {
   readonly id: Prisma.FieldRef<"AnalysisReport", 'String'>
-  readonly totalIssues: Prisma.FieldRef<"AnalysisReport", 'Int'>
-  readonly errors: Prisma.FieldRef<"AnalysisReport", 'Int'>
-  readonly warnings: Prisma.FieldRef<"AnalysisReport", 'Int'>
-  readonly styleIssues: Prisma.FieldRef<"AnalysisReport", 'Int'>
   readonly createdAt: Prisma.FieldRef<"AnalysisReport", 'DateTime'>
+  readonly totalIssues: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly critical: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly high: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly medium: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly low: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly securityCount: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly codeQualityCount: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly secretsCount: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly duplicationCount: Prisma.FieldRef<"AnalysisReport", 'Int'>
   readonly repositoryId: Prisma.FieldRef<"AnalysisReport", 'String'>
 }
     
@@ -1451,6 +1797,30 @@ export type AnalysisReportDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many AnalysisReports to delete.
    */
   limit?: number
+}
+
+/**
+ * AnalysisReport.issues
+ */
+export type AnalysisReport$issuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Issue
+   */
+  select?: Prisma.IssueSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Issue
+   */
+  omit?: Prisma.IssueOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.IssueInclude<ExtArgs> | null
+  where?: Prisma.IssueWhereInput
+  orderBy?: Prisma.IssueOrderByWithRelationInput | Prisma.IssueOrderByWithRelationInput[]
+  cursor?: Prisma.IssueWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.IssueScalarFieldEnum | Prisma.IssueScalarFieldEnum[]
 }
 
 /**

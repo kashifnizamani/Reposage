@@ -37,6 +37,7 @@ export type HealthScoreSumAggregateOutputType = {
 export type HealthScoreMinAggregateOutputType = {
   id: string | null
   score: number | null
+  grade: string | null
   calculatedAt: Date | null
   repositoryId: string | null
 }
@@ -44,6 +45,7 @@ export type HealthScoreMinAggregateOutputType = {
 export type HealthScoreMaxAggregateOutputType = {
   id: string | null
   score: number | null
+  grade: string | null
   calculatedAt: Date | null
   repositoryId: string | null
 }
@@ -51,6 +53,7 @@ export type HealthScoreMaxAggregateOutputType = {
 export type HealthScoreCountAggregateOutputType = {
   id: number
   score: number
+  grade: number
   calculatedAt: number
   repositoryId: number
   _all: number
@@ -68,6 +71,7 @@ export type HealthScoreSumAggregateInputType = {
 export type HealthScoreMinAggregateInputType = {
   id?: true
   score?: true
+  grade?: true
   calculatedAt?: true
   repositoryId?: true
 }
@@ -75,6 +79,7 @@ export type HealthScoreMinAggregateInputType = {
 export type HealthScoreMaxAggregateInputType = {
   id?: true
   score?: true
+  grade?: true
   calculatedAt?: true
   repositoryId?: true
 }
@@ -82,6 +87,7 @@ export type HealthScoreMaxAggregateInputType = {
 export type HealthScoreCountAggregateInputType = {
   id?: true
   score?: true
+  grade?: true
   calculatedAt?: true
   repositoryId?: true
   _all?: true
@@ -176,6 +182,7 @@ export type HealthScoreGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type HealthScoreGroupByOutputType = {
   id: string
   score: number
+  grade: string
   calculatedAt: Date
   repositoryId: string
   _count: HealthScoreCountAggregateOutputType | null
@@ -206,6 +213,7 @@ export type HealthScoreWhereInput = {
   NOT?: Prisma.HealthScoreWhereInput | Prisma.HealthScoreWhereInput[]
   id?: Prisma.StringFilter<"HealthScore"> | string
   score?: Prisma.FloatFilter<"HealthScore"> | number
+  grade?: Prisma.StringFilter<"HealthScore"> | string
   calculatedAt?: Prisma.DateTimeFilter<"HealthScore"> | Date | string
   repositoryId?: Prisma.StringFilter<"HealthScore"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
@@ -214,6 +222,7 @@ export type HealthScoreWhereInput = {
 export type HealthScoreOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  grade?: Prisma.SortOrder
   calculatedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   repository?: Prisma.RepositoryOrderByWithRelationInput
@@ -225,6 +234,7 @@ export type HealthScoreWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.HealthScoreWhereInput[]
   NOT?: Prisma.HealthScoreWhereInput | Prisma.HealthScoreWhereInput[]
   score?: Prisma.FloatFilter<"HealthScore"> | number
+  grade?: Prisma.StringFilter<"HealthScore"> | string
   calculatedAt?: Prisma.DateTimeFilter<"HealthScore"> | Date | string
   repositoryId?: Prisma.StringFilter<"HealthScore"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
@@ -233,6 +243,7 @@ export type HealthScoreWhereUniqueInput = Prisma.AtLeast<{
 export type HealthScoreOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  grade?: Prisma.SortOrder
   calculatedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   _count?: Prisma.HealthScoreCountOrderByAggregateInput
@@ -248,6 +259,7 @@ export type HealthScoreScalarWhereWithAggregatesInput = {
   NOT?: Prisma.HealthScoreScalarWhereWithAggregatesInput | Prisma.HealthScoreScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"HealthScore"> | string
   score?: Prisma.FloatWithAggregatesFilter<"HealthScore"> | number
+  grade?: Prisma.StringWithAggregatesFilter<"HealthScore"> | string
   calculatedAt?: Prisma.DateTimeWithAggregatesFilter<"HealthScore"> | Date | string
   repositoryId?: Prisma.StringWithAggregatesFilter<"HealthScore"> | string
 }
@@ -255,6 +267,7 @@ export type HealthScoreScalarWhereWithAggregatesInput = {
 export type HealthScoreCreateInput = {
   id?: string
   score: number
+  grade: string
   calculatedAt?: Date | string
   repository: Prisma.RepositoryCreateNestedOneWithoutScoresInput
 }
@@ -262,6 +275,7 @@ export type HealthScoreCreateInput = {
 export type HealthScoreUncheckedCreateInput = {
   id?: string
   score: number
+  grade: string
   calculatedAt?: Date | string
   repositoryId: string
 }
@@ -269,6 +283,7 @@ export type HealthScoreUncheckedCreateInput = {
 export type HealthScoreUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
   calculatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutScoresNestedInput
 }
@@ -276,6 +291,7 @@ export type HealthScoreUpdateInput = {
 export type HealthScoreUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
   calculatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -283,6 +299,7 @@ export type HealthScoreUncheckedUpdateInput = {
 export type HealthScoreCreateManyInput = {
   id?: string
   score: number
+  grade: string
   calculatedAt?: Date | string
   repositoryId: string
 }
@@ -290,12 +307,14 @@ export type HealthScoreCreateManyInput = {
 export type HealthScoreUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
   calculatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type HealthScoreUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
   calculatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -313,6 +332,7 @@ export type HealthScoreOrderByRelationAggregateInput = {
 export type HealthScoreCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  grade?: Prisma.SortOrder
   calculatedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
@@ -324,6 +344,7 @@ export type HealthScoreAvgOrderByAggregateInput = {
 export type HealthScoreMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  grade?: Prisma.SortOrder
   calculatedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
@@ -331,6 +352,7 @@ export type HealthScoreMaxOrderByAggregateInput = {
 export type HealthScoreMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  grade?: Prisma.SortOrder
   calculatedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
@@ -392,12 +414,14 @@ export type FloatFieldUpdateOperationsInput = {
 export type HealthScoreCreateWithoutRepositoryInput = {
   id?: string
   score: number
+  grade: string
   calculatedAt?: Date | string
 }
 
 export type HealthScoreUncheckedCreateWithoutRepositoryInput = {
   id?: string
   score: number
+  grade: string
   calculatedAt?: Date | string
 }
 
@@ -433,6 +457,7 @@ export type HealthScoreScalarWhereInput = {
   NOT?: Prisma.HealthScoreScalarWhereInput | Prisma.HealthScoreScalarWhereInput[]
   id?: Prisma.StringFilter<"HealthScore"> | string
   score?: Prisma.FloatFilter<"HealthScore"> | number
+  grade?: Prisma.StringFilter<"HealthScore"> | string
   calculatedAt?: Prisma.DateTimeFilter<"HealthScore"> | Date | string
   repositoryId?: Prisma.StringFilter<"HealthScore"> | string
 }
@@ -440,24 +465,28 @@ export type HealthScoreScalarWhereInput = {
 export type HealthScoreCreateManyRepositoryInput = {
   id?: string
   score: number
+  grade: string
   calculatedAt?: Date | string
 }
 
 export type HealthScoreUpdateWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
   calculatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type HealthScoreUncheckedUpdateWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
   calculatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type HealthScoreUncheckedUpdateManyWithoutRepositoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
   calculatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -466,6 +495,7 @@ export type HealthScoreUncheckedUpdateManyWithoutRepositoryInput = {
 export type HealthScoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   score?: boolean
+  grade?: boolean
   calculatedAt?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -474,6 +504,7 @@ export type HealthScoreSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 export type HealthScoreSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   score?: boolean
+  grade?: boolean
   calculatedAt?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -482,6 +513,7 @@ export type HealthScoreSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 export type HealthScoreSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   score?: boolean
+  grade?: boolean
   calculatedAt?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -490,11 +522,12 @@ export type HealthScoreSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 export type HealthScoreSelectScalar = {
   id?: boolean
   score?: boolean
+  grade?: boolean
   calculatedAt?: boolean
   repositoryId?: boolean
 }
 
-export type HealthScoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "score" | "calculatedAt" | "repositoryId", ExtArgs["result"]["healthScore"]>
+export type HealthScoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "score" | "grade" | "calculatedAt" | "repositoryId", ExtArgs["result"]["healthScore"]>
 export type HealthScoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
 }
@@ -513,6 +546,7 @@ export type $HealthScorePayload<ExtArgs extends runtime.Types.Extensions.Interna
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     score: number
+    grade: string
     calculatedAt: Date
     repositoryId: string
   }, ExtArgs["result"]["healthScore"]>
@@ -941,6 +975,7 @@ export interface Prisma__HealthScoreClient<T, Null = never, ExtArgs extends runt
 export interface HealthScoreFieldRefs {
   readonly id: Prisma.FieldRef<"HealthScore", 'String'>
   readonly score: Prisma.FieldRef<"HealthScore", 'Float'>
+  readonly grade: Prisma.FieldRef<"HealthScore", 'String'>
   readonly calculatedAt: Prisma.FieldRef<"HealthScore", 'DateTime'>
   readonly repositoryId: Prisma.FieldRef<"HealthScore", 'String'>
 }

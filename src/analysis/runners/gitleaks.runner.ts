@@ -27,11 +27,12 @@ export class GitleaksRunner implements AnalysisRunner {
 
       return this.parseGitleaksOutput(reportContent.trim() || '[]');
     } catch (error: any) {
-      this.logger.error('Gitleaks execution failed', {
+      this.logger.error('Gitleaks failed', {
         message: error.message,
+        code: error.code,
         stderr: error.stderr,
+        stdout: error.stdout,
       });
-
       return [];
     } finally {
       // cleanup report file

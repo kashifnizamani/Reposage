@@ -8,14 +8,18 @@ import { AnalysisRunner } from './base.runner';
 import { mapEslintSeverity } from '../utils/severity.mapper';
 
 // Path to ESLint binary inside RepoSage's own node_modules
-// This means we NEVER run npm install inside the target repo
+
 const ESLINT_BIN = path.join(process.cwd(), 'node_modules', '.bin', 'eslint');
 
 // Minimal flat config we inject when the repo has no ESLint config of its own
 const FALLBACK_CONFIG = `
+import tsParser from '${path.join(process.cwd(), 'node_modules/@typescript-eslint/parser/dist/index.js')}';
+
 export default [
   {
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx', '**/*.mjs', '**/*.cjs'],
     languageOptions: {
+      parser: tsParser,
       ecmaVersion: 2022,
       sourceType: 'module',
       globals: {
@@ -26,12 +30,21 @@ export default [
         require: 'readonly',
         module: 'readonly',
         exports: 'readonly',
+        Buffer: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
       },
     },
     rules: {
       'no-unused-vars': 'warn',
-      'no-undef': 'error',
+      'no-undef': 'off',
       'no-console': 'off',
+      'no-constant-condition': 'warn',
+      'no-duplicate-case': 'error',
+      'no-empty': 'warn',
+      'no-unreachable': 'warn',
     },
   },
 ];
@@ -56,18 +69,19 @@ export class EslintRunner implements AnalysisRunner {
   constructor(private readonly cliUtil: CliUtil) {}
 
   async run(repoPath: string): Promise<AnalysisIssue[]> {
-    const injectedConfig = await this.injectFallbackConfigIfNeeded(repoPath);
+    // Always write our own config — never rely on the repo's config
+    // because it may import packages that aren't installed
+    const configPath = path.join(repoPath, '.reposage-eslint.config.mjs');
+    fs.writeFileSync(configPath, FALLBACK_CONFIG, 'utf-8');
 
     try {
-      // Run RepoSage's own ESLint binary against the repo path.
-      // --no-error-on-unmatched-pattern: silently skip globs that match nothing
-      // --no-ignore: don't respect the repo's .eslintignore (we want to see everything)
-      const command = `${ESLINT_BIN} . --format json --no-error-on-unmatched-pattern`;
+      // --no-config-lookup: tells ESLint to ignore any config files in the repo
+      // --config: explicitly points to our injected config
+      const command = `${ESLINT_BIN} . --format json --no-error-on-unmatched-pattern --no-config-lookup --config ${configPath}`;
 
       const { stdout } = await this.cliUtil.runCommand(command, repoPath);
       return this.parseOutput(stdout);
     } catch (error: any) {
-      // ESLint exits with code 1 when it finds lint errors — stdout is still valid JSON
       if (error.stdout?.trim()) {
         try {
           return this.parseOutput(error.stdout);
@@ -86,39 +100,13 @@ export class EslintRunner implements AnalysisRunner {
 
       return [];
     } finally {
-      // Remove the injected config so we don't pollute the temp directory
-      if (injectedConfig) {
-        try {
-          fs.unlinkSync(injectedConfig);
-        } catch {
-          // non-critical
-        }
+      // Always clean up our injected config
+      try {
+        fs.unlinkSync(configPath);
+      } catch {
+        // non-critical
       }
     }
-  }
-
-  // ─── Private helpers ───────────────────────────────────────────────────────
-
-  /**
-   * If the repo has no ESLint config, writes a minimal one and returns its path.
-   * Returns null if the repo already has a config (nothing to clean up).
-   */
-  private async injectFallbackConfigIfNeeded(
-    repoPath: string,
-  ): Promise<string | null> {
-    const hasConfig = ESLINT_CONFIG_FILES.some((f) =>
-      fs.existsSync(path.join(repoPath, f)),
-    );
-
-    if (hasConfig) return null;
-
-    this.logger.warn(
-      `No ESLint config found in ${repoPath}, injecting fallback`,
-    );
-
-    const configPath = path.join(repoPath, 'eslint.config.mjs');
-    fs.writeFileSync(configPath, FALLBACK_CONFIG, 'utf-8');
-    return configPath;
   }
 
   private parseOutput(output: string): AnalysisIssue[] {

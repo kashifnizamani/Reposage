@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, Matches } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
 
 export class RunAnalysisDto {
   @ApiProperty({
@@ -17,4 +17,9 @@ export class RunAnalysisDto {
   @IsNotEmpty()
   @Matches(/^[a-zA-Z0-9_.-]+$/)
   repo: string;
+
+  // Only present for authenticated flow — guest flow omits this
+  @IsOptional()
+  @IsString()
+  repositoryId?: string;
 }

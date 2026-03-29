@@ -30,9 +30,22 @@ export class SemgrepRunner implements AnalysisRunner {
       const { stdout } = await this.cliUtil.runCommand(command, repoPath);
       return this.parseOutput(stdout);
     } catch (error: any) {
-      this.logger.error('Semgrep execution failed', {
+      if (error.stdout?.trim()) {
+        try {
+          return this.parseOutput(error.stdout);
+        } catch (parseErr) {
+          this.logger.error(
+            'Semgrep parse failed',
+            error.stdout.slice(0, 1000),
+          );
+        }
+      }
+
+      this.logger.error('Semgrep failed', {
         message: error.message,
-        stderr: error.stderr?.slice(0, 500),
+        code: error.code,
+        stderr: error.stderr,
+        stdout: error.stdout,
       });
       return [];
     }
