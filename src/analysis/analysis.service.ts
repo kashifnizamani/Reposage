@@ -8,11 +8,14 @@ import { JscpdRunner } from './runners/jscpd.runner';
 
 import { AnalysisResponse } from './dto/analysis-response.dto';
 import { AnalysisIssue } from './dto/analysis-issue.dto';
-import { AnalysisSummary } from './dto/analysis-summary.dto';
 
 import { buildSummary } from './utils/summary.builder';
 import { sortIssues } from './utils/sort.util';
 import { RunAnalysisDto } from './dto/analysis-run.dto';
+import {
+  calculateHealthScore,
+  getHealthGrade,
+} from './utils/health-score.util';
 
 @Injectable()
 export class AnalysisService {
@@ -100,11 +103,19 @@ export class AnalysisService {
       const sortedIssues = sortIssues(issues);
       const limitedIssues = sortedIssues.slice(0, 100); // Limit to top 100 issues
 
+      const healthScore = calculateHealthScore(issues);
+      const healthGrade = getHealthGrade(healthScore);
+
       return {
         repository: `${runAnalysisDto.owner}/${runAnalysisDto.repo}`,
         branch: 'main',
         analyzedAt: new Date(),
         summary: buildSummary(issues),
+        health: {
+          score: healthScore,
+          grade: healthGrade,
+        },
+
         issues: limitedIssues,
       };
     } finally {

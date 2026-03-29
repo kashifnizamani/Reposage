@@ -1,9 +1,10 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { AnalysisService } from './analysis.service';
 import { AnalysisIssue } from './dto/analysis-issue.dto';
 import { ApiOkResponse } from '@nestjs/swagger';
 import { RunAnalysisDto } from './dto/analysis-run.dto';
 import { AnalysisResponse } from './dto/analysis-response.dto';
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('analysis')
 export class AnalysisController {

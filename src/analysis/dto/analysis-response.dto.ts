@@ -3,6 +3,7 @@ import { IsString, IsDate, ValidateNested, IsArray } from 'class-validator';
 import { Type } from 'class-transformer';
 import { AnalysisSummary } from './analysis-summary.dto';
 import { AnalysisIssue } from './analysis-issue.dto';
+import { HealthInfoDto } from './healthinfo.dto';
 
 export class AnalysisResponse {
   @ApiProperty({ example: 'my-repo' })
@@ -22,6 +23,11 @@ export class AnalysisResponse {
   @ValidateNested()
   @Type(() => AnalysisSummary)
   summary: AnalysisSummary;
+
+  @ApiProperty({ type: HealthInfoDto })
+  @ValidateNested()
+  @Type(() => HealthInfoDto)
+  health: HealthInfoDto;
 
   @ApiProperty({ type: [AnalysisIssue] }) // Note the brackets for arrays
   @IsArray()
