@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 
 import { GitService } from './git/git.service';
 import { EslintRunner } from './runners/eslint.runner';
@@ -12,10 +13,12 @@ import { AnalysisIssue } from './dto/analysis-issue.dto';
 import { buildSummary } from './utils/summary.builder';
 import { sortIssues } from './utils/sort.util';
 import { RunAnalysisDto } from './dto/analysis-run.dto';
+import { JobStore, AnalysisJob } from './jobs/job.store';
 import {
   calculateHealthScore,
   getHealthGrade,
 } from './utils/health-score.util';
+import { get } from 'axios';
 
 @Injectable()
 export class AnalysisService {
@@ -25,101 +28,102 @@ export class AnalysisService {
     private readonly semgrepRunner: SemgrepRunner,
     private readonly gitleaksRunner: GitleaksRunner,
     private readonly jscpdRunner: JscpdRunner,
+    private readonly jobStore: JobStore,
   ) {}
 
-  async runEslint(runAnalysisDto: RunAnalysisDto) {
-    const path = await this.gitService.cloneRepository(
-      runAnalysisDto.owner,
-      runAnalysisDto.repo,
-    );
+  // ─── Public API ────────────────────────────────────────────────────────────
 
-    try {
-      return await this.eslintRunner.run(path);
-    } finally {
-      await this.gitService.cleanupRepository(path);
-    }
+  /**
+   * Kicks off a background analysis and immediately returns a jobId.
+   * The caller polls GET /analysis/jobs/:jobId for status + result.
+   */
+  startAnalysis(dto: RunAnalysisDto): AnalysisJob {
+    const jobId = randomUUID();
+    const job = this.jobStore.create(jobId);
+
+    // Fire and forget — do NOT await this
+    this._runInBackground(jobId, dto);
+
+    return job;
   }
 
-  async runSecurity(runAnalysisDto: RunAnalysisDto) {
-    const path = await this.gitService.cloneRepository(
-      runAnalysisDto.owner,
-      runAnalysisDto.repo,
-    );
-
-    try {
-      return await this.semgrepRunner.run(path);
-    } finally {
-      await this.gitService.cleanupRepository(path);
-    }
+  getJob(jobId: string): AnalysisJob | undefined {
+    return this.jobStore.get(jobId);
   }
 
-  async runSecrets(runAnalysisDto: RunAnalysisDto) {
-    const path = await this.gitService.cloneRepository(
-      runAnalysisDto.owner,
-      runAnalysisDto.repo,
-    );
+  // ─── Background execution ──────────────────────────────────────────────────
+
+  private async _runInBackground(
+    jobId: string,
+    dto: RunAnalysisDto,
+  ): Promise<void> {
+    let repoPath: string | null = null;
 
     try {
-      return await this.gitleaksRunner.run(path);
-    } finally {
-      await this.gitService.cleanupRepository(path);
-    }
-  }
+      // Step 1: clone
+      this.jobStore.update(jobId, {
+        status: 'cloning',
+        step: 'Cloning repository…',
+      });
+      repoPath = await this.gitService.cloneRepository(dto.owner, dto.repo);
 
-  async runDuplication(runAnalysisDto: RunAnalysisDto) {
-    const path = await this.gitService.cloneRepository(
-      runAnalysisDto.owner,
-      runAnalysisDto.repo,
-    );
+      // Step 2: run all tools in parallel
+      this.jobStore.update(jobId, {
+        status: 'running',
+        step: 'Running ESLint, Semgrep, Gitleaks and JSCPD in parallel…',
+      });
 
-    try {
-      return await this.jscpdRunner.run(path);
-    } finally {
-      await this.gitService.cleanupRepository(path);
-    }
-  }
-
-  // FINAL UNIFIED ENDPOINT
-  async runAll(runAnalysisDto: RunAnalysisDto): Promise<AnalysisResponse> {
-    const path = await this.gitService.cloneRepository(
-      runAnalysisDto.owner,
-      runAnalysisDto.repo,
-    );
-
-    try {
       const [eslint, security, secrets, duplication] = await Promise.all([
-        this.eslintRunner.run(path),
-        this.semgrepRunner.run(path),
-        this.gitleaksRunner.run(path),
-        this.jscpdRunner.run(path),
+        this.eslintRunner.run(repoPath),
+        this.semgrepRunner.run(repoPath),
+        this.gitleaksRunner.run(repoPath),
+        this.jscpdRunner.run(repoPath),
       ]);
 
-      const issues: AnalysisIssue[] = [
+      // Step 3: merge, sort, cap at 50 for DB storage
+      const allIssues: AnalysisIssue[] = [
         ...eslint,
         ...security,
         ...secrets,
         ...duplication,
       ];
-      const sortedIssues = sortIssues(issues);
-      const limitedIssues = sortedIssues.slice(0, 100); // Limit to top 100 issues
 
-      const healthScore = calculateHealthScore(issues);
+      const sortedIssues = sortIssues(allIssues);
+      const top100 = sortedIssues.slice(0, 100);
+
+      const healthScore = calculateHealthScore(allIssues);
       const healthGrade = getHealthGrade(healthScore);
 
-      return {
-        repository: `${runAnalysisDto.owner}/${runAnalysisDto.repo}`,
+      const result: AnalysisResponse = {
+        repository: `${dto.owner}/${dto.repo}`,
         branch: 'main',
         analyzedAt: new Date(),
-        summary: buildSummary(issues),
+        summary: buildSummary(allIssues), // summary uses ALL issues for accurate counts
         health: {
           score: healthScore,
           grade: healthGrade,
         },
 
-        issues: limitedIssues,
+        issues: top100, // only top 50 returned / stored
       };
+
+      this.jobStore.update(jobId, {
+        status: 'completed',
+        step: 'Analysis complete',
+        result,
+        completedAt: new Date(),
+      });
+    } catch (error: any) {
+      this.jobStore.update(jobId, {
+        status: 'failed',
+        step: 'Analysis failed',
+        error: error?.message ?? 'Unknown error',
+        completedAt: new Date(),
+      });
     } finally {
-      await this.gitService.cleanupRepository(path);
+      if (repoPath) {
+        await this.gitService.cleanupRepository(repoPath);
+      }
     }
   }
 }

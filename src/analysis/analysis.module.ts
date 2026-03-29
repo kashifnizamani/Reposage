@@ -7,6 +7,7 @@ import { EslintRunner } from './runners/eslint.runner';
 import { SemgrepRunner } from './runners/semgrep.runner';
 import { GitleaksRunner } from './runners/gitleaks.runner';
 import { JscpdRunner } from './runners/jscpd.runner';
+import { JobStore } from './jobs/job.store';
 
 @Module({
   providers: [
@@ -17,6 +18,7 @@ import { JscpdRunner } from './runners/jscpd.runner';
     SemgrepRunner,
     GitleaksRunner,
     JscpdRunner,
+    JobStore,
   ],
   exports: [
     GitService,
@@ -25,6 +27,7 @@ import { JscpdRunner } from './runners/jscpd.runner';
     SemgrepRunner,
     GitleaksRunner,
     JscpdRunner,
+    JobStore,
   ],
   controllers: [AnalysisController],
 })
