@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -10,6 +11,8 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AnalysisService } from './analysis.service';
 import { RunAnalysisDto } from './dto/analysis-run.dto';
 import { AnalysisJobResponseDto } from './dto/analysis-job-response.dto';
+import { PublicAnalysisDto } from './dto/public-analysis.dto';
+import { parseGithubUrl } from './utils/github-url-parser.util';
 
 @ApiTags('Analysis')
 @Controller('analysis')
@@ -17,11 +20,47 @@ export class AnalysisController {
   constructor(private readonly analysisService: AnalysisService) {}
 
   /**
-   * Starts an analysis job and immediately returns the jobId.
-   * Poll GET /analysis/jobs/:jobId to track progress.
+   * GUEST FLOW — no auth required.
+   * Accepts a full GitHub URL, parses it, and starts an analysis job.
+   * Results are ephemeral — nothing is saved to DB.
+   * Poll GET /analysis/jobs/:jobId for progress and results.
+   */
+  @Post('public')
+  @ApiOperation({
+    summary: 'Start a public (guest) analysis from a GitHub URL',
+    description:
+      'No authentication required. Accepts a GitHub repo URL, runs all analysis tools, and returns a jobId to poll for results. Results are not persisted.',
+  })
+  @ApiOkResponse({ type: AnalysisJobResponseDto })
+  startPublicAnalysis(@Body() dto: PublicAnalysisDto): AnalysisJobResponseDto {
+    let parsed: { owner: string; repo: string };
+
+    try {
+      parsed = parseGithubUrl(dto.repoUrl);
+    } catch (error: any) {
+      throw new BadRequestException(error.message);
+    }
+
+    // Reuse the exact same job system — no repositoryId means no DB persistence
+    const runDto: RunAnalysisDto = {
+      owner: parsed.owner,
+      repo: parsed.repo,
+    };
+
+    const job = this.analysisService.startAnalysis(runDto);
+
+    return {
+      jobId: job.id,
+      status: job.status,
+      step: job.step,
+    };
+  }
+
+  /**
+   * Accepts owner + repo directly
    */
   @Post('run')
-  @ApiOperation({ summary: 'Start a background analysis job' })
+  @ApiOperation({ summary: 'Start a background analysis job (authenticated)' })
   @ApiOkResponse({ type: AnalysisJobResponseDto })
   startAnalysis(@Body() dto: RunAnalysisDto): AnalysisJobResponseDto {
     const job = this.analysisService.startAnalysis(dto);
@@ -33,8 +72,8 @@ export class AnalysisController {
   }
 
   /**
-   * Poll this endpoint every 3–5 seconds from the frontend.
-   * Returns status, current step, and result once completed.
+   * POLLING ENDPOINT — used by both guest and authenticated flows.
+   * Call every 3 seconds until status is 'completed' or 'failed'.
    */
   @Get('jobs/:jobId')
   @ApiOperation({ summary: 'Poll job status and result' })
