@@ -8,8 +8,10 @@ import { SemgrepRunner } from './runners/semgrep.runner';
 import { GitleaksRunner } from './runners/gitleaks.runner';
 import { JscpdRunner } from './runners/jscpd.runner';
 import { JobStore } from './jobs/job.store';
+import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
+  imports: [PrismaModule],
   providers: [
     GitService,
     AnalysisService,

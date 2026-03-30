@@ -24,7 +24,6 @@ import { GithubModule } from './github/github.module';
     HealthModule,
     AuthModule,
     GithubModule,
-    RepositoriesModule,
     AnalysisModule,
   ],
   controllers: [AppController],

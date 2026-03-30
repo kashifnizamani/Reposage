@@ -1,11 +1,11 @@
-import { Controller, Get, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Req, Res, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { GithubService } from 'src/github/github.service';
 import { UsersService } from 'src/users/users.service';
-import { ApiTags, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
-import { AuthResponseDto } from './dto/authResponse.dto';
-import { plainToInstance } from 'class-transformer';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { JwtService } from '@nestjs/jwt';
+import express from 'express';
+import { AuthenticatedGithubUser } from '../auth/github.strategy';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -21,13 +21,14 @@ export class AuthController {
   @UseGuards(AuthGuard('github'))
   async githubLogin() {}
 
-  @ApiOkResponse({ type: AuthResponseDto })
   @Get('github/callback')
   @UseGuards(AuthGuard('github'))
-  async githubCallback(@Req() req): Promise<AuthResponseDto> {
-    const user = req.user; // Data from GithubStrategy
+  async githubCallback(
+    @Req() req: express.Request,
+    @Res() res: express.Response,
+  ): Promise<void> {
+    const user = req.user as AuthenticatedGithubUser;
 
-    // Sync User and GET the database record (contains the UUID 'id')
     const dbUser = await this.usersService.upsertGithubUser({
       githubId: user.githubId,
       username: user.username,
@@ -46,14 +47,7 @@ export class AuthController {
       sub: dbUser.id,
     });
 
-    // Wrap the response in the new DTO
-    return plainToInstance(
-      AuthResponseDto,
-      {
-        user: dbUser,
-        accessToken: jwt,
-      },
-      { excludeExtraneousValues: true },
-    );
+    // Redirect to frontend with token in URL
+    res.redirect(`http://localhost:5173/auth/callback?token=${jwt}`);
   }
 }
