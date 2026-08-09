@@ -1,32 +1,32 @@
-import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { startPublicAnalysis, startAuthAnalysis, pollJob } from '../api'
-import type { AnalysisJob } from '../types'
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { startPublicAnalysis, startAuthAnalysis, pollJob } from "../api";
+import type { AnalysisJob } from "../types";
 
 // ── Guest: start from URL, poll until done ────────────────────────────────────
 export function useGuestAnalysis() {
-  const [jobId, setJobId] = useState<string | null>(null)
+  const [jobId, setJobId] = useState<string | null>(null);
 
   const mutation = useMutation({
     mutationFn: (repoUrl: string) => startPublicAnalysis(repoUrl),
     onSuccess: (job) => setJobId(job.jobId),
-  })
+  });
 
   const poll = useQuery({
-    queryKey: ['job', jobId],
+    queryKey: ["job", jobId],
     queryFn: () => pollJob(jobId!),
     enabled: !!jobId,
     refetchInterval: (query) => {
-      const status = query.state.data?.status
-      if (status === 'completed' || status === 'failed') return false
-      return 3000
+      const status = query.state.data?.status;
+      if (status === "completed" || status === "failed") return false;
+      return 3000;
     },
-  })
+  });
 
   const reset = () => {
-    setJobId(null)
-    mutation.reset()
-  }
+    setJobId(null);
+    mutation.reset();
+  };
 
   return {
     start: mutation.mutate,
@@ -36,41 +36,42 @@ export function useGuestAnalysis() {
     job: poll.data ?? null,
     isPolling: poll.isFetching,
     reset,
-  }
+  };
 }
 
-// ── Authenticated: start from repoId, poll, then invalidate repo detail ───────
+// ── Authenticated: poll job for progress, then read results from DB ───────────
 export function useAuthAnalysis(repoId: string) {
-  const queryClient = useQueryClient()
-  const [jobId, setJobId] = useState<string | null>(null)
+  const queryClient = useQueryClient();
+  const [jobId, setJobId] = useState<string | null>(null);
 
   const mutation = useMutation({
     mutationFn: ({ owner, repo }: { owner: string; repo: string }) =>
       startAuthAnalysis(owner, repo, repoId),
     onSuccess: (job) => setJobId(job.jobId),
-  })
+  });
 
   const poll = useQuery({
-    queryKey: ['job', jobId],
+    queryKey: ["job", jobId],
     queryFn: () => pollJob(jobId!),
     enabled: !!jobId,
     refetchInterval: (query) => {
-      const status = query.state.data?.status
-      if (status === 'completed' || status === 'failed') return false
-      return 3000
+      const status = query.state.data?.status;
+      if (status === "completed" || status === "failed") return false;
+      return 2000;
     },
-  })
-
-  // When job completes, refresh the repo detail so health score updates
-  const jobStatus = poll.data?.status
-  if (jobStatus === 'completed') {
-    queryClient.invalidateQueries({ queryKey: ['repo', repoId] })
-  }
+    // When job completes, invalidate repo detail so it refetches from DB
+    select: (data) => {
+      if (data.status === "completed") {
+        queryClient.invalidateQueries({ queryKey: ["repo", repoId] });
+      }
+      return data;
+    },
+  });
 
   const reset = () => {
-    setJobId(null)
-    mutation.reset()
-  }
+    setJobId(null);
+    mutation.reset();
+  };
 
   return {
     start: mutation.mutate,
@@ -78,5 +79,5 @@ export function useAuthAnalysis(repoId: string) {
     jobId,
     job: poll.data ?? null,
     reset,
-  }
+  };
 }

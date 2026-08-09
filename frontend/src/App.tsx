@@ -1,22 +1,21 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { AnimatePresence } from 'framer-motion'
-import AppLayout from './components/layout/AppLayout'
-import ProtectedRoute from './components/common/ProtectedRoute'
-import Landing from './pages/Landing'
-import AuthCallback from './pages/AuthCallback'
-import Dashboard from './pages/Dashboard'
-import RepoDetail from './pages/RepoDetail'
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import AppLayout from "./components/layout/AppLayout";
+import ProtectedRoute from "./components/common/ProtectedRoute";
+import Landing from "./pages/Landing";
+import AuthCallback from "./pages/AuthCallback";
+import Dashboard from "./pages/Dashboard";
+import RepoDetail from "./pages/RepoDetail";
+import RepoAnalysis from "./pages/RepoAnalysis";
+import RepoAiSummary from "./pages/RepoAiSummary";
 
 export default function App() {
   return (
     <BrowserRouter>
       <AnimatePresence mode="wait">
         <Routes>
-          {/* Public */}
           <Route path="/" element={<Landing />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
-
-          {/* Protected — wrapped in sidebar layout */}
           <Route
             element={
               <ProtectedRoute>
@@ -26,13 +25,15 @@ export default function App() {
           >
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/repositories" element={<Dashboard />} />
-            <Route path="/repositories/:repoId" element={<RepoDetail />} />
+            <Route path="/repositories/:repoId" element={<RepoDetail />}>
+              <Route index element={<Navigate to="analysis" replace />} />
+              <Route path="analysis" element={<RepoAnalysis />} />
+              <Route path="summary" element={<RepoAiSummary />} />
+            </Route>
           </Route>
-
-          {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
     </BrowserRouter>
-  )
+  );
 }
