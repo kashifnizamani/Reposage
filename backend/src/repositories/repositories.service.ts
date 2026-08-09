@@ -16,6 +16,18 @@ export class RepositoriesService {
           orderBy: { calculatedAt: 'desc' },
           take: 1,
         },
+        reports: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          include: {
+            aiSummary: true,
+            issues: {
+              orderBy: [
+                { severity: 'asc' }, // critical first (alphabetical trick won't work — handled below)
+              ],
+            },
+          },
+        },
       },
     });
 
@@ -23,7 +35,23 @@ export class RepositoriesService {
       throw new NotFoundException(`Repository with id ${repoId} not found`);
     }
 
-    const latestScore = repo.scores[0];
+    const latestScore = repo.scores[0] ?? null;
+    const latestReport = repo.reports[0] ?? null;
+
+    // Sort issues by severity: critical > high > medium > low
+    const severityOrder: Record<string, number> = {
+      critical: 0,
+      high: 1,
+      medium: 2,
+      low: 3,
+    };
+
+    const sortedIssues = latestReport
+      ? [...latestReport.issues].sort(
+          (a, b) =>
+            (severityOrder[a.severity] ?? 9) - (severityOrder[b.severity] ?? 9),
+        )
+      : [];
 
     return {
       id: repo.id,
@@ -36,6 +64,31 @@ export class RepositoriesService {
       owner: repo.owner.username,
       healthScore: latestScore?.score ?? null,
       lastAnalyzed: latestScore?.calculatedAt ?? null,
+      latestReport: latestReport
+        ? {
+            id: latestReport.id,
+            createdAt: latestReport.createdAt,
+            totalIssues: latestReport.totalIssues,
+            critical: latestReport.critical,
+            high: latestReport.high,
+            medium: latestReport.medium,
+            low: latestReport.low,
+            securityCount: latestReport.securityCount,
+            codeQualityCount: latestReport.codeQualityCount,
+            secretsCount: latestReport.secretsCount,
+            duplicationCount: latestReport.duplicationCount,
+            aiStatus: latestReport.aiStatus,
+            aiSummary: latestReport.aiSummary
+              ? {
+                  executiveSummary: latestReport.aiSummary.executiveSummary,
+                  topPriorities: latestReport.aiSummary
+                    .topPriorities as string[],
+                  quickWins: latestReport.aiSummary.quickWins as string[],
+                }
+              : null,
+            issues: sortedIssues,
+          }
+        : null,
     };
   }
 
