@@ -83,10 +83,12 @@ model AnalysisReport {
   secretsCount     Int
   duplicationCount Int
 
+  aiStatus  String @default("pending")   // "pending" | "ready" | "failed"
   repositoryId String
   repository   Repository @relation(fields: [repositoryId], references: [id])
 
   issues Issue[]
+  aiSummary AiSummary?
 }
 
 model HealthScore {
@@ -97,4 +99,15 @@ model HealthScore {
 
   repositoryId String
   repository   Repository @relation(fields: [repositoryId], references: [id])
+}
+
+model AiSummary {
+  id               String   @id @default(uuid())
+  createdAt        DateTime @default(now())
+  executiveSummary String
+  topPriorities    Json
+  quickWins        Json
+
+  reportId String         @unique
+  report   AnalysisReport @relation(fields: [reportId], references: [id])
 }

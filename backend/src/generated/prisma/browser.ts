@@ -47,3 +47,8 @@ export type AnalysisReport = Prisma.AnalysisReportModel
  * 
  */
 export type HealthScore = Prisma.HealthScoreModel
+/**
+ * Model AiSummary
+ * 
+ */
+export type AiSummary = Prisma.AiSummaryModel

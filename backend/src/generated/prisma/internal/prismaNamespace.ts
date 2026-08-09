@@ -389,7 +389,8 @@ export const ModelName = {
   Commit: 'Commit',
   Issue: 'Issue',
   AnalysisReport: 'AnalysisReport',
-  HealthScore: 'HealthScore'
+  HealthScore: 'HealthScore',
+  AiSummary: 'AiSummary'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -405,7 +406,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "repository" | "commit" | "issue" | "analysisReport" | "healthScore"
+    modelProps: "user" | "repository" | "commit" | "issue" | "analysisReport" | "healthScore" | "aiSummary"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -853,6 +854,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AiSummary: {
+      payload: Prisma.$AiSummaryPayload<ExtArgs>
+      fields: Prisma.AiSummaryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiSummaryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiSummaryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>
+        }
+        findFirst: {
+          args: Prisma.AiSummaryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiSummaryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>
+        }
+        findMany: {
+          args: Prisma.AiSummaryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>[]
+        }
+        create: {
+          args: Prisma.AiSummaryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>
+        }
+        createMany: {
+          args: Prisma.AiSummaryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiSummaryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>[]
+        }
+        delete: {
+          args: Prisma.AiSummaryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>
+        }
+        update: {
+          args: Prisma.AiSummaryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiSummaryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiSummaryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiSummaryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiSummaryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSummaryPayload>
+        }
+        aggregate: {
+          args: Prisma.AiSummaryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiSummary>
+        }
+        groupBy: {
+          args: Prisma.AiSummaryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiSummaryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiSummaryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiSummaryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -962,6 +1037,7 @@ export const AnalysisReportScalarFieldEnum = {
   codeQualityCount: 'codeQualityCount',
   secretsCount: 'secretsCount',
   duplicationCount: 'duplicationCount',
+  aiStatus: 'aiStatus',
   repositoryId: 'repositoryId'
 } as const
 
@@ -979,12 +1055,31 @@ export const HealthScoreScalarFieldEnum = {
 export type HealthScoreScalarFieldEnum = (typeof HealthScoreScalarFieldEnum)[keyof typeof HealthScoreScalarFieldEnum]
 
 
+export const AiSummaryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  executiveSummary: 'executiveSummary',
+  topPriorities: 'topPriorities',
+  quickWins: 'quickWins',
+  reportId: 'reportId'
+} as const
+
+export type AiSummaryScalarFieldEnum = (typeof AiSummaryScalarFieldEnum)[keyof typeof AiSummaryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1001,6 +1096,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1062,6 +1166,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 /**
@@ -1165,6 +1283,7 @@ export type GlobalOmitConfig = {
   issue?: Prisma.IssueOmit
   analysisReport?: Prisma.AnalysisReportOmit
   healthScore?: Prisma.HealthScoreOmit
+  aiSummary?: Prisma.AiSummaryOmit
 }
 
 /* Types for Logging */

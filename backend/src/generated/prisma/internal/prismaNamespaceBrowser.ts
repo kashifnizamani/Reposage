@@ -56,7 +56,8 @@ export const ModelName = {
   Commit: 'Commit',
   Issue: 'Issue',
   AnalysisReport: 'AnalysisReport',
-  HealthScore: 'HealthScore'
+  HealthScore: 'HealthScore',
+  AiSummary: 'AiSummary'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -145,6 +146,7 @@ export const AnalysisReportScalarFieldEnum = {
   codeQualityCount: 'codeQualityCount',
   secretsCount: 'secretsCount',
   duplicationCount: 'duplicationCount',
+  aiStatus: 'aiStatus',
   repositoryId: 'repositoryId'
 } as const
 
@@ -162,12 +164,31 @@ export const HealthScoreScalarFieldEnum = {
 export type HealthScoreScalarFieldEnum = (typeof HealthScoreScalarFieldEnum)[keyof typeof HealthScoreScalarFieldEnum]
 
 
+export const AiSummaryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  executiveSummary: 'executiveSummary',
+  topPriorities: 'topPriorities',
+  quickWins: 'quickWins',
+  reportId: 'reportId'
+} as const
+
+export type AiSummaryScalarFieldEnum = (typeof AiSummaryScalarFieldEnum)[keyof typeof AiSummaryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -184,4 +205,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

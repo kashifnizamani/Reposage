@@ -9,9 +9,9 @@ import { GitleaksRunner } from './runners/gitleaks.runner';
 import { JscpdRunner } from './runners/jscpd.runner';
 import { JobStore } from './jobs/job.store';
 import { PrismaModule } from 'src/prisma/prisma.module';
-
+import { AiModule } from '../ai/ai.module';
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AiModule],
   providers: [
     GitService,
     AnalysisService,
