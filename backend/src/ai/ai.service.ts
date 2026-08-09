@@ -18,6 +18,11 @@ export class AiService {
   }
 
   async summarizeAndStore(reportId: string): Promise<void> {
+    await this.prisma.analysisReport.update({
+      where: { id: reportId },
+      data: { aiStatus: 'pending' },
+    });
+
     try {
       // Fetch report + its issues
       const report = await this.prisma.analysisReport.findUniqueOrThrow({
@@ -91,9 +96,15 @@ Be specific — mention actual file names or categories from the data above.
       const parsed = JSON.parse(clean);
 
       // Store the summary
-      await this.prisma.aiSummary.create({
-        data: {
+      await this.prisma.aiSummary.upsert({
+        where: { reportId },
+        create: {
           reportId,
+          executiveSummary: parsed.executiveSummary,
+          topPriorities: parsed.topPriorities,
+          quickWins: parsed.quickWins,
+        },
+        update: {
           executiveSummary: parsed.executiveSummary,
           topPriorities: parsed.topPriorities,
           quickWins: parsed.quickWins,

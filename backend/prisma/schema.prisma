@@ -83,7 +83,7 @@ model AnalysisReport {
   secretsCount     Int
   duplicationCount Int
 
-  aiStatus  String @default("pending")   // "pending" | "ready" | "failed"
+  aiStatus  String @default("none")   // "none" | "pending" | "ready" | "failed"
   repositoryId String
   repository   Repository @relation(fields: [repositoryId], references: [id])
 

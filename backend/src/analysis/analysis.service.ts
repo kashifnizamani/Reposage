@@ -19,7 +19,6 @@ import {
   getHealthGrade,
 } from './utils/health-score.util';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { AiService } from 'src/ai/ai.service';
 
 @Injectable()
 export class AnalysisService {
@@ -31,7 +30,6 @@ export class AnalysisService {
     private readonly jscpdRunner: JscpdRunner,
     private readonly jobStore: JobStore,
     private readonly prisma: PrismaService,
-    private readonly aiService: AiService,
   ) {}
 
   // ─── Public API ────────────────────────────────────────────────────────────
@@ -122,6 +120,7 @@ export class AnalysisService {
         const report = await this.prisma.analysisReport.create({
           data: {
             repositoryId: dto.repositoryId,
+            aiStatus: 'none',
             totalIssues: summary.totalIssues,
             critical: summary.bySeverity.critical,
             high: summary.bySeverity.high,
@@ -161,10 +160,6 @@ export class AnalysisService {
             grade: healthGrade,
           },
         });
-        // 4. Fire AI summarization in background — don't block job completion
-        this.aiService
-          .summarizeAndStore(report.id)
-          .catch((err) => console.error('AI summarization error:', err));
       }
 
       this.jobStore.update(jobId, {

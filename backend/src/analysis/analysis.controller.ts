@@ -6,6 +6,7 @@ import {
   NotFoundException,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AnalysisService } from './analysis.service';
@@ -13,11 +14,16 @@ import { RunAnalysisDto } from './dto/analysis-run.dto';
 import { AnalysisJobResponseDto } from './dto/analysis-job-response.dto';
 import { PublicAnalysisDto } from './dto/public-analysis.dto';
 import { parseGithubUrl } from './utils/github-url-parser.util';
+import { AiService } from 'src/ai/ai.service';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @ApiTags('Analysis')
 @Controller('analysis')
 export class AnalysisController {
-  constructor(private readonly analysisService: AnalysisService) {}
+  constructor(
+    private readonly analysisService: AnalysisService,
+    private readonly aiService: AiService,
+  ) {}
 
   /**
    * GUEST FLOW — no auth required.
@@ -92,5 +98,12 @@ export class AnalysisController {
       result: job.result,
       error: job.error,
     };
+  }
+
+  @Post('summarize/:reportId')
+  @UseGuards(JwtAuthGuard)
+  async summarize(@Param('reportId') reportId: string) {
+    this.aiService.summarizeAndStore(reportId).catch(() => null);
+    return { message: 'Summarization started' };
   }
 }

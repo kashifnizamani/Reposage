@@ -55,7 +55,7 @@ export interface LatestReport {
   codeQualityCount: number;
   secretsCount: number;
   duplicationCount: number;
-  aiStatus: "pending" | "ready" | "failed";
+  aiStatus: "none" | "pending" | "ready" | "failed";
   aiSummary: AiSummaryData | null;
   issues: RepoIssue[];
 }

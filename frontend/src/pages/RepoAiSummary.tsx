@@ -1,9 +1,12 @@
 import { Box, Typography, Chip, Skeleton, Button } from "@mui/material";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import PlayArrowIcon from "@mui/icons-material/PlayArrowRounded";
 import type { RepoDetail, AnalysisJob } from "../types";
+import { useState } from "react";
+import { generateSummary } from "../api";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface OutletContext {
   repo: RepoDetail | undefined;
@@ -14,51 +17,97 @@ interface OutletContext {
 
 export default function RepoAiSummary() {
   const { repo, handleAnalyze } = useOutletContext<OutletContext>();
+  const [generating, setGenerating] = useState(false);
 
   const latestReport = repo?.latestReport;
   const aiStatus = latestReport?.aiStatus;
   const aiSummary = latestReport?.aiSummary;
+  const { repoId } = useParams<{ repoId: string }>();
+  const queryClient = useQueryClient();
 
-  // No analysis run yet
+  const handleGenerate = async () => {
+    if (!latestReport) return;
+    setGenerating(true);
+    await generateSummary(latestReport.id);
+    await queryClient.invalidateQueries({ queryKey: ["repo", repoId] });
+    setGenerating(false);
+  };
+
+  // No report at all
   if (!latestReport) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.3 }}
+      <Box
+        sx={{
+          textAlign: "center",
+          py: 10,
+          bgcolor: "background.paper",
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 2,
+        }}
       >
-        <Box
+        <Typography
           sx={{
-            textAlign: "center",
-            py: 10,
-            bgcolor: "background.paper",
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: 2,
+            fontFamily: '"Space Mono",monospace',
+            fontSize: 14,
+            color: "text.secondary",
+            mb: 1,
           }}
         >
-          <Typography
-            sx={{
-              fontFamily: '"Space Mono",monospace',
-              fontSize: 14,
-              color: "text.secondary",
-              mb: 1,
-            }}
-          >
-            No analysis run yet
-          </Typography>
-          <Typography sx={{ fontSize: 13, color: "text.disabled", mb: 3 }}>
-            Run an analysis first to generate an AI summary
-          </Typography>
-          <Button
-            variant="outlined"
-            startIcon={<PlayArrowIcon />}
-            onClick={handleAnalyze}
-          >
-            Run Analysis
-          </Button>
-        </Box>
-      </motion.div>
+          No analysis run yet
+        </Typography>
+        <Typography sx={{ fontSize: 13, color: "text.disabled", mb: 3 }}>
+          Run an analysis first to enable AI summary
+        </Typography>
+        <Button
+          variant="outlined"
+          startIcon={<PlayArrowIcon />}
+          onClick={handleAnalyze}
+        >
+          Run Analysis
+        </Button>
+      </Box>
+    );
+  }
+
+  // Report exists but summary not generated yet, or failed
+  if (aiStatus === "none" || aiStatus === "failed") {
+    return (
+      <Box
+        sx={{
+          textAlign: "center",
+          py: 10,
+          bgcolor: "background.paper",
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 2,
+        }}
+      >
+        <AutoAwesomeIcon sx={{ fontSize: 32, color: "primary.main", mb: 2 }} />
+        <Typography
+          sx={{
+            fontFamily: '"Space Mono",monospace',
+            fontSize: 14,
+            color: "text.secondary",
+            mb: 1,
+          }}
+        >
+          {aiStatus === "failed"
+            ? "Summary generation failed"
+            : "No AI summary yet"}
+        </Typography>
+        <Typography sx={{ fontSize: 13, color: "text.disabled", mb: 3 }}>
+          Generate an AI summary for the latest analysis
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AutoAwesomeIcon />}
+          onClick={handleGenerate}
+          disabled={generating}
+        >
+          {generating ? "Starting…" : "Generate Summary"}
+        </Button>
+      </Box>
     );
   }
 
@@ -134,14 +183,6 @@ export default function RepoAiSummary() {
               />
             </Box>
           </Box>
-        )}
-
-        {/* Failed */}
-        {aiStatus === "failed" && (
-          <Typography sx={{ fontSize: 13, color: "error.main" }}>
-            AI summary could not be generated for this analysis. Try running the
-            analysis again.
-          </Typography>
         )}
 
         {/* Ready */}
