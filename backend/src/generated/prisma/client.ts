@@ -72,3 +72,8 @@ export type HealthScore = Prisma.HealthScoreModel
  * 
  */
 export type AiSummary = Prisma.AiSummaryModel
+/**
+ * Model RepoEmbedding
+ * 
+ */
+export type RepoEmbedding = Prisma.RepoEmbeddingModel

@@ -57,7 +57,8 @@ export const ModelName = {
   Issue: 'Issue',
   AnalysisReport: 'AnalysisReport',
   HealthScore: 'HealthScore',
-  AiSummary: 'AiSummary'
+  AiSummary: 'AiSummary',
+  RepoEmbedding: 'RepoEmbedding'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -174,6 +175,19 @@ export const AiSummaryScalarFieldEnum = {
 } as const
 
 export type AiSummaryScalarFieldEnum = (typeof AiSummaryScalarFieldEnum)[keyof typeof AiSummaryScalarFieldEnum]
+
+
+export const RepoEmbeddingScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  repositoryId: 'repositoryId',
+  reportId: 'reportId',
+  chunkType: 'chunkType',
+  content: 'content',
+  metadata: 'metadata'
+} as const
+
+export type RepoEmbeddingScalarFieldEnum = (typeof RepoEmbeddingScalarFieldEnum)[keyof typeof RepoEmbeddingScalarFieldEnum]
 
 
 export const SortOrder = {

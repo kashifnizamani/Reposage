@@ -390,7 +390,8 @@ export const ModelName = {
   Issue: 'Issue',
   AnalysisReport: 'AnalysisReport',
   HealthScore: 'HealthScore',
-  AiSummary: 'AiSummary'
+  AiSummary: 'AiSummary',
+  RepoEmbedding: 'RepoEmbedding'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -406,7 +407,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "repository" | "commit" | "issue" | "analysisReport" | "healthScore" | "aiSummary"
+    modelProps: "user" | "repository" | "commit" | "issue" | "analysisReport" | "healthScore" | "aiSummary" | "repoEmbedding"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -928,6 +929,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RepoEmbedding: {
+      payload: Prisma.$RepoEmbeddingPayload<ExtArgs>
+      fields: Prisma.RepoEmbeddingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RepoEmbeddingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RepoEmbeddingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>
+        }
+        findFirst: {
+          args: Prisma.RepoEmbeddingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RepoEmbeddingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>
+        }
+        findMany: {
+          args: Prisma.RepoEmbeddingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>[]
+        }
+        create: {
+          args: Prisma.RepoEmbeddingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>
+        }
+        createMany: {
+          args: Prisma.RepoEmbeddingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RepoEmbeddingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>[]
+        }
+        delete: {
+          args: Prisma.RepoEmbeddingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>
+        }
+        update: {
+          args: Prisma.RepoEmbeddingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>
+        }
+        deleteMany: {
+          args: Prisma.RepoEmbeddingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RepoEmbeddingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RepoEmbeddingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>[]
+        }
+        upsert: {
+          args: Prisma.RepoEmbeddingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepoEmbeddingPayload>
+        }
+        aggregate: {
+          args: Prisma.RepoEmbeddingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRepoEmbedding>
+        }
+        groupBy: {
+          args: Prisma.RepoEmbeddingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RepoEmbeddingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RepoEmbeddingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RepoEmbeddingCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1065,6 +1140,19 @@ export const AiSummaryScalarFieldEnum = {
 } as const
 
 export type AiSummaryScalarFieldEnum = (typeof AiSummaryScalarFieldEnum)[keyof typeof AiSummaryScalarFieldEnum]
+
+
+export const RepoEmbeddingScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  repositoryId: 'repositoryId',
+  reportId: 'reportId',
+  chunkType: 'chunkType',
+  content: 'content',
+  metadata: 'metadata'
+} as const
+
+export type RepoEmbeddingScalarFieldEnum = (typeof RepoEmbeddingScalarFieldEnum)[keyof typeof RepoEmbeddingScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1284,6 +1372,7 @@ export type GlobalOmitConfig = {
   analysisReport?: Prisma.AnalysisReportOmit
   healthScore?: Prisma.HealthScoreOmit
   aiSummary?: Prisma.AiSummaryOmit
+  repoEmbedding?: Prisma.RepoEmbeddingOmit
 }
 
 /* Types for Logging */
