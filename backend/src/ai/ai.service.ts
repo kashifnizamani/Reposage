@@ -1,20 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenAI } from '@google/genai';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
-  private readonly genAI: GoogleGenerativeAI;
+  private readonly genAI: GoogleGenAI;
 
   constructor(
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
   ) {
-    this.genAI = new GoogleGenerativeAI(
-      this.config.getOrThrow<string>('GEMINI_API_KEY'),
-    );
+    this.genAI = new GoogleGenAI({
+      apiKey: this.config.getOrThrow<string>('GEMINI_API_KEY'),
+    });
   }
 
   async summarizeAndStore(reportId: string): Promise<void> {
@@ -24,25 +24,29 @@ export class AiService {
     });
 
     try {
-      // Fetch report + its issues
       const report = await this.prisma.analysisReport.findUniqueOrThrow({
         where: { id: reportId },
         include: { issues: true },
       });
 
-      // Group issues by category for the prompt
       const grouped: Record<string, typeof report.issues> = {};
+
       for (const issue of report.issues) {
-        if (!grouped[issue.category]) grouped[issue.category] = [];
+        if (!grouped[issue.category]) {
+          grouped[issue.category] = [];
+        }
+
         grouped[issue.category].push(issue);
       }
 
       const issueLines = Object.entries(grouped)
         .map(([cat, issues]) => {
           const top5 = issues.slice(0, 5);
+
           const lines = top5
             .map((i) => `  - [${i.severity}] ${i.title} in ${i.filePath}`)
             .join('\n');
+
           return `${cat.toUpperCase()} (${issues.length} total):\n${lines}`;
         })
         .join('\n\n');
@@ -80,22 +84,26 @@ quickWins: 2-3 low-effort, high-value fixes the developer can do immediately.
 Be specific — mention actual file names or categories from the data above.
       `.trim();
 
-      // Updated model to gemini-2.0-flash with strict JSON output configuration
-      const model = this.genAI.getGenerativeModel({
+      // Generate structured JSON response
+      const geminiResult = await this.genAI.models.generateContent({
         model: 'gemini-2.5-flash',
-        generationConfig: {
+        contents: prompt,
+        config: {
           responseMimeType: 'application/json',
         },
       });
 
-      const geminiResult = await model.generateContent(prompt);
-      const text = geminiResult.response.text().trim();
+      const text = geminiResult.text?.trim() ?? '';
+
+      if (!text) {
+        throw new Error('Gemini returned an empty response');
+      }
 
       // Strip markdown fences if present
       const clean = text.replace(/^```json\n?/, '').replace(/\n?```$/, '');
+
       const parsed = JSON.parse(clean);
 
-      // Store the summary
       await this.prisma.aiSummary.upsert({
         where: { reportId },
         create: {
@@ -111,7 +119,6 @@ Be specific — mention actual file names or categories from the data above.
         },
       });
 
-      // Mark report as ready
       await this.prisma.analysisReport.update({
         where: { id: reportId },
         data: { aiStatus: 'ready' },
@@ -122,6 +129,7 @@ Be specific — mention actual file names or categories from the data above.
       this.logger.error(
         `AI summary failed for report ${reportId}: ${error.message}`,
       );
+
       await this.prisma.analysisReport.update({
         where: { id: reportId },
         data: { aiStatus: 'failed' },

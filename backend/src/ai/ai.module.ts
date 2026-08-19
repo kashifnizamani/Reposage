@@ -5,7 +5,7 @@ import { EmbeddingService } from './embedding.service';
 
 @Module({
   imports: [PrismaModule],
-  providers: [AiService],
+  providers: [AiService, EmbeddingService],
   exports: [AiService, EmbeddingService],
 })
 export class AiModule {}
