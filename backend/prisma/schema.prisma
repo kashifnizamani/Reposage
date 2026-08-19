@@ -34,6 +34,7 @@ model Repository {
   issues  Issue[]
   reports AnalysisReport[]
   scores  HealthScore[]
+  embeddings   RepoEmbedding[] 
 }
 
 model Commit {
@@ -110,4 +111,17 @@ model AiSummary {
 
   reportId String         @unique
   report   AnalysisReport @relation(fields: [reportId], references: [id])
+}
+
+model RepoEmbedding {
+  id           String   @id @default(uuid())
+  createdAt    DateTime @default(now())
+  repositoryId String
+  reportId     String
+  chunkType    String
+  content      String
+  metadata     Json
+  embedding    Unsupported("vector(768)")?
+
+  repository   Repository @relation(fields: [repositoryId], references: [id])
 }
