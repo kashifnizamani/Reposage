@@ -12,6 +12,7 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { GithubService } from './github/github.service';
 import { GithubModule } from './github/github.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { GithubModule } from './github/github.module';
     AuthModule,
     GithubModule,
     AnalysisModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService, GithubService],
