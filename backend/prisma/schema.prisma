@@ -15,6 +15,7 @@ model User {
   avatarUrl    String?
   accessToken  String?
   repositories Repository[]
+  chatSessions ChatSession[]
 }
 
 model Repository {
@@ -34,6 +35,8 @@ model Repository {
   issues  Issue[]
   reports AnalysisReport[]
   scores  HealthScore[]
+  embeddings   RepoEmbedding[] 
+  chatSessions ChatSession[]
 }
 
 model Commit {
@@ -110,4 +113,38 @@ model AiSummary {
 
   reportId String         @unique
   report   AnalysisReport @relation(fields: [reportId], references: [id])
+}
+
+model RepoEmbedding {
+  id           String   @id @default(uuid())
+  createdAt    DateTime @default(now())
+  repositoryId String
+  reportId     String
+  chunkType    String
+  content      String
+  metadata     Json
+  embedding    Unsupported("vector(768)")?
+
+  repository   Repository @relation(fields: [repositoryId], references: [id])
+}
+
+model ChatSession {
+  id           String        @id @default(uuid())
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  repositoryId String
+  userId       String
+  repository   Repository    @relation(fields: [repositoryId], references: [id])
+  user         User          @relation(fields: [userId], references: [id])
+  messages     ChatMessage[]
+}
+
+model ChatMessage {
+  id        String      @id @default(uuid())
+  createdAt DateTime    @default(now())
+  role      String      // 'user' | 'model'
+  content   String
+  sources   Json?
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id])
 }

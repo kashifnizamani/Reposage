@@ -55,7 +55,9 @@ export default function RepoDetail() {
     job && job.status !== "completed" && job.status !== "failed";
   const currentTab = location.pathname.endsWith("summary")
     ? "summary"
-    : "analysis";
+    : location.pathname.endsWith("chat")
+      ? "chat"
+      : "analysis";
 
   const handleTabChange = (_: React.SyntheticEvent, value: string) => {
     navigate(`/repositories/${repoId}/${value}`);
@@ -254,6 +256,7 @@ export default function RepoDetail() {
       >
         <Tab label="Analysis" value="analysis" />
         <Tab label="AI Summary" value="summary" />
+        <Tab label="Chat" value="chat" />
       </Tabs>
 
       {/* Tab content */}

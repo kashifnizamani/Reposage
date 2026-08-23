@@ -261,6 +261,8 @@ export type RepositoryWhereInput = {
   issues?: Prisma.IssueListRelationFilter
   reports?: Prisma.AnalysisReportListRelationFilter
   scores?: Prisma.HealthScoreListRelationFilter
+  embeddings?: Prisma.RepoEmbeddingListRelationFilter
+  chatSessions?: Prisma.ChatSessionListRelationFilter
 }
 
 export type RepositoryOrderByWithRelationInput = {
@@ -278,6 +280,8 @@ export type RepositoryOrderByWithRelationInput = {
   issues?: Prisma.IssueOrderByRelationAggregateInput
   reports?: Prisma.AnalysisReportOrderByRelationAggregateInput
   scores?: Prisma.HealthScoreOrderByRelationAggregateInput
+  embeddings?: Prisma.RepoEmbeddingOrderByRelationAggregateInput
+  chatSessions?: Prisma.ChatSessionOrderByRelationAggregateInput
 }
 
 export type RepositoryWhereUniqueInput = Prisma.AtLeast<{
@@ -298,6 +302,8 @@ export type RepositoryWhereUniqueInput = Prisma.AtLeast<{
   issues?: Prisma.IssueListRelationFilter
   reports?: Prisma.AnalysisReportListRelationFilter
   scores?: Prisma.HealthScoreListRelationFilter
+  embeddings?: Prisma.RepoEmbeddingListRelationFilter
+  chatSessions?: Prisma.ChatSessionListRelationFilter
 }, "id" | "githubRepoId">
 
 export type RepositoryOrderByWithAggregationInput = {
@@ -346,6 +352,8 @@ export type RepositoryCreateInput = {
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryUncheckedCreateInput = {
@@ -362,6 +370,8 @@ export type RepositoryUncheckedCreateInput = {
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreUncheckedCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryUpdateInput = {
@@ -378,6 +388,8 @@ export type RepositoryUpdateInput = {
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryUncheckedUpdateInput = {
@@ -394,6 +406,8 @@ export type RepositoryUncheckedUpdateInput = {
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUncheckedUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryCreateManyInput = {
@@ -600,6 +614,34 @@ export type RepositoryUpdateOneRequiredWithoutScoresNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RepositoryUpdateToOneWithWhereWithoutScoresInput, Prisma.RepositoryUpdateWithoutScoresInput>, Prisma.RepositoryUncheckedUpdateWithoutScoresInput>
 }
 
+export type RepositoryCreateNestedOneWithoutEmbeddingsInput = {
+  create?: Prisma.XOR<Prisma.RepositoryCreateWithoutEmbeddingsInput, Prisma.RepositoryUncheckedCreateWithoutEmbeddingsInput>
+  connectOrCreate?: Prisma.RepositoryCreateOrConnectWithoutEmbeddingsInput
+  connect?: Prisma.RepositoryWhereUniqueInput
+}
+
+export type RepositoryUpdateOneRequiredWithoutEmbeddingsNestedInput = {
+  create?: Prisma.XOR<Prisma.RepositoryCreateWithoutEmbeddingsInput, Prisma.RepositoryUncheckedCreateWithoutEmbeddingsInput>
+  connectOrCreate?: Prisma.RepositoryCreateOrConnectWithoutEmbeddingsInput
+  upsert?: Prisma.RepositoryUpsertWithoutEmbeddingsInput
+  connect?: Prisma.RepositoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RepositoryUpdateToOneWithWhereWithoutEmbeddingsInput, Prisma.RepositoryUpdateWithoutEmbeddingsInput>, Prisma.RepositoryUncheckedUpdateWithoutEmbeddingsInput>
+}
+
+export type RepositoryCreateNestedOneWithoutChatSessionsInput = {
+  create?: Prisma.XOR<Prisma.RepositoryCreateWithoutChatSessionsInput, Prisma.RepositoryUncheckedCreateWithoutChatSessionsInput>
+  connectOrCreate?: Prisma.RepositoryCreateOrConnectWithoutChatSessionsInput
+  connect?: Prisma.RepositoryWhereUniqueInput
+}
+
+export type RepositoryUpdateOneRequiredWithoutChatSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.RepositoryCreateWithoutChatSessionsInput, Prisma.RepositoryUncheckedCreateWithoutChatSessionsInput>
+  connectOrCreate?: Prisma.RepositoryCreateOrConnectWithoutChatSessionsInput
+  upsert?: Prisma.RepositoryUpsertWithoutChatSessionsInput
+  connect?: Prisma.RepositoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RepositoryUpdateToOneWithWhereWithoutChatSessionsInput, Prisma.RepositoryUpdateWithoutChatSessionsInput>, Prisma.RepositoryUncheckedUpdateWithoutChatSessionsInput>
+}
+
 export type RepositoryCreateWithoutOwnerInput = {
   id?: string
   githubRepoId: string
@@ -613,6 +655,8 @@ export type RepositoryCreateWithoutOwnerInput = {
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryUncheckedCreateWithoutOwnerInput = {
@@ -628,6 +672,8 @@ export type RepositoryUncheckedCreateWithoutOwnerInput = {
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreUncheckedCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryCreateOrConnectWithoutOwnerInput = {
@@ -684,6 +730,8 @@ export type RepositoryCreateWithoutCommitsInput = {
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryUncheckedCreateWithoutCommitsInput = {
@@ -699,6 +747,8 @@ export type RepositoryUncheckedCreateWithoutCommitsInput = {
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreUncheckedCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryCreateOrConnectWithoutCommitsInput = {
@@ -730,6 +780,8 @@ export type RepositoryUpdateWithoutCommitsInput = {
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryUncheckedUpdateWithoutCommitsInput = {
@@ -745,6 +797,8 @@ export type RepositoryUncheckedUpdateWithoutCommitsInput = {
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUncheckedUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryCreateWithoutIssuesInput = {
@@ -760,6 +814,8 @@ export type RepositoryCreateWithoutIssuesInput = {
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryUncheckedCreateWithoutIssuesInput = {
@@ -775,6 +831,8 @@ export type RepositoryUncheckedCreateWithoutIssuesInput = {
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreUncheckedCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryCreateOrConnectWithoutIssuesInput = {
@@ -806,6 +864,8 @@ export type RepositoryUpdateWithoutIssuesInput = {
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryUncheckedUpdateWithoutIssuesInput = {
@@ -821,6 +881,8 @@ export type RepositoryUncheckedUpdateWithoutIssuesInput = {
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUncheckedUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryCreateWithoutReportsInput = {
@@ -836,6 +898,8 @@ export type RepositoryCreateWithoutReportsInput = {
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryUncheckedCreateWithoutReportsInput = {
@@ -851,6 +915,8 @@ export type RepositoryUncheckedCreateWithoutReportsInput = {
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
   scores?: Prisma.HealthScoreUncheckedCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryCreateOrConnectWithoutReportsInput = {
@@ -882,6 +948,8 @@ export type RepositoryUpdateWithoutReportsInput = {
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryUncheckedUpdateWithoutReportsInput = {
@@ -897,6 +965,8 @@ export type RepositoryUncheckedUpdateWithoutReportsInput = {
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUncheckedUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryCreateWithoutScoresInput = {
@@ -912,6 +982,8 @@ export type RepositoryCreateWithoutScoresInput = {
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryUncheckedCreateWithoutScoresInput = {
@@ -927,6 +999,8 @@ export type RepositoryUncheckedCreateWithoutScoresInput = {
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutRepositoryInput
 }
 
 export type RepositoryCreateOrConnectWithoutScoresInput = {
@@ -958,6 +1032,8 @@ export type RepositoryUpdateWithoutScoresInput = {
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryUncheckedUpdateWithoutScoresInput = {
@@ -973,6 +1049,176 @@ export type RepositoryUncheckedUpdateWithoutScoresInput = {
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutRepositoryNestedInput
+}
+
+export type RepositoryCreateWithoutEmbeddingsInput = {
+  id?: string
+  githubRepoId: string
+  name: string
+  fullName: string
+  language: string
+  stars: number
+  forks: number
+  size: number
+  owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
+  commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
+  issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
+  reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
+  scores?: Prisma.HealthScoreCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutRepositoryInput
+}
+
+export type RepositoryUncheckedCreateWithoutEmbeddingsInput = {
+  id?: string
+  githubRepoId: string
+  name: string
+  fullName: string
+  language: string
+  stars: number
+  forks: number
+  size: number
+  ownerId: string
+  commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
+  issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
+  reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
+  scores?: Prisma.HealthScoreUncheckedCreateNestedManyWithoutRepositoryInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutRepositoryInput
+}
+
+export type RepositoryCreateOrConnectWithoutEmbeddingsInput = {
+  where: Prisma.RepositoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.RepositoryCreateWithoutEmbeddingsInput, Prisma.RepositoryUncheckedCreateWithoutEmbeddingsInput>
+}
+
+export type RepositoryUpsertWithoutEmbeddingsInput = {
+  update: Prisma.XOR<Prisma.RepositoryUpdateWithoutEmbeddingsInput, Prisma.RepositoryUncheckedUpdateWithoutEmbeddingsInput>
+  create: Prisma.XOR<Prisma.RepositoryCreateWithoutEmbeddingsInput, Prisma.RepositoryUncheckedCreateWithoutEmbeddingsInput>
+  where?: Prisma.RepositoryWhereInput
+}
+
+export type RepositoryUpdateToOneWithWhereWithoutEmbeddingsInput = {
+  where?: Prisma.RepositoryWhereInput
+  data: Prisma.XOR<Prisma.RepositoryUpdateWithoutEmbeddingsInput, Prisma.RepositoryUncheckedUpdateWithoutEmbeddingsInput>
+}
+
+export type RepositoryUpdateWithoutEmbeddingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  githubRepoId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  stars?: Prisma.IntFieldUpdateOperationsInput | number
+  forks?: Prisma.IntFieldUpdateOperationsInput | number
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
+  commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
+  issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
+  reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
+  scores?: Prisma.HealthScoreUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutRepositoryNestedInput
+}
+
+export type RepositoryUncheckedUpdateWithoutEmbeddingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  githubRepoId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  stars?: Prisma.IntFieldUpdateOperationsInput | number
+  forks?: Prisma.IntFieldUpdateOperationsInput | number
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
+  issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
+  reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
+  scores?: Prisma.HealthScoreUncheckedUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutRepositoryNestedInput
+}
+
+export type RepositoryCreateWithoutChatSessionsInput = {
+  id?: string
+  githubRepoId: string
+  name: string
+  fullName: string
+  language: string
+  stars: number
+  forks: number
+  size: number
+  owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
+  commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
+  issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
+  reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
+  scores?: Prisma.HealthScoreCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingCreateNestedManyWithoutRepositoryInput
+}
+
+export type RepositoryUncheckedCreateWithoutChatSessionsInput = {
+  id?: string
+  githubRepoId: string
+  name: string
+  fullName: string
+  language: string
+  stars: number
+  forks: number
+  size: number
+  ownerId: string
+  commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
+  issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
+  reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
+  scores?: Prisma.HealthScoreUncheckedCreateNestedManyWithoutRepositoryInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedCreateNestedManyWithoutRepositoryInput
+}
+
+export type RepositoryCreateOrConnectWithoutChatSessionsInput = {
+  where: Prisma.RepositoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.RepositoryCreateWithoutChatSessionsInput, Prisma.RepositoryUncheckedCreateWithoutChatSessionsInput>
+}
+
+export type RepositoryUpsertWithoutChatSessionsInput = {
+  update: Prisma.XOR<Prisma.RepositoryUpdateWithoutChatSessionsInput, Prisma.RepositoryUncheckedUpdateWithoutChatSessionsInput>
+  create: Prisma.XOR<Prisma.RepositoryCreateWithoutChatSessionsInput, Prisma.RepositoryUncheckedCreateWithoutChatSessionsInput>
+  where?: Prisma.RepositoryWhereInput
+}
+
+export type RepositoryUpdateToOneWithWhereWithoutChatSessionsInput = {
+  where?: Prisma.RepositoryWhereInput
+  data: Prisma.XOR<Prisma.RepositoryUpdateWithoutChatSessionsInput, Prisma.RepositoryUncheckedUpdateWithoutChatSessionsInput>
+}
+
+export type RepositoryUpdateWithoutChatSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  githubRepoId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  stars?: Prisma.IntFieldUpdateOperationsInput | number
+  forks?: Prisma.IntFieldUpdateOperationsInput | number
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
+  commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
+  issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
+  reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
+  scores?: Prisma.HealthScoreUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUpdateManyWithoutRepositoryNestedInput
+}
+
+export type RepositoryUncheckedUpdateWithoutChatSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  githubRepoId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  stars?: Prisma.IntFieldUpdateOperationsInput | number
+  forks?: Prisma.IntFieldUpdateOperationsInput | number
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
+  issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
+  reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
+  scores?: Prisma.HealthScoreUncheckedUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryCreateManyOwnerInput = {
@@ -999,6 +1245,8 @@ export type RepositoryUpdateWithoutOwnerInput = {
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryUncheckedUpdateWithoutOwnerInput = {
@@ -1014,6 +1262,8 @@ export type RepositoryUncheckedUpdateWithoutOwnerInput = {
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
   scores?: Prisma.HealthScoreUncheckedUpdateManyWithoutRepositoryNestedInput
+  embeddings?: Prisma.RepoEmbeddingUncheckedUpdateManyWithoutRepositoryNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutRepositoryNestedInput
 }
 
 export type RepositoryUncheckedUpdateManyWithoutOwnerInput = {
@@ -1037,6 +1287,8 @@ export type RepositoryCountOutputType = {
   issues: number
   reports: number
   scores: number
+  embeddings: number
+  chatSessions: number
 }
 
 export type RepositoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1044,6 +1296,8 @@ export type RepositoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   issues?: boolean | RepositoryCountOutputTypeCountIssuesArgs
   reports?: boolean | RepositoryCountOutputTypeCountReportsArgs
   scores?: boolean | RepositoryCountOutputTypeCountScoresArgs
+  embeddings?: boolean | RepositoryCountOutputTypeCountEmbeddingsArgs
+  chatSessions?: boolean | RepositoryCountOutputTypeCountChatSessionsArgs
 }
 
 /**
@@ -1084,6 +1338,20 @@ export type RepositoryCountOutputTypeCountScoresArgs<ExtArgs extends runtime.Typ
   where?: Prisma.HealthScoreWhereInput
 }
 
+/**
+ * RepositoryCountOutputType without action
+ */
+export type RepositoryCountOutputTypeCountEmbeddingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RepoEmbeddingWhereInput
+}
+
+/**
+ * RepositoryCountOutputType without action
+ */
+export type RepositoryCountOutputTypeCountChatSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatSessionWhereInput
+}
+
 
 export type RepositorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1100,6 +1368,8 @@ export type RepositorySelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   issues?: boolean | Prisma.Repository$issuesArgs<ExtArgs>
   reports?: boolean | Prisma.Repository$reportsArgs<ExtArgs>
   scores?: boolean | Prisma.Repository$scoresArgs<ExtArgs>
+  embeddings?: boolean | Prisma.Repository$embeddingsArgs<ExtArgs>
+  chatSessions?: boolean | Prisma.Repository$chatSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.RepositoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["repository"]>
 
@@ -1148,6 +1418,8 @@ export type RepositoryInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   issues?: boolean | Prisma.Repository$issuesArgs<ExtArgs>
   reports?: boolean | Prisma.Repository$reportsArgs<ExtArgs>
   scores?: boolean | Prisma.Repository$scoresArgs<ExtArgs>
+  embeddings?: boolean | Prisma.Repository$embeddingsArgs<ExtArgs>
+  chatSessions?: boolean | Prisma.Repository$chatSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.RepositoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RepositoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1165,6 +1437,8 @@ export type $RepositoryPayload<ExtArgs extends runtime.Types.Extensions.Internal
     issues: Prisma.$IssuePayload<ExtArgs>[]
     reports: Prisma.$AnalysisReportPayload<ExtArgs>[]
     scores: Prisma.$HealthScorePayload<ExtArgs>[]
+    embeddings: Prisma.$RepoEmbeddingPayload<ExtArgs>[]
+    chatSessions: Prisma.$ChatSessionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1575,6 +1849,8 @@ export interface Prisma__RepositoryClient<T, Null = never, ExtArgs extends runti
   issues<T extends Prisma.Repository$issuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Repository$issuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IssuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reports<T extends Prisma.Repository$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Repository$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   scores<T extends Prisma.Repository$scoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Repository$scoresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HealthScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  embeddings<T extends Prisma.Repository$embeddingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Repository$embeddingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RepoEmbeddingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chatSessions<T extends Prisma.Repository$chatSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Repository$chatSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2102,6 +2378,54 @@ export type Repository$scoresArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.HealthScoreScalarFieldEnum | Prisma.HealthScoreScalarFieldEnum[]
+}
+
+/**
+ * Repository.embeddings
+ */
+export type Repository$embeddingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RepoEmbedding
+   */
+  select?: Prisma.RepoEmbeddingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RepoEmbedding
+   */
+  omit?: Prisma.RepoEmbeddingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RepoEmbeddingInclude<ExtArgs> | null
+  where?: Prisma.RepoEmbeddingWhereInput
+  orderBy?: Prisma.RepoEmbeddingOrderByWithRelationInput | Prisma.RepoEmbeddingOrderByWithRelationInput[]
+  cursor?: Prisma.RepoEmbeddingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RepoEmbeddingScalarFieldEnum | Prisma.RepoEmbeddingScalarFieldEnum[]
+}
+
+/**
+ * Repository.chatSessions
+ */
+export type Repository$chatSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatSession
+   */
+  select?: Prisma.ChatSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatSession
+   */
+  omit?: Prisma.ChatSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatSessionInclude<ExtArgs> | null
+  where?: Prisma.ChatSessionWhereInput
+  orderBy?: Prisma.ChatSessionOrderByWithRelationInput | Prisma.ChatSessionOrderByWithRelationInput[]
+  cursor?: Prisma.ChatSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatSessionScalarFieldEnum | Prisma.ChatSessionScalarFieldEnum[]
 }
 
 /**

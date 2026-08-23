@@ -16,6 +16,8 @@ import { PublicAnalysisDto } from './dto/public-analysis.dto';
 import { parseGithubUrl } from './utils/github-url-parser.util';
 import { AiService } from 'src/ai/ai.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { EmbeddingService } from 'src/ai/embedding.service';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @ApiTags('Analysis')
 @Controller('analysis')
@@ -23,6 +25,8 @@ export class AnalysisController {
   constructor(
     private readonly analysisService: AnalysisService,
     private readonly aiService: AiService,
+    private readonly embeddingService: EmbeddingService,
+    private readonly prisma: PrismaService,
   ) {}
 
   /**
@@ -103,7 +107,22 @@ export class AnalysisController {
   @Post('summarize/:reportId')
   @UseGuards(JwtAuthGuard)
   async summarize(@Param('reportId') reportId: string) {
-    this.aiService.summarizeAndStore(reportId).catch(() => null);
+    // Run summarization, then embedding sequentially in background
+    this.aiService
+      .summarizeAndStore(reportId)
+      .then(async () => {
+        // Fetch repositoryId from the report
+        const report = await this.prisma.analysisReport.findUniqueOrThrow({
+          where: { id: reportId },
+          select: { repositoryId: true },
+        });
+        await this.embeddingService.embedAndStore(
+          reportId,
+          report.repositoryId,
+        );
+      })
+      .catch((err) => console.error('Summarize/embed error:', err));
+
     return { message: 'Summarization started' };
   }
 }
