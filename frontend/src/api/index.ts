@@ -27,12 +27,18 @@ export const generateSummary = (reportId: string): Promise<void> =>
 export const pollJob = (jobId: string): Promise<AnalysisJob> =>
   api.get(`/analysis/jobs/${jobId}`).then((r) => r.data);
 
+export const getChatSessions = (repositoryId: string): Promise<any[]> =>
+  api.get(`/chat/${repositoryId}/sessions`).then((r) => r.data);
+
+export const getSessionMessages = (sessionId: string): Promise<any[]> =>
+  api.get(`/chat/sessions/${sessionId}/messages`).then((r) => r.data);
+
 export const sendChatMessage = (
   repositoryId: string,
   message: string,
-  history: { role: "user" | "model"; content: string }[],
   repoName: string,
-): Promise<{ reply: string; sources: any[] }> =>
+  sessionId?: string,
+): Promise<{ reply: string; sessionId: string; sources: any[] }> =>
   api
-    .post(`/chat/${repositoryId}`, { message, history, repoName })
+    .post(`/chat/${repositoryId}`, { message, repoName, sessionId })
     .then((r) => r.data);
