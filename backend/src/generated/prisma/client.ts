@@ -77,3 +77,13 @@ export type AiSummary = Prisma.AiSummaryModel
  * 
  */
 export type RepoEmbedding = Prisma.RepoEmbeddingModel
+/**
+ * Model ChatSession
+ * 
+ */
+export type ChatSession = Prisma.ChatSessionModel
+/**
+ * Model ChatMessage
+ * 
+ */
+export type ChatMessage = Prisma.ChatMessageModel
