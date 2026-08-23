@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import RepoDetail from "./pages/RepoDetail";
 import RepoAnalysis from "./pages/RepoAnalysis";
 import RepoAiSummary from "./pages/RepoAiSummary";
+import RepoChat from "./pages/RepoChat";
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
               <Route index element={<Navigate to="analysis" replace />} />
               <Route path="analysis" element={<RepoAnalysis />} />
               <Route path="summary" element={<RepoAiSummary />} />
+              <Route path="chat" element={<RepoChat />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

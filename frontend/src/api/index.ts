@@ -26,3 +26,13 @@ export const generateSummary = (reportId: string): Promise<void> =>
 // ── Poll job status ────────────────────────────────────────────────────────────
 export const pollJob = (jobId: string): Promise<AnalysisJob> =>
   api.get(`/analysis/jobs/${jobId}`).then((r) => r.data);
+
+export const sendChatMessage = (
+  repositoryId: string,
+  message: string,
+  history: { role: "user" | "model"; content: string }[],
+  repoName: string,
+): Promise<{ reply: string; sources: any[] }> =>
+  api
+    .post(`/chat/${repositoryId}`, { message, history, repoName })
+    .then((r) => r.data);
