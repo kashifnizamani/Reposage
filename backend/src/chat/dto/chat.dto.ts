@@ -1,4 +1,4 @@
-import { IsArray, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsString, ValidateNested, IsOptional } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class ChatMessageDto {
@@ -13,11 +13,10 @@ export class ChatDto {
   @IsString()
   message: string;
 
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ChatMessageDto)
-  history: ChatMessageDto[];
-
   @IsString()
   repoName: string;
+
+  @IsOptional()
+  @IsString()
+  sessionId?: string;
 }
