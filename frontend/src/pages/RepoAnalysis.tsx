@@ -5,6 +5,9 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrowRounded";
 import AnalysisSummaryCards from "../components/analysis/AnalysisSummaryCards";
 import IssuesTable from "../components/analysis/IssuesTable";
 import type { RepoDetail, AnalysisJob } from "../types";
+import { useState } from "react";
+import IssueDetailDrawer from "../components/analysis/IssueDetailDrawer";
+import type { RepoIssue } from "../types";
 
 interface OutletContext {
   repo: RepoDetail | undefined;
@@ -20,6 +23,7 @@ export default function RepoAnalysis() {
   const isRunning =
     job && job.status !== "completed" && job.status !== "failed";
   const report = repo?.latestReport ?? null;
+  const [selectedIssue, setSelectedIssue] = useState<RepoIssue | null>(null);
 
   // Build summary shape from report for AnalysisSummaryCards
   const summary = report
@@ -162,8 +166,17 @@ export default function RepoAnalysis() {
               (top {report.issues.length} by severity)
             </Typography>
           </Typography>
-          <IssuesTable issues={report.issues} />
+          <IssuesTable
+            issues={report.issues}
+            onIssueClick={(issue) => setSelectedIssue(issue)}
+          />
         </Box>
+
+        {/* Render drawer inside the active report view */}
+        <IssueDetailDrawer
+          issue={selectedIssue}
+          onClose={() => setSelectedIssue(null)}
+        />
       </motion.div>
     );
   }
