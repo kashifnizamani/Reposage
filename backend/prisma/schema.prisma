@@ -27,6 +27,7 @@ model Repository {
   stars        Int
   forks        Int
   size         Int
+  isExternal   Boolean  @default(false) 
 
   ownerId String
   owner   User @relation(fields: [ownerId], references: [id])

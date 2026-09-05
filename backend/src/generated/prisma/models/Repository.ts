@@ -47,6 +47,7 @@ export type RepositoryMinAggregateOutputType = {
   stars: number | null
   forks: number | null
   size: number | null
+  isExternal: boolean | null
   ownerId: string | null
 }
 
@@ -59,6 +60,7 @@ export type RepositoryMaxAggregateOutputType = {
   stars: number | null
   forks: number | null
   size: number | null
+  isExternal: boolean | null
   ownerId: string | null
 }
 
@@ -71,6 +73,7 @@ export type RepositoryCountAggregateOutputType = {
   stars: number
   forks: number
   size: number
+  isExternal: number
   ownerId: number
   _all: number
 }
@@ -97,6 +100,7 @@ export type RepositoryMinAggregateInputType = {
   stars?: true
   forks?: true
   size?: true
+  isExternal?: true
   ownerId?: true
 }
 
@@ -109,6 +113,7 @@ export type RepositoryMaxAggregateInputType = {
   stars?: true
   forks?: true
   size?: true
+  isExternal?: true
   ownerId?: true
 }
 
@@ -121,6 +126,7 @@ export type RepositoryCountAggregateInputType = {
   stars?: true
   forks?: true
   size?: true
+  isExternal?: true
   ownerId?: true
   _all?: true
 }
@@ -220,6 +226,7 @@ export type RepositoryGroupByOutputType = {
   stars: number
   forks: number
   size: number
+  isExternal: boolean
   ownerId: string
   _count: RepositoryCountAggregateOutputType | null
   _avg: RepositoryAvgAggregateOutputType | null
@@ -255,6 +262,7 @@ export type RepositoryWhereInput = {
   stars?: Prisma.IntFilter<"Repository"> | number
   forks?: Prisma.IntFilter<"Repository"> | number
   size?: Prisma.IntFilter<"Repository"> | number
+  isExternal?: Prisma.BoolFilter<"Repository"> | boolean
   ownerId?: Prisma.StringFilter<"Repository"> | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   commits?: Prisma.CommitListRelationFilter
@@ -274,6 +282,7 @@ export type RepositoryOrderByWithRelationInput = {
   stars?: Prisma.SortOrder
   forks?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  isExternal?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
   commits?: Prisma.CommitOrderByRelationAggregateInput
@@ -296,6 +305,7 @@ export type RepositoryWhereUniqueInput = Prisma.AtLeast<{
   stars?: Prisma.IntFilter<"Repository"> | number
   forks?: Prisma.IntFilter<"Repository"> | number
   size?: Prisma.IntFilter<"Repository"> | number
+  isExternal?: Prisma.BoolFilter<"Repository"> | boolean
   ownerId?: Prisma.StringFilter<"Repository"> | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   commits?: Prisma.CommitListRelationFilter
@@ -315,6 +325,7 @@ export type RepositoryOrderByWithAggregationInput = {
   stars?: Prisma.SortOrder
   forks?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  isExternal?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   _count?: Prisma.RepositoryCountOrderByAggregateInput
   _avg?: Prisma.RepositoryAvgOrderByAggregateInput
@@ -335,6 +346,7 @@ export type RepositoryScalarWhereWithAggregatesInput = {
   stars?: Prisma.IntWithAggregatesFilter<"Repository"> | number
   forks?: Prisma.IntWithAggregatesFilter<"Repository"> | number
   size?: Prisma.IntWithAggregatesFilter<"Repository"> | number
+  isExternal?: Prisma.BoolWithAggregatesFilter<"Repository"> | boolean
   ownerId?: Prisma.StringWithAggregatesFilter<"Repository"> | string
 }
 
@@ -347,6 +359,7 @@ export type RepositoryCreateInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
@@ -365,6 +378,7 @@ export type RepositoryUncheckedCreateInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   ownerId: string
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
@@ -383,6 +397,7 @@ export type RepositoryUpdateInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
@@ -401,6 +416,7 @@ export type RepositoryUncheckedUpdateInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
@@ -419,6 +435,7 @@ export type RepositoryCreateManyInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   ownerId: string
 }
 
@@ -431,6 +448,7 @@ export type RepositoryUpdateManyMutationInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RepositoryUncheckedUpdateManyInput = {
@@ -442,6 +460,7 @@ export type RepositoryUncheckedUpdateManyInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -464,6 +483,7 @@ export type RepositoryCountOrderByAggregateInput = {
   stars?: Prisma.SortOrder
   forks?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  isExternal?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
 }
 
@@ -482,6 +502,7 @@ export type RepositoryMaxOrderByAggregateInput = {
   stars?: Prisma.SortOrder
   forks?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  isExternal?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
 }
 
@@ -494,6 +515,7 @@ export type RepositoryMinOrderByAggregateInput = {
   stars?: Prisma.SortOrder
   forks?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  isExternal?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
 }
 
@@ -556,6 +578,10 @@ export type IntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type RepositoryCreateNestedOneWithoutCommitsInput = {
@@ -651,6 +677,7 @@ export type RepositoryCreateWithoutOwnerInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
@@ -668,6 +695,7 @@ export type RepositoryUncheckedCreateWithoutOwnerInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
@@ -714,6 +742,7 @@ export type RepositoryScalarWhereInput = {
   stars?: Prisma.IntFilter<"Repository"> | number
   forks?: Prisma.IntFilter<"Repository"> | number
   size?: Prisma.IntFilter<"Repository"> | number
+  isExternal?: Prisma.BoolFilter<"Repository"> | boolean
   ownerId?: Prisma.StringFilter<"Repository"> | string
 }
 
@@ -726,6 +755,7 @@ export type RepositoryCreateWithoutCommitsInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
@@ -743,6 +773,7 @@ export type RepositoryUncheckedCreateWithoutCommitsInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   ownerId: string
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
@@ -776,6 +807,7 @@ export type RepositoryUpdateWithoutCommitsInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
@@ -793,6 +825,7 @@ export type RepositoryUncheckedUpdateWithoutCommitsInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
@@ -810,6 +843,7 @@ export type RepositoryCreateWithoutIssuesInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportCreateNestedManyWithoutRepositoryInput
@@ -827,6 +861,7 @@ export type RepositoryUncheckedCreateWithoutIssuesInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   ownerId: string
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   reports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutRepositoryInput
@@ -860,6 +895,7 @@ export type RepositoryUpdateWithoutIssuesInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
@@ -877,6 +913,7 @@ export type RepositoryUncheckedUpdateWithoutIssuesInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
@@ -894,6 +931,7 @@ export type RepositoryCreateWithoutReportsInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
@@ -911,6 +949,7 @@ export type RepositoryUncheckedCreateWithoutReportsInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   ownerId: string
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
@@ -944,6 +983,7 @@ export type RepositoryUpdateWithoutReportsInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
@@ -961,6 +1001,7 @@ export type RepositoryUncheckedUpdateWithoutReportsInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
@@ -978,6 +1019,7 @@ export type RepositoryCreateWithoutScoresInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
@@ -995,6 +1037,7 @@ export type RepositoryUncheckedCreateWithoutScoresInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   ownerId: string
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
@@ -1028,6 +1071,7 @@ export type RepositoryUpdateWithoutScoresInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
@@ -1045,6 +1089,7 @@ export type RepositoryUncheckedUpdateWithoutScoresInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
@@ -1062,6 +1107,7 @@ export type RepositoryCreateWithoutEmbeddingsInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
@@ -1079,6 +1125,7 @@ export type RepositoryUncheckedCreateWithoutEmbeddingsInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   ownerId: string
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
@@ -1112,6 +1159,7 @@ export type RepositoryUpdateWithoutEmbeddingsInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
@@ -1129,6 +1177,7 @@ export type RepositoryUncheckedUpdateWithoutEmbeddingsInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
@@ -1146,6 +1195,7 @@ export type RepositoryCreateWithoutChatSessionsInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   owner: Prisma.UserCreateNestedOneWithoutRepositoriesInput
   commits?: Prisma.CommitCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueCreateNestedManyWithoutRepositoryInput
@@ -1163,6 +1213,7 @@ export type RepositoryUncheckedCreateWithoutChatSessionsInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
   ownerId: string
   commits?: Prisma.CommitUncheckedCreateNestedManyWithoutRepositoryInput
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutRepositoryInput
@@ -1196,6 +1247,7 @@ export type RepositoryUpdateWithoutChatSessionsInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutRepositoriesNestedInput
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
@@ -1213,6 +1265,7 @@ export type RepositoryUncheckedUpdateWithoutChatSessionsInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
@@ -1230,6 +1283,7 @@ export type RepositoryCreateManyOwnerInput = {
   stars: number
   forks: number
   size: number
+  isExternal?: boolean
 }
 
 export type RepositoryUpdateWithoutOwnerInput = {
@@ -1241,6 +1295,7 @@ export type RepositoryUpdateWithoutOwnerInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   commits?: Prisma.CommitUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUpdateManyWithoutRepositoryNestedInput
@@ -1258,6 +1313,7 @@ export type RepositoryUncheckedUpdateWithoutOwnerInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   commits?: Prisma.CommitUncheckedUpdateManyWithoutRepositoryNestedInput
   issues?: Prisma.IssueUncheckedUpdateManyWithoutRepositoryNestedInput
   reports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutRepositoryNestedInput
@@ -1275,6 +1331,7 @@ export type RepositoryUncheckedUpdateManyWithoutOwnerInput = {
   stars?: Prisma.IntFieldUpdateOperationsInput | number
   forks?: Prisma.IntFieldUpdateOperationsInput | number
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  isExternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -1362,6 +1419,7 @@ export type RepositorySelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   stars?: boolean
   forks?: boolean
   size?: boolean
+  isExternal?: boolean
   ownerId?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   commits?: boolean | Prisma.Repository$commitsArgs<ExtArgs>
@@ -1382,6 +1440,7 @@ export type RepositorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   stars?: boolean
   forks?: boolean
   size?: boolean
+  isExternal?: boolean
   ownerId?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["repository"]>
@@ -1395,6 +1454,7 @@ export type RepositorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   stars?: boolean
   forks?: boolean
   size?: boolean
+  isExternal?: boolean
   ownerId?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["repository"]>
@@ -1408,10 +1468,11 @@ export type RepositorySelectScalar = {
   stars?: boolean
   forks?: boolean
   size?: boolean
+  isExternal?: boolean
   ownerId?: boolean
 }
 
-export type RepositoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "githubRepoId" | "name" | "fullName" | "language" | "stars" | "forks" | "size" | "ownerId", ExtArgs["result"]["repository"]>
+export type RepositoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "githubRepoId" | "name" | "fullName" | "language" | "stars" | "forks" | "size" | "isExternal" | "ownerId", ExtArgs["result"]["repository"]>
 export type RepositoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   commits?: boolean | Prisma.Repository$commitsArgs<ExtArgs>
@@ -1449,6 +1510,7 @@ export type $RepositoryPayload<ExtArgs extends runtime.Types.Extensions.Internal
     stars: number
     forks: number
     size: number
+    isExternal: boolean
     ownerId: string
   }, ExtArgs["result"]["repository"]>
   composites: {}
@@ -1888,6 +1950,7 @@ export interface RepositoryFieldRefs {
   readonly stars: Prisma.FieldRef<"Repository", 'Int'>
   readonly forks: Prisma.FieldRef<"Repository", 'Int'>
   readonly size: Prisma.FieldRef<"Repository", 'Int'>
+  readonly isExternal: Prisma.FieldRef<"Repository", 'Boolean'>
   readonly ownerId: Prisma.FieldRef<"Repository", 'String'>
 }
     

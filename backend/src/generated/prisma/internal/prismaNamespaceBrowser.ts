@@ -99,6 +99,7 @@ export const RepositoryScalarFieldEnum = {
   stars: 'stars',
   forks: 'forks',
   size: 'size',
+  isExternal: 'isExternal',
   ownerId: 'ownerId'
 } as const
 
