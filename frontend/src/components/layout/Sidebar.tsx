@@ -1,20 +1,30 @@
-import { useNavigate, useLocation } from 'react-router-dom'
-import { Box, Typography, Avatar, Tooltip, IconButton } from '@mui/material'
-import DashboardIcon from '@mui/icons-material/GridViewRounded'
-import RepoIcon from '@mui/icons-material/AccountTreeRounded'
-import LogoutIcon from '@mui/icons-material/LogoutRounded'
-import { motion } from 'framer-motion'
-import { useAuth } from '../../context/AuthContext'
+import { useNavigate, useLocation } from "react-router-dom";
+import { Box, Typography, Avatar, Tooltip, IconButton } from "@mui/material";
+import DashboardIcon from "@mui/icons-material/GridViewRounded";
+import SearchIcon from "@mui/icons-material/Search";
+import RepoIcon from "@mui/icons-material/AccountTreeRounded";
+import LogoutIcon from "@mui/icons-material/LogoutRounded";
+import { motion } from "framer-motion";
+import { useAuth } from "../../context/AuthContext";
 
 const NAV = [
-  { label: 'Dashboard', icon: <DashboardIcon sx={{ fontSize: 17 }} />, path: '/dashboard' },
-  { label: 'Repositories', icon: <RepoIcon sx={{ fontSize: 17 }} />, path: '/repositories' },
-]
+  {
+    label: "Dashboard",
+    icon: <DashboardIcon sx={{ fontSize: 17 }} />,
+    path: "/dashboard",
+  },
+  {
+    label: "Repositories",
+    icon: <RepoIcon sx={{ fontSize: 17 }} />,
+    path: "/repositories",
+  },
+  { label: "Analyze", path: "/analyze", icon: <SearchIcon /> },
+];
 
 export default function Sidebar() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   return (
     <Box
@@ -25,36 +35,62 @@ export default function Sidebar() {
       sx={{
         width: 220,
         flexShrink: 0,
-        bgcolor: 'background.paper',
-        borderRight: '1px solid',
-        borderColor: 'divider',
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100vh',
-        position: 'sticky',
+        bgcolor: "background.paper",
+        borderRight: "1px solid",
+        borderColor: "divider",
+        display: "flex",
+        flexDirection: "column",
+        height: "100vh",
+        position: "sticky",
         top: 0,
       }}
     >
       {/* Logo */}
-      <Box sx={{ p: '22px 20px 18px', borderBottom: '1px solid', borderColor: 'divider', mb: 1 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+      <Box
+        sx={{
+          p: "22px 20px 18px",
+          borderBottom: "1px solid",
+          borderColor: "divider",
+          mb: 1,
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
           <Box
             sx={{
-              width: 32, height: 32,
-              background: 'linear-gradient(135deg, #00d4ff, #a855f7)',
-              borderRadius: '8px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              width: 32,
+              height: 32,
+              background: "linear-gradient(135deg, #00d4ff, #a855f7)",
+              borderRadius: "8px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               fontFamily: '"Space Mono", monospace',
-              fontSize: 13, fontWeight: 700, color: '#000',
+              fontSize: 13,
+              fontWeight: 700,
+              color: "#000",
             }}
           >
             RS
           </Box>
           <Box>
-            <Typography sx={{ fontFamily: '"Space Mono", monospace', fontSize: 13, fontWeight: 700, lineHeight: 1.2 }}>
+            <Typography
+              sx={{
+                fontFamily: '"Space Mono", monospace',
+                fontSize: 13,
+                fontWeight: 700,
+                lineHeight: 1.2,
+              }}
+            >
               RepoSage
             </Typography>
-            <Typography sx={{ fontSize: 10, color: 'text.disabled', letterSpacing: '.1em', textTransform: 'uppercase' }}>
+            <Typography
+              sx={{
+                fontSize: 10,
+                color: "text.disabled",
+                letterSpacing: ".1em",
+                textTransform: "uppercase",
+              }}
+            >
               AI-Powered Health
             </Typography>
           </Box>
@@ -64,7 +100,8 @@ export default function Sidebar() {
       {/* Nav */}
       <Box sx={{ px: 1.5, flex: 1, pt: 0.5 }}>
         {NAV.map((item) => {
-          const active = pathname === item.path || pathname.startsWith(item.path + '/')
+          const active =
+            pathname === item.path || pathname.startsWith(item.path + "/");
           return (
             <Box
               key={item.path}
@@ -72,50 +109,98 @@ export default function Sidebar() {
               whileHover={{ x: 2 }}
               onClick={() => navigate(item.path)}
               sx={{
-                display: 'flex', alignItems: 'center', gap: 1.2,
-                px: 1.5, py: 1.1,
-                borderRadius: '9px',
-                cursor: 'pointer',
+                display: "flex",
+                alignItems: "center",
+                gap: 1.2,
+                px: 1.5,
+                py: 1.1,
+                borderRadius: "9px",
+                cursor: "pointer",
                 mb: 0.5,
                 fontSize: 13.5,
                 fontWeight: 500,
-                color: active ? 'primary.main' : 'text.secondary',
-                bgcolor: active ? 'rgba(0,212,255,0.08)' : 'transparent',
-                border: '1px solid',
-                borderColor: active ? 'rgba(0,212,255,0.2)' : 'transparent',
-                transition: 'all .15s',
-                '&:hover': { bgcolor: active ? 'rgba(0,212,255,0.08)' : 'rgba(255,255,255,0.03)', color: 'text.primary' },
+                color: active ? "primary.main" : "text.secondary",
+                bgcolor: active ? "rgba(0,212,255,0.08)" : "transparent",
+                border: "1px solid",
+                borderColor: active ? "rgba(0,212,255,0.2)" : "transparent",
+                transition: "all .15s",
+                "&:hover": {
+                  bgcolor: active
+                    ? "rgba(0,212,255,0.08)"
+                    : "rgba(255,255,255,0.03)",
+                  color: "text.primary",
+                },
               }}
             >
-              <Box sx={{ color: active ? 'primary.main' : 'text.disabled', display: 'flex' }}>{item.icon}</Box>
+              <Box
+                sx={{
+                  color: active ? "primary.main" : "text.disabled",
+                  display: "flex",
+                }}
+              >
+                {item.icon}
+              </Box>
               {item.label}
             </Box>
-          )
+          );
         })}
       </Box>
 
       {/* User */}
-      <Box sx={{ p: '12px 16px 0', borderTop: '1px solid', borderColor: 'divider' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+      <Box
+        sx={{
+          p: "12px 16px 0",
+          borderTop: "1px solid",
+          borderColor: "divider",
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
           <Avatar
             src={user?.avatarUrl ?? undefined}
-            sx={{ width: 32, height: 32, fontSize: 12, fontFamily: '"Space Mono",monospace', bgcolor: '#1e2d3d' }}
+            sx={{
+              width: 32,
+              height: 32,
+              fontSize: 12,
+              fontFamily: '"Space Mono",monospace',
+              bgcolor: "#1e2d3d",
+            }}
           >
             {user?.username?.[0]?.toUpperCase()}
           </Avatar>
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: 13, fontWeight: 600, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <Typography
+              sx={{
+                fontSize: 13,
+                fontWeight: 600,
+                lineHeight: 1.2,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
               {user?.username}
             </Typography>
-            <Typography sx={{ fontSize: 11, color: 'text.disabled' }}>GitHub</Typography>
+            <Typography sx={{ fontSize: 11, color: "text.disabled" }}>
+              GitHub
+            </Typography>
           </Box>
           <Tooltip title="Sign out">
-            <IconButton size="small" onClick={logout} sx={{ color: 'text.disabled', '&:hover': { color: 'error.main', bgcolor: 'rgba(255,68,85,0.1)' } }}>
+            <IconButton
+              size="small"
+              onClick={logout}
+              sx={{
+                color: "text.disabled",
+                "&:hover": {
+                  color: "error.main",
+                  bgcolor: "rgba(255,68,85,0.1)",
+                },
+              }}
+            >
               <LogoutIcon sx={{ fontSize: 16 }} />
             </IconButton>
           </Tooltip>
         </Box>
       </Box>
     </Box>
-  )
+  );
 }

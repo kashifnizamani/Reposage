@@ -9,6 +9,7 @@ import RepoDetail from "./pages/RepoDetail";
 import RepoAnalysis from "./pages/RepoAnalysis";
 import RepoAiSummary from "./pages/RepoAiSummary";
 import RepoChat from "./pages/RepoChat";
+import Analyze from "./pages/Analyze";
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           >
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/repositories" element={<Dashboard />} />
+            <Route path="/analyze" element={<Analyze />} />
             <Route path="/repositories/:repoId" element={<RepoDetail />}>
               <Route index element={<Navigate to="analysis" replace />} />
               <Route path="analysis" element={<RepoAnalysis />} />

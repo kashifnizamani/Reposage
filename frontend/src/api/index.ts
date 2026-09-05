@@ -19,6 +19,14 @@ export const startAuthAnalysis = (
   repositoryId: string,
 ): Promise<AnalysisJob> =>
   api.post("/analysis/run", { owner, repo, repositoryId }).then((r) => r.data);
+export const addExternalRepo = (
+  repoUrl: string,
+): Promise<{
+  repositoryId: string;
+  jobId: string;
+  status: string;
+  step: string;
+}> => api.post("/repositories/external", { repoUrl }).then((r) => r.data);
 
 export const generateSummary = (reportId: string): Promise<void> =>
   api.post(`/analysis/summarize/${reportId}`).then((r) => r.data);
