@@ -24,6 +24,11 @@ export default function Analyze() {
   const mutation = useMutation({
     mutationFn: () => addExternalRepo(url.trim()),
     onSuccess: (data) => {
+      if (!data.jobId) {
+        // Repo already exists, go straight to it
+        navigate(`/repositories/${data.repositoryId}/analysis`);
+        return;
+      }
       setJobId(data.jobId);
       setRepositoryId(data.repositoryId);
       setError(null);

@@ -114,18 +114,7 @@ export class RepositoriesService {
     owner: string,
     repo: string,
   ): Promise<{ repositoryId: string; isNew: boolean }> {
-    const fullName = `${owner}/${repo}`;
-
-    // Check if this user already has this repo tracked
-    const existing = await this.prisma.repository.findFirst({
-      where: { fullName, ownerId: userId },
-    });
-
-    if (existing) {
-      return { repositoryId: existing.id, isNew: false };
-    }
-
-    // Fetch metadata from GitHub public API — no auth needed for public repos
+    // Fetch metadata first so we have the real GitHub repo ID
     let repoMeta: any;
     try {
       const res = await axios.get(
@@ -134,12 +123,21 @@ export class RepositoriesService {
       );
       repoMeta = res.data;
     } catch {
-      throw new NotFoundException(`Repository ${fullName} not found on GitHub`);
+      throw new NotFoundException(
+        `Repository ${owner}/${repo} not found on GitHub`,
+      );
     }
 
-    // Use a synthetic githubRepoId scoped to this user to avoid unique constraint conflicts
-    // (same repo can be added by multiple users)
     const githubRepoId = `${repoMeta.id}-${userId}`;
+
+    // Check by the actual githubRepoId that will be used
+    const existing = await this.prisma.repository.findUnique({
+      where: { githubRepoId },
+    });
+
+    if (existing) {
+      return { repositoryId: existing.id, isNew: false };
+    }
 
     const created = await this.prisma.repository.create({
       data: {

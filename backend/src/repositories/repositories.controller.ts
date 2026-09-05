@@ -53,13 +53,23 @@ export class RepositoriesController {
       throw new BadRequestException(err.message);
     }
 
-    const { repositoryId } = await this.repositoriesService.addExternalRepo(
-      req.user.id,
-      parsed.owner,
-      parsed.repo,
-    );
+    const { repositoryId, isNew } =
+      await this.repositoriesService.addExternalRepo(
+        req.user.id,
+        parsed.owner,
+        parsed.repo,
+      );
 
-    // Start analysis immediately
+    // Only run analysis if this is a newly added repo
+    if (!isNew) {
+      return {
+        repositoryId,
+        jobId: null,
+        status: 'existing',
+        step: 'Repository already exists',
+      };
+    }
+
     const job = this.analysisService.startAnalysis({
       owner: parsed.owner,
       repo: parsed.repo,
