@@ -62,6 +62,7 @@ export class RepositoriesService {
       stars: repo.stars,
       forks: repo.forks,
       size: repo.size,
+      isExternal: repo.isExternal,
       owner: repo.owner.username,
       healthScore: latestScore?.score ?? null,
       lastAnalyzed: latestScore?.calculatedAt ?? null,

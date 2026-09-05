@@ -49,6 +49,7 @@ export class RepoDetailDto {
   @ApiProperty() forks: number;
   @ApiProperty() size: number;
   @ApiProperty() owner: string;
+  @ApiProperty() isExternal: boolean;
   @ApiProperty({ nullable: true }) healthScore: number | null;
   @ApiProperty({ nullable: true }) lastAnalyzed: Date | null;
   @ApiProperty({ type: () => LatestReportDto, nullable: true })

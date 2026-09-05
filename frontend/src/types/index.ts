@@ -64,6 +64,7 @@ export interface RepoDetail extends Repo {
   owner: string;
   healthScore: number | null;
   lastAnalyzed: string | null;
+  isExternal: boolean;
   latestReport: LatestReport | null;
 }
 
