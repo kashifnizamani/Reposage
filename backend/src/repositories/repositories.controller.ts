@@ -1,15 +1,30 @@
-import { Controller, Get, Param } from '@nestjs/common';
 import { RepositoriesService } from './repositories.service';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { RepoResponseDto } from './dto/repo-response.dto';
 import { UserReposParamDto } from './dto/user-repos-param.dto';
 import { RepoDetailDto } from './dto/repo-detail.dto';
 import { RepoIdParamDto } from './dto/repo-id-param.dto';
-
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Body,
+  UseGuards,
+  Request,
+  BadRequestException,
+} from '@nestjs/common';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { AnalysisService } from 'src/analysis/analysis.service';
+import { parseGithubUrl } from 'src/analysis/utils/github-url-parser.util';
+import { AddExternalRepoDto } from './dto/add-external-repo.dto';
 @ApiTags('Repositories')
 @Controller('repositories')
 export class RepositoriesController {
-  constructor(private readonly repositoriesService: RepositoriesService) {}
+  constructor(
+    private readonly repositoriesService: RepositoriesService,
+    private readonly analysisService: AnalysisService,
+  ) {}
 
   @Get('user/:userId')
   @ApiOkResponse({ type: [RepoResponseDto] })
@@ -23,5 +38,39 @@ export class RepositoriesController {
   @ApiOkResponse({ type: RepoDetailDto })
   async getRepository(@Param() params: RepoIdParamDto): Promise<RepoDetailDto> {
     return this.repositoriesService.getRepositoryById(params.repoId);
+  }
+
+  @Post('external')
+  @UseGuards(JwtAuthGuard)
+  async addExternalAndAnalyze(
+    @Body() dto: AddExternalRepoDto,
+    @Request() req: any,
+  ) {
+    let parsed: { owner: string; repo: string };
+    try {
+      parsed = parseGithubUrl(dto.repoUrl);
+    } catch (err: any) {
+      throw new BadRequestException(err.message);
+    }
+
+    const { repositoryId } = await this.repositoriesService.addExternalRepo(
+      req.user.id,
+      parsed.owner,
+      parsed.repo,
+    );
+
+    // Start analysis immediately
+    const job = this.analysisService.startAnalysis({
+      owner: parsed.owner,
+      repo: parsed.repo,
+      repositoryId,
+    });
+
+    return {
+      repositoryId,
+      jobId: job.id,
+      status: job.status,
+      step: job.step,
+    };
   }
 }

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { RepoResponseDto } from './dto/repo-response.dto';
 import { RepoDetailDto } from './dto/repo-detail.dto';
+import axios from 'axios';
 
 @Injectable()
 export class RepositoriesService {
@@ -105,5 +106,54 @@ export class RepositoriesService {
         size: true,
       },
     });
+  }
+
+  async addExternalRepo(
+    userId: string,
+    owner: string,
+    repo: string,
+  ): Promise<{ repositoryId: string; isNew: boolean }> {
+    const fullName = `${owner}/${repo}`;
+
+    // Check if this user already has this repo tracked
+    const existing = await this.prisma.repository.findFirst({
+      where: { fullName, ownerId: userId },
+    });
+
+    if (existing) {
+      return { repositoryId: existing.id, isNew: false };
+    }
+
+    // Fetch metadata from GitHub public API — no auth needed for public repos
+    let repoMeta: any;
+    try {
+      const res = await axios.get(
+        `https://api.github.com/repos/${owner}/${repo}`,
+        { headers: { Accept: 'application/vnd.github+json' } },
+      );
+      repoMeta = res.data;
+    } catch {
+      throw new NotFoundException(`Repository ${fullName} not found on GitHub`);
+    }
+
+    // Use a synthetic githubRepoId scoped to this user to avoid unique constraint conflicts
+    // (same repo can be added by multiple users)
+    const githubRepoId = `${repoMeta.id}-${userId}`;
+
+    const created = await this.prisma.repository.create({
+      data: {
+        githubRepoId,
+        name: repoMeta.name,
+        fullName: repoMeta.full_name,
+        language: repoMeta.language ?? '',
+        stars: repoMeta.stargazers_count,
+        forks: repoMeta.forks_count,
+        size: repoMeta.size,
+        isExternal: true,
+        ownerId: userId,
+      },
+    });
+
+    return { repositoryId: created.id, isNew: true };
   }
 }

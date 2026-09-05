@@ -23,6 +23,7 @@ import { AiModule } from '../ai/ai.module';
     JobStore,
   ],
   exports: [
+    AnalysisService,
     GitService,
     CliUtil,
     EslintRunner,
