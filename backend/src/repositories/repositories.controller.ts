@@ -34,6 +34,12 @@ export class RepositoriesController {
     return this.repositoriesService.getReposByUserId(params.userId);
   }
 
+  @Get('dashboard-stats')
+  @UseGuards(JwtAuthGuard)
+  async getDashboardStats(@Request() req: any) {
+    return this.repositoriesService.getDashboardStats(req.user.id);
+  }
+
   @Get(':repoId')
   @ApiOkResponse({ type: RepoDetailDto })
   async getRepository(@Param() params: RepoIdParamDto): Promise<RepoDetailDto> {

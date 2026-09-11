@@ -155,4 +155,93 @@ export class RepositoriesService {
 
     return { repositoryId: created.id, isNew: true };
   }
+
+  async getDashboardStats(userId: string): Promise<DashboardStatsDto> {
+    // Fetch all repos with their latest report and health score
+    const repos = await this.prisma.repository.findMany({
+      where: { ownerId: userId },
+      include: {
+        scores: {
+          orderBy: { calculatedAt: 'desc' },
+          take: 1,
+        },
+        reports: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
+      },
+    });
+
+    const analyzed = repos.filter((r) => r.scores.length > 0);
+    const avgHealthScore =
+      analyzed.length > 0
+        ? Math.round(
+            analyzed.reduce((sum, r) => sum + r.scores[0].score, 0) /
+              analyzed.length,
+          )
+        : null;
+
+    const totalIssues = repos.reduce(
+      (sum, r) => sum + (r.reports[0]?.totalIssues ?? 0),
+      0,
+    );
+
+    const criticalIssues = repos.reduce(
+      (sum, r) => sum + (r.reports[0]?.critical ?? 0),
+      0,
+    );
+
+    // Repos with health score below 60, sorted worst first
+    const needsAttention = repos
+      .filter((r) => r.scores.length > 0 && r.scores[0].score < 60)
+      .sort((a, b) => a.scores[0].score - b.scores[0].score)
+      .slice(0, 5)
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        fullName: r.fullName,
+        healthScore: r.scores[0].score,
+        totalIssues: r.reports[0]?.totalIssues ?? 0,
+        language: r.language ?? '',
+      }));
+
+    // Recent analyses across all repos
+    const recentReports = await this.prisma.analysisReport.findMany({
+      where: {
+        repository: { ownerId: userId },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 6,
+      include: {
+        repository: {
+          include: {
+            scores: {
+              orderBy: { calculatedAt: 'desc' },
+              take: 1,
+            },
+          },
+        },
+      },
+    });
+
+    const recentActivity = recentReports.map((r) => ({
+      id: r.id,
+      repoId: r.repositoryId,
+      repoName: r.repository.name,
+      repoFullName: r.repository.fullName,
+      totalIssues: r.totalIssues,
+      healthScore: r.repository.scores[0]?.score ?? null,
+      createdAt: r.createdAt,
+    }));
+
+    return {
+      totalRepos: repos.length,
+      analyzedRepos: analyzed.length,
+      avgHealthScore,
+      totalIssues,
+      criticalIssues,
+      needsAttention,
+      recentActivity,
+    };
+  }
 }
