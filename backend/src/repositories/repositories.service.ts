@@ -3,6 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { RepoResponseDto } from './dto/repo-response.dto';
 import { RepoDetailDto } from './dto/repo-detail.dto';
 import axios from 'axios';
+import { DashboardStatsDto } from './dto/dashboard-stats.dto';
 
 @Injectable()
 export class RepositoriesService {

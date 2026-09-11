@@ -1,149 +1,433 @@
-import { Box, Typography, Grid, TextField, InputAdornment, CircularProgress, Alert } from '@mui/material'
-import SearchIcon from '@mui/icons-material/SearchRounded'
-import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { useAuth } from '../context/AuthContext'
-import { getUserRepos, getRepoDetail } from '../api'
-import RepoCard from '../components/repos/RepoCard'
-import type { RepoDetail } from '../types'
+import {
+  Box,
+  Typography,
+  Grid,
+  Chip,
+  CircularProgress,
+  Alert,
+} from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { getDashboardStats } from "../api";
+import WarningAmberIcon from "@mui/icons-material/WarningAmberRounded";
+import TrendingUpIcon from "@mui/icons-material/TrendingUpRounded";
+import StorageIcon from "@mui/icons-material/StorageRounded";
+import BugReportIcon from "@mui/icons-material/BugReportRounded";
+
+function healthColor(score: number | null): string {
+  if (score === null) return "#3d5570";
+  if (score >= 75) return "#00ff88";
+  if (score >= 50) return "#ffb340";
+  return "#ff4455";
+}
+
+function timeAgo(date: string): string {
+  const diff = Date.now() - new Date(date).getTime();
+  const mins = Math.floor(diff / 60000);
+  const hrs = Math.floor(mins / 60);
+  const days = Math.floor(hrs / 24);
+  if (days > 0) return `${days}d ago`;
+  if (hrs > 0) return `${hrs}h ago`;
+  if (mins > 0) return `${mins}m ago`;
+  return "just now";
+}
 
 export default function Dashboard() {
-  const { user } = useAuth()
-  const [search, setSearch] = useState('')
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
-  // Fetch repo list
-  const { data: repos, isLoading, error } = useQuery({
-    queryKey: ['repos', user?.id],
-    queryFn: () => getUserRepos(user!.id),
-    enabled: !!user?.id,
-    staleTime: 60_000,
-  })
-
-  // Fetch detail (includes healthScore) for each repo
-  const detailQueries = useQuery({
-    queryKey: ['repoDetails', repos?.map((r) => r.id)],
-    queryFn: async (): Promise<RepoDetail[]> => {
-      if (!repos) return []
-      const details = await Promise.allSettled(
-        repos.map((r) => getRepoDetail(r.id)),
-      )
-      return details
-        .filter((d): d is PromiseFulfilledResult<RepoDetail> => d.status === 'fulfilled')
-        .map((d) => d.value)
-    },
-    enabled: !!repos && repos.length > 0,
+  const {
+    data: stats,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["dashboard-stats"],
+    queryFn: getDashboardStats,
     staleTime: 30_000,
-  })
+  });
 
-  const repoDetails = detailQueries.data ?? []
+  if (isLoading) {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "60vh",
+        }}
+      >
+        <CircularProgress size={32} sx={{ color: "primary.main" }} />
+      </Box>
+    );
+  }
 
-  const filtered = repoDetails.filter((r) =>
-    r.name.toLowerCase().includes(search.toLowerCase()) ||
-    r.language?.toLowerCase().includes(search.toLowerCase()),
-  )
+  if (error) {
+    return (
+      <Box sx={{ p: 4 }}>
+        <Alert severity="error">Failed to load dashboard.</Alert>
+      </Box>
+    );
+  }
 
-  // Stats
-  const analyzed = repoDetails.filter((r) => r.healthScore !== null).length
-  const avgScore = analyzed > 0
-    ? Math.round(repoDetails.filter((r) => r.healthScore !== null).reduce((s, r) => s + r.healthScore!, 0) / analyzed)
-    : null
+  const statCards = [
+    {
+      label: "Portfolio Health",
+      value: stats?.avgHealthScore !== null ? `${stats?.avgHealthScore}` : "—",
+      sub: "average score",
+      color: healthColor(stats?.avgHealthScore),
+      icon: <TrendingUpIcon sx={{ fontSize: 18 }} />,
+    },
+    {
+      label: "Repos Tracked",
+      value: stats?.totalRepos ?? 0,
+      sub: `${stats?.analyzedRepos ?? 0} analyzed`,
+      color: "#00d4ff",
+      icon: <StorageIcon sx={{ fontSize: 18 }} />,
+    },
+    {
+      label: "Total Issues",
+      value: stats?.totalIssues ?? 0,
+      sub: "across all repos",
+      color: "#ffb340",
+      icon: <BugReportIcon sx={{ fontSize: 18 }} />,
+    },
+    {
+      label: "Critical Issues",
+      value: stats?.criticalIssues ?? 0,
+      sub: "need immediate fix",
+      color: stats?.criticalIssues > 0 ? "#ff4455" : "#00ff88",
+      icon: <WarningAmberIcon sx={{ fontSize: 18 }} />,
+    },
+  ];
 
   return (
     <Box sx={{ p: { xs: 3, md: 4 } }}>
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <Box sx={{ mb: 4 }}>
-          <Typography variant="h4" sx={{ fontSize: 26, mb: 0.5 }}>
-            Dashboard
+          <Typography
+            sx={{
+              fontFamily: '"Space Mono",monospace',
+              fontSize: 26,
+              fontWeight: 700,
+              mb: 0.5,
+            }}
+          >
+            Good {getGreeting()}, {user?.username}
           </Typography>
-          <Typography sx={{ fontSize: 14, color: 'text.secondary' }}>
-            Welcome back, {user?.username} — {repoDetails.length} repositories synced
+          <Typography sx={{ fontSize: 14, color: "text.secondary" }}>
+            Here's your codebase health overview
           </Typography>
         </Box>
       </motion.div>
 
-      {/* Quick stats */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }}>
-        <Grid container spacing={2} sx={{ mb: 4 }}>
-          {[
-            { label: 'Total Repos', value: repoDetails.length, color: '#00d4ff' },
-            { label: 'Analyzed', value: analyzed, color: '#00ff88' },
-            { label: 'Avg Health Score', value: avgScore !== null ? `${avgScore}` : '—', color: avgScore !== null ? (avgScore >= 75 ? '#00ff88' : avgScore >= 50 ? '#ffb340' : '#ff4455') : '#3d5570' },
-            { label: 'Pending Analysis', value: repoDetails.length - analyzed, color: '#ffb340' },
-          ].map((stat, i) => (
-            <Grid item xs={6} md={3} key={stat.label}>
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 + i * 0.06 }}>
-                <Box sx={{
-                  bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
-                  borderRadius: 2, p: 2.5,
-                  position: 'relative', overflow: 'hidden',
-                  '&::after': { content: '""', position: 'absolute', bottom: 0, left: 0, right: 0, height: 2, background: stat.color, borderRadius: '0 0 8px 8px' },
-                }}>
-                  <Typography sx={{ fontFamily: '"Space Mono",monospace', fontSize: 28, fontWeight: 700, color: stat.color, lineHeight: 1 }}>
+      {/* Stat cards */}
+      <Grid container spacing={2} sx={{ mb: 4 }}>
+        {statCards.map((stat, i) => (
+          <Grid item xs={6} md={3} key={stat.label}>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: i * 0.07 }}
+            >
+              <Box
+                sx={{
+                  bgcolor: "background.paper",
+                  border: "1px solid",
+                  borderColor: "divider",
+                  borderRadius: 2,
+                  p: 2.5,
+                  position: "relative",
+                  overflow: "hidden",
+                  "&::after": {
+                    content: '""',
+                    position: "absolute",
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: 2,
+                    background: stat.color,
+                  },
+                }}
+              >
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    mb: 1,
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: '"Space Mono",monospace',
+                      fontSize: 32,
+                      fontWeight: 700,
+                      color: stat.color,
+                      lineHeight: 1,
+                    }}
+                  >
                     {stat.value}
                   </Typography>
-                  <Typography sx={{ fontSize: 12, color: 'text.disabled', letterSpacing: '.08em', textTransform: 'uppercase', mt: 0.5 }}>
-                    {stat.label}
-                  </Typography>
+                  <Box sx={{ color: stat.color, opacity: 0.6 }}>
+                    {stat.icon}
+                  </Box>
                 </Box>
-              </motion.div>
-            </Grid>
-          ))}
-        </Grid>
-      </motion.div>
-
-      {/* Search */}
-      <Box sx={{ mb: 3 }}>
-        <TextField
-          placeholder="Search repositories or language…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          size="small"
-          sx={{ width: { xs: '100%', md: 360 } }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ color: 'text.disabled', fontSize: 17 }} />
-              </InputAdornment>
-            ),
-          }}
-        />
-      </Box>
-
-      {/* States */}
-      {isLoading && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress size={32} sx={{ color: 'primary.main' }} />
-        </Box>
-      )}
-
-      {error && (
-        <Alert severity="error">Failed to load repositories. Make sure you're logged in.</Alert>
-      )}
-
-      {/* Grid */}
-      {!isLoading && repoDetails.length === 0 && !error && (
-        <Box sx={{
-          textAlign: 'center', py: 10,
-          bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 2,
-        }}>
-          <Typography sx={{ fontFamily: '"Space Mono",monospace', fontSize: 14, color: 'text.secondary' }}>
-            No repositories found
-          </Typography>
-          <Typography sx={{ fontSize: 13, color: 'text.disabled', mt: 0.5 }}>
-            Make sure your GitHub account has public repositories
-          </Typography>
-        </Box>
-      )}
-
-      <Grid container spacing={2}>
-        {filtered.map((repo, i) => (
-          <Grid item xs={12} sm={6} md={4} key={repo.id}>
-            <RepoCard repo={repo} index={i} />
+                <Typography
+                  sx={{
+                    fontSize: 13,
+                    color: "text.primary",
+                    fontWeight: 500,
+                    mb: 0.3,
+                  }}
+                >
+                  {stat.label}
+                </Typography>
+                <Typography sx={{ fontSize: 11, color: "text.disabled" }}>
+                  {stat.sub}
+                </Typography>
+              </Box>
+            </motion.div>
           </Grid>
         ))}
       </Grid>
+
+      {/* Bottom two columns */}
+      <Grid container spacing={3}>
+        {/* Needs attention */}
+        <Grid item xs={12} md={6}>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.3 }}
+          >
+            <Box
+              sx={{
+                bgcolor: "background.paper",
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 2,
+                p: 2.5,
+                height: "100%",
+              }}
+            >
+              <Box
+                sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}
+              >
+                <WarningAmberIcon sx={{ fontSize: 15, color: "#ff4455" }} />
+                <Typography
+                  sx={{
+                    fontFamily: '"Space Mono",monospace',
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  Needs Attention
+                </Typography>
+              </Box>
+
+              {stats?.needsAttention?.length === 0 ? (
+                <Box sx={{ textAlign: "center", py: 4 }}>
+                  <Typography sx={{ fontSize: 13, color: "text.disabled" }}>
+                    All repos are healthy
+                  </Typography>
+                </Box>
+              ) : (
+                <Box
+                  sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}
+                >
+                  {stats?.needsAttention?.map((repo: any) => (
+                    <Box
+                      key={repo.id}
+                      onClick={() =>
+                        navigate(`/repositories/${repo.id}/analysis`)
+                      }
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        p: 1.5,
+                        borderRadius: 1.5,
+                        cursor: "pointer",
+                        border: "1px solid",
+                        borderColor: "divider",
+                        "&:hover": {
+                          borderColor: "rgba(255,68,85,0.3)",
+                          bgcolor: "rgba(255,68,85,0.04)",
+                        },
+                        transition: "all .2s",
+                      }}
+                    >
+                      <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <Typography
+                          sx={{
+                            fontFamily: '"Space Mono",monospace',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {repo.name}
+                        </Typography>
+                        <Typography
+                          sx={{ fontSize: 11, color: "text.disabled" }}
+                        >
+                          {repo.totalIssues} issues · {repo.language}
+                        </Typography>
+                      </Box>
+                      <Box
+                        sx={{
+                          ml: 2,
+                          flexShrink: 0,
+                          bgcolor: "rgba(255,68,85,0.1)",
+                          border: "1px solid rgba(255,68,85,0.3)",
+                          borderRadius: 1,
+                          px: 1,
+                          py: 0.4,
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontFamily: '"Space Mono",monospace',
+                            fontSize: 13,
+                            fontWeight: 700,
+                            color: "#ff4455",
+                          }}
+                        >
+                          {repo.healthScore}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+            </Box>
+          </motion.div>
+        </Grid>
+
+        {/* Recent activity */}
+        <Grid item xs={12} md={6}>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.35 }}
+          >
+            <Box
+              sx={{
+                bgcolor: "background.paper",
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 2,
+                p: 2.5,
+                height: "100%",
+              }}
+            >
+              <Box
+                sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}
+              >
+                <TrendingUpIcon sx={{ fontSize: 15, color: "primary.main" }} />
+                <Typography
+                  sx={{
+                    fontFamily: '"Space Mono",monospace',
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  Recent Analyses
+                </Typography>
+              </Box>
+
+              {stats?.recentActivity?.length === 0 ? (
+                <Box sx={{ textAlign: "center", py: 4 }}>
+                  <Typography sx={{ fontSize: 13, color: "text.disabled" }}>
+                    No analyses run yet
+                  </Typography>
+                </Box>
+              ) : (
+                <Box
+                  sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}
+                >
+                  {stats?.recentActivity?.map((activity: any) => (
+                    <Box
+                      key={activity.id}
+                      onClick={() =>
+                        navigate(`/repositories/${activity.repoId}/analysis`)
+                      }
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        p: 1.5,
+                        borderRadius: 1.5,
+                        cursor: "pointer",
+                        border: "1px solid",
+                        borderColor: "divider",
+                        "&:hover": {
+                          borderColor: "rgba(0,212,255,0.3)",
+                          bgcolor: "rgba(0,212,255,0.04)",
+                        },
+                        transition: "all .2s",
+                      }}
+                    >
+                      <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <Typography
+                          sx={{
+                            fontFamily: '"Space Mono",monospace',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {activity.repoName}
+                        </Typography>
+                        <Typography
+                          sx={{ fontSize: 11, color: "text.disabled" }}
+                        >
+                          {activity.totalIssues} issues found
+                        </Typography>
+                      </Box>
+                      <Box sx={{ ml: 2, flexShrink: 0, textAlign: "right" }}>
+                        <Typography
+                          sx={{
+                            fontFamily: '"Space Mono",monospace',
+                            fontSize: 13,
+                            fontWeight: 700,
+                            color: healthColor(activity.healthScore),
+                          }}
+                        >
+                          {activity.healthScore ?? "—"}
+                        </Typography>
+                        <Typography
+                          sx={{ fontSize: 10, color: "text.disabled" }}
+                        >
+                          {timeAgo(activity.createdAt)}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+            </Box>
+          </motion.div>
+        </Grid>
+      </Grid>
     </Box>
-  )
+  );
+}
+
+function getGreeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "morning";
+  if (h < 17) return "afternoon";
+  return "evening";
 }
