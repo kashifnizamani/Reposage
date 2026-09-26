@@ -8,6 +8,19 @@ export const getUserRepos = (userId: string): Promise<Repo[]> =>
 export const getRepoDetail = (repoId: string): Promise<RepoDetail> =>
   api.get(`/repositories/${repoId}`).then((r) => r.data);
 
+export const getGlobalIssues = (params: {
+  repoId?: string;
+  severity?: string;
+  category?: string;
+  tool?: string;
+  page?: number;
+}): Promise<{
+  issues: any[];
+  total: number;
+  page: number;
+  totalPages: number;
+}> => api.get("/repositories/issues/global", { params }).then((r) => r.data);
+
 export const getRepoHistory = (repoId: string): Promise<any[]> =>
   api.get(`/repositories/${repoId}/history`).then((r) => r.data);
 

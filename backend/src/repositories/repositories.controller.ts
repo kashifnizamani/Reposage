@@ -13,6 +13,7 @@ import {
   UseGuards,
   Request,
   BadRequestException,
+  Query,
 } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { AnalysisService } from 'src/analysis/analysis.service';
@@ -38,6 +39,26 @@ export class RepositoriesController {
   @UseGuards(JwtAuthGuard)
   async getDashboardStats(@Request() req: any) {
     return this.repositoriesService.getDashboardStats(req.user.id);
+  }
+
+  @Get('issues/global')
+  @UseGuards(JwtAuthGuard)
+  async getGlobalIssues(
+    @Request() req: any,
+    @Query('repoId') repoId?: string,
+    @Query('severity') severity?: string,
+    @Query('category') category?: string,
+    @Query('tool') tool?: string,
+    @Query('page') page?: string,
+  ) {
+    return this.repositoriesService.getGlobalIssues(req.user.id, {
+      repoId,
+      severity,
+      category,
+      tool,
+      page: page ? parseInt(page) : 1,
+      limit: 50,
+    });
   }
 
   @Get(':repoId/history')

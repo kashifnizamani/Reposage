@@ -301,4 +301,73 @@ export class RepositoriesService {
       grade: scores[index]?.grade ?? null,
     }));
   }
+
+  async getGlobalIssues(
+    userId: string,
+    filters: {
+      repoId?: string;
+      severity?: string;
+      category?: string;
+      tool?: string;
+      page?: number;
+      limit?: number;
+    },
+  ): Promise<{
+    issues: any[];
+    total: number;
+    page: number;
+    totalPages: number;
+  }> {
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 50;
+    const skip = (page - 1) * limit;
+
+    const where: any = {
+      repository: { ownerId: userId },
+    };
+
+    if (filters.repoId) where.repositoryId = filters.repoId;
+    if (filters.severity) where.severity = filters.severity;
+    if (filters.category) where.category = filters.category;
+    if (filters.tool) where.tool = filters.tool;
+
+    const [issues, total] = await Promise.all([
+      this.prisma.issue.findMany({
+        where,
+        orderBy: [{ severity: 'asc' }],
+        skip,
+        take: limit,
+        include: {
+          repository: {
+            select: { id: true, name: true, fullName: true, language: true },
+          },
+        },
+      }),
+      this.prisma.issue.count({ where }),
+    ]);
+
+    return {
+      issues: issues.map((issue) => ({
+        id: issue.id,
+        tool: issue.tool,
+        category: issue.category,
+        severity: issue.severity,
+        title: issue.title,
+        description: issue.description,
+        filePath: issue.filePath,
+        line: issue.line,
+        column: issue.column,
+        endLine: issue.endLine,
+        relatedFile: issue.relatedFile,
+        ruleId: issue.ruleId,
+        repositoryId: issue.repositoryId,
+        repositoryName: issue.repository.name,
+        repositoryFullName: issue.repository.fullName,
+        repositoryLanguage: issue.repository.language,
+      })),
+      total,
+      page,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
 }
