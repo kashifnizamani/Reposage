@@ -20,12 +20,63 @@ const CAT_COLORS: Record<IssueCategory, string> = {
   duplication: "#ffb340",
 };
 
+// 1. Define status styling configuration
+const statusConfig: Record<
+  string,
+  { label: string; bg: string; color: string; border: string }
+> = {
+  open: {
+    label: "Open",
+    bg: "rgba(255, 68, 85, 0.15)",
+    color: "#ff4455",
+    border: "#ff445555",
+  },
+  resolved: {
+    label: "Resolved",
+    bg: "rgba(34, 197, 94, 0.15)",
+    color: "#22c55e",
+    border: "#22c55e55",
+  },
+  ignored: {
+    label: "Ignored",
+    bg: "rgba(148, 163, 184, 0.15)",
+    color: "#94a3b8",
+    border: "#94a3b855",
+  },
+};
+
 const COLUMNS: GridColDef[] = [
   {
     field: "severity",
     headerName: "Severity",
     width: 110,
     renderCell: (p) => <SeverityChip severity={p.value as IssueSeverity} />,
+  },
+  // 2. Add the Status column here
+  {
+    field: "status",
+    headerName: "Status",
+    width: 100,
+    renderCell: (p) => {
+      const issue = p.row as RepoIssue & { status?: string };
+      const statusKey = issue?.status ?? "open";
+      const config = statusConfig[statusKey];
+
+      return (
+        <Chip
+          label={config?.label ?? "Open"}
+          size="small"
+          sx={{
+            fontFamily: '"Space Mono",monospace',
+            fontSize: 9,
+            height: 18,
+            bgcolor: config?.bg ?? "transparent",
+            color: config?.color ?? "text.disabled",
+            border: `1px solid ${config?.border ?? "transparent"}`,
+          }}
+        />
+      );
+    },
   },
   {
     field: "category",

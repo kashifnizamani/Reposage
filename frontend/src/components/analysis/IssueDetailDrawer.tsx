@@ -6,14 +6,24 @@ import {
   IconButton,
   Divider,
   Tooltip,
+  Select,
+  MenuItem,
+  TextField,
+  Button,
+  FormControl,
+  InputLabel,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { updateIssueStatus } from "../../api";
 import type { RepoIssue } from "../../types";
 
 interface Props {
   issue: RepoIssue | null;
   onClose: () => void;
+  repoId: string;
 }
 
 const severityColor: Record<string, string> = {
@@ -30,21 +40,85 @@ const categoryLabel: Record<string, string> = {
   duplication: "Duplication",
 };
 
-export default function IssueDetailDrawer({ issue, onClose }: Props) {
-  const copy = (text: string) => navigator.clipboard.writeText(text);
+const statusConfig: Record<
+  string,
+  { label: string; color: string; bg: string; border: string }
+> = {
+  open: {
+    label: "Open",
+    color: "#7a9ab8",
+    bg: "rgba(122,154,184,0.08)",
+    border: "rgba(122,154,184,0.2)",
+  },
+  acknowledged: {
+    label: "Acknowledged",
+    color: "#ffb340",
+    bg: "rgba(255,179,64,0.08)",
+    border: "rgba(255,179,64,0.2)",
+  },
+  wont_fix: {
+    label: "Won't Fix",
+    color: "#a855f7",
+    bg: "rgba(168,85,247,0.08)",
+    border: "rgba(168,85,247,0.2)",
+  },
+  fixed: {
+    label: "Fixed",
+    color: "#00ff88",
+    bg: "rgba(0,255,136,0.08)",
+    border: "rgba(0,255,136,0.2)",
+  },
+};
+
+export default function IssueDetailDrawer({ issue, onClose, repoId }: Props) {
+  const queryClient = useQueryClient();
+  const [status, setStatus] = useState(issue?.status ?? "open");
+  const [note, setNote] = useState(issue?.statusNote ?? "");
+  const [statusChanged, setStatusChanged] = useState(false);
+
+  // Reset state when issue changes
+  const currentStatus = issue?.status ?? "open";
+  const currentNote = issue?.statusNote ?? "";
+
+  const mutation = useMutation({
+    mutationFn: () => updateIssueStatus(issue!.id, status, note || undefined),
+    onSuccess: () => {
+      setStatusChanged(false);
+      queryClient.invalidateQueries({ queryKey: ["repo", repoId] });
+      queryClient.invalidateQueries({ queryKey: ["global-issues"] });
+    },
+  });
+
+  const handleStatusChange = (newStatus: string) => {
+    setStatus(newStatus);
+    setStatusChanged(newStatus !== currentStatus || note !== currentNote);
+  };
+
+  const handleNoteChange = (newNote: string) => {
+    setNote(newNote);
+    setStatusChanged(status !== currentStatus || newNote !== currentNote);
+  };
+
+  const handleOpen = () => {
+    setStatus(currentStatus);
+    setNote(currentNote);
+    setStatusChanged(false);
+  };
+
+  const sc = statusConfig[status] ?? statusConfig.open;
 
   return (
     <Drawer
       anchor="right"
       open={!!issue}
       onClose={onClose}
+      SlideProps={{ onEntered: handleOpen }}
       PaperProps={{
         sx: {
-          width: { xs: "100%", sm: 480 },
+          width: { xs: "100%", sm: 500 },
           bgcolor: "background.default",
           borderLeft: "1px solid",
           borderColor: "divider",
-          p: 0,
         },
       }}
     >
@@ -57,7 +131,7 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
               alignItems: "flex-start",
               justifyContent: "space-between",
               p: 3,
-              pb: 2,
+              pb: 2.5,
               borderBottom: "1px solid",
               borderColor: "divider",
             }}
@@ -98,6 +172,17 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
                     border: "1px solid rgba(255,255,255,0.08)",
                   }}
                 />
+                <Chip
+                  label={sc.label}
+                  size="small"
+                  sx={{
+                    fontFamily: '"Space Mono",monospace',
+                    fontSize: 10,
+                    bgcolor: sc.bg,
+                    color: sc.color,
+                    border: `1px solid ${sc.border}`,
+                  }}
+                />
               </Box>
               <Typography
                 sx={{
@@ -111,13 +196,102 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
                 {issue.title}
               </Typography>
             </Box>
-            <IconButton onClick={onClose} size="small" sx={{ flexShrink: 0 }}>
+            <IconButton size="small" onClick={onClose} sx={{ flexShrink: 0 }}>
               <CloseIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Box>
 
           {/* Body */}
           <Box sx={{ flex: 1, overflowY: "auto", p: 3 }}>
+            {/* Status control */}
+            <Box
+              sx={{
+                bgcolor: "rgba(0,0,0,0.2)",
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 2,
+                p: 2.5,
+                mb: 3,
+              }}
+            >
+              <Typography
+                sx={{
+                  fontFamily: '"Space Mono",monospace',
+                  fontSize: 10,
+                  color: "text.disabled",
+                  letterSpacing: ".08em",
+                  textTransform: "uppercase",
+                  mb: 2,
+                }}
+              >
+                Status
+              </Typography>
+
+              <FormControl fullWidth size="small" sx={{ mb: 2 }}>
+                <Select
+                  value={status}
+                  onChange={(e) => handleStatusChange(e.target.value)}
+                  sx={{ fontSize: 13 }}
+                >
+                  {Object.entries(statusConfig).map(([val, cfg]) => (
+                    <MenuItem key={val} value={val}>
+                      <Box
+                        sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                      >
+                        <Box
+                          sx={{
+                            width: 8,
+                            height: 8,
+                            borderRadius: "50%",
+                            bgcolor: cfg.color,
+                          }}
+                        />
+                        <Typography sx={{ fontSize: 13 }}>
+                          {cfg.label}
+                        </Typography>
+                      </Box>
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              <TextField
+                fullWidth
+                size="small"
+                multiline
+                rows={2}
+                placeholder="Add a note (optional)…"
+                value={note}
+                onChange={(e) => handleNoteChange(e.target.value)}
+                sx={{ mb: 2, "& .MuiOutlinedInput-root": { fontSize: 13 } }}
+              />
+
+              {statusChanged && (
+                <Button
+                  fullWidth
+                  variant="contained"
+                  size="small"
+                  onClick={() => mutation.mutate()}
+                  disabled={mutation.isPending}
+                  sx={{ fontSize: 12 }}
+                >
+                  {mutation.isPending ? "Saving…" : "Save Status"}
+                </Button>
+              )}
+
+              {issue.statusUpdatedAt && !statusChanged && (
+                <Typography
+                  sx={{
+                    fontSize: 11,
+                    color: "text.disabled",
+                    textAlign: "center",
+                  }}
+                >
+                  Updated {new Date(issue.statusUpdatedAt).toLocaleString()}
+                </Typography>
+              )}
+            </Box>
+
             {/* Description */}
             <Box sx={{ mb: 3 }}>
               <Typography
@@ -160,8 +334,6 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
               >
                 Location
               </Typography>
-
-              {/* File path */}
               <Box
                 sx={{
                   display: "flex",
@@ -171,7 +343,7 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
                   borderRadius: 1,
                   px: 1.5,
                   py: 1,
-                  mb: 1,
+                  mb: 1.5,
                   border: "1px solid",
                   borderColor: "divider",
                 }}
@@ -189,7 +361,9 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
                 <Tooltip title="Copy path">
                   <IconButton
                     size="small"
-                    onClick={() => copy(issue.filePath)}
+                    onClick={() =>
+                      navigator.clipboard.writeText(issue.filePath)
+                    }
                     sx={{ ml: 1, flexShrink: 0 }}
                   >
                     <ContentCopyIcon
@@ -198,10 +372,8 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
                   </IconButton>
                 </Tooltip>
               </Box>
-
-              {/* Line/column */}
               {issue.line && (
-                <Box sx={{ display: "flex", gap: 2 }}>
+                <Box sx={{ display: "flex", gap: 3 }}>
                   <Box>
                     <Typography
                       sx={{ fontSize: 11, color: "text.disabled", mb: 0.5 }}
@@ -212,7 +384,6 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
                       sx={{
                         fontFamily: '"Space Mono",monospace',
                         fontSize: 13,
-                        color: "text.primary",
                       }}
                     >
                       {issue.line}
@@ -229,7 +400,6 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
                         sx={{
                           fontFamily: '"Space Mono",monospace',
                           fontSize: 13,
-                          color: "text.primary",
                         }}
                       >
                         {issue.column}
@@ -247,7 +417,6 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
                         sx={{
                           fontFamily: '"Space Mono",monospace',
                           fontSize: 13,
-                          color: "text.primary",
                         }}
                       >
                         {issue.endLine}
@@ -258,7 +427,6 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
               )}
             </Box>
 
-            {/* Related file */}
             {issue.relatedFile && (
               <>
                 <Divider sx={{ mb: 3 }} />
@@ -289,7 +457,6 @@ export default function IssueDetailDrawer({ issue, onClose }: Props) {
               </>
             )}
 
-            {/* Rule ID */}
             {issue.ruleId && (
               <>
                 <Divider sx={{ mb: 3 }} />
