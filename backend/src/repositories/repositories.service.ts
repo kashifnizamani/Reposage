@@ -245,4 +245,44 @@ export class RepositoriesService {
       recentActivity,
     };
   }
+
+  async getRepoHistory(repoId: string): Promise<any[]> {
+    const reports = await this.prisma.analysisReport.findMany({
+      where: { repositoryId: repoId },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        repository: {
+          include: {
+            scores: {
+              orderBy: { calculatedAt: 'desc' },
+              take: 1,
+            },
+          },
+        },
+      },
+    });
+
+    // Get all health scores for this repo ordered by time
+    const scores = await this.prisma.healthScore.findMany({
+      where: { repositoryId: repoId },
+      orderBy: { calculatedAt: 'asc' },
+    });
+
+    return reports.map((report, index) => ({
+      id: report.id,
+      createdAt: report.createdAt,
+      totalIssues: report.totalIssues,
+      critical: report.critical,
+      high: report.high,
+      medium: report.medium,
+      low: report.low,
+      securityCount: report.securityCount,
+      codeQualityCount: report.codeQualityCount,
+      secretsCount: report.secretsCount,
+      duplicationCount: report.duplicationCount,
+      aiStatus: report.aiStatus,
+      healthScore: scores[index]?.score ?? null,
+      grade: scores[index]?.grade ?? null,
+    }));
+  }
 }

@@ -8,6 +8,9 @@ export const getUserRepos = (userId: string): Promise<Repo[]> =>
 export const getRepoDetail = (repoId: string): Promise<RepoDetail> =>
   api.get(`/repositories/${repoId}`).then((r) => r.data);
 
+export const getRepoHistory = (repoId: string): Promise<any[]> =>
+  api.get(`/repositories/${repoId}/history`).then((r) => r.data);
+
 // ── Analysis — guest flow ─────────────────────────────────────────────────────
 export const startPublicAnalysis = (repoUrl: string): Promise<AnalysisJob> =>
   api.post("/analysis/public", { repoUrl }).then((r) => r.data);

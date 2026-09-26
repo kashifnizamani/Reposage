@@ -40,6 +40,12 @@ export class RepositoriesController {
     return this.repositoriesService.getDashboardStats(req.user.id);
   }
 
+  @Get(':repoId/history')
+  @UseGuards(JwtAuthGuard)
+  async getRepoHistory(@Param('repoId') repoId: string) {
+    return this.repositoriesService.getRepoHistory(repoId);
+  }
+
   @Get(':repoId')
   @ApiOkResponse({ type: RepoDetailDto })
   async getRepository(@Param() params: RepoIdParamDto): Promise<RepoDetailDto> {
