@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import AnalyzeIcon from "@mui/icons-material/ManageSearchRounded";
 import SearchIcon from "@mui/icons-material/SearchRounded";
+import BugReportIcon from "@mui/icons-material/BugReportRounded";
 
 const NAV = [
   {
@@ -18,6 +19,11 @@ const NAV = [
     label: "Repositories",
     icon: <RepoIcon sx={{ fontSize: 17 }} />,
     path: "/repositories",
+  },
+  {
+    label: "Issues",
+    icon: <BugReportIcon sx={{ fontSize: 17 }} />,
+    path: "/issues",
   },
   {
     label: "Analyze",

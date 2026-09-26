@@ -13,6 +13,7 @@ import Analyze from "./pages/Analyze";
 import Repositories from "./pages/Repositories";
 import RepoOverview from "./pages/RepoOverview";
 import RepoHistory from "./pages/RepoHistory";
+import Issues from "./pages/Issues";
 
 export default function App() {
   return (
@@ -30,7 +31,9 @@ export default function App() {
           >
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/repositories" element={<Repositories />} />
+            <Route path="/issues" element={<Issues />} />
             <Route path="/analyze" element={<Analyze />} />
+
             <Route path="/repositories/:repoId" element={<RepoDetail />}>
               <Route index element={<Navigate to="overview" replace />} />
               <Route path="overview" element={<RepoOverview />} />
