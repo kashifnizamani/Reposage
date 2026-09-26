@@ -1,11 +1,12 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { Box, Typography, Avatar, Tooltip, IconButton } from "@mui/material";
 import DashboardIcon from "@mui/icons-material/GridViewRounded";
-import SearchIcon from "@mui/icons-material/Search";
 import RepoIcon from "@mui/icons-material/AccountTreeRounded";
 import LogoutIcon from "@mui/icons-material/LogoutRounded";
 import { motion } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
+import AnalyzeIcon from "@mui/icons-material/ManageSearchRounded";
+import SearchIcon from "@mui/icons-material/SearchRounded";
 
 const NAV = [
   {
@@ -18,7 +19,11 @@ const NAV = [
     icon: <RepoIcon sx={{ fontSize: 17 }} />,
     path: "/repositories",
   },
-  { label: "Analyze", path: "/analyze", icon: <SearchIcon /> },
+  {
+    label: "Analyze",
+    icon: <SearchIcon sx={{ fontSize: 17 }} />,
+    path: "/analyze",
+  },
 ];
 
 export default function Sidebar() {

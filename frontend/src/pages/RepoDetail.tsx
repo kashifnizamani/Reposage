@@ -53,11 +53,13 @@ export default function RepoDetail() {
 
   const isRunning =
     job && job.status !== "completed" && job.status !== "failed";
-  const currentTab = location.pathname.endsWith("summary")
-    ? "summary"
-    : location.pathname.endsWith("chat")
-      ? "chat"
-      : "analysis";
+  const currentTab = (() => {
+    if (location.pathname.endsWith("analysis")) return "analysis";
+    if (location.pathname.endsWith("summary")) return "summary";
+    if (location.pathname.endsWith("chat")) return "chat";
+    if (location.pathname.endsWith("history")) return "history";
+    return "overview";
+  })();
 
   const handleTabChange = (_: React.SyntheticEvent, value: string) => {
     navigate(`/repositories/${repoId}/${value}`);
@@ -246,17 +248,22 @@ export default function RepoDetail() {
           mb: 3,
           borderBottom: "1px solid",
           borderColor: "divider",
+          minHeight: 40,
           "& .MuiTab-root": {
             fontFamily: '"Space Mono",monospace',
-            fontSize: 12,
+            fontSize: 11,
             textTransform: "none",
-            minWidth: 100,
+            minWidth: 80,
+            minHeight: 40,
+            py: 1,
           },
         }}
       >
+        <Tab label="Overview" value="overview" />
         <Tab label="Analysis" value="analysis" />
         <Tab label="AI Summary" value="summary" />
         <Tab label="Chat" value="chat" />
+        <Tab label="History" value="history" />
       </Tabs>
 
       {/* Tab content */}

@@ -11,6 +11,8 @@ import RepoAiSummary from "./pages/RepoAiSummary";
 import RepoChat from "./pages/RepoChat";
 import Analyze from "./pages/Analyze";
 import Repositories from "./pages/Repositories";
+import RepoOverview from "./pages/RepoOverview";
+import RepoHistory from "./pages/RepoHistory";
 
 export default function App() {
   return (
@@ -30,10 +32,12 @@ export default function App() {
             <Route path="/repositories" element={<Repositories />} />
             <Route path="/analyze" element={<Analyze />} />
             <Route path="/repositories/:repoId" element={<RepoDetail />}>
-              <Route index element={<Navigate to="analysis" replace />} />
+              <Route index element={<Navigate to="overview" replace />} />
+              <Route path="overview" element={<RepoOverview />} />
               <Route path="analysis" element={<RepoAnalysis />} />
               <Route path="summary" element={<RepoAiSummary />} />
               <Route path="chat" element={<RepoChat />} />
+              <Route path="history" element={<RepoHistory />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
