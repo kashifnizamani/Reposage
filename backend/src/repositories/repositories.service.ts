@@ -157,42 +157,61 @@ export class RepositoriesService {
     return { repositoryId: created.id, isNew: true };
   }
 
-  async getDashboardStats(userId: string): Promise<DashboardStatsDto> {
-    // Fetch all repos with their latest report and health score
+  async getDashboardStats(userId: string): Promise<any> {
     const repos = await this.prisma.repository.findMany({
       where: { ownerId: userId },
       include: {
-        scores: {
-          orderBy: { calculatedAt: 'desc' },
-          take: 1,
-        },
-        reports: {
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-        },
+        scores: { orderBy: { calculatedAt: 'desc' }, take: 1 },
+        reports: { orderBy: { createdAt: 'desc' }, take: 1 },
       },
     });
 
     const analyzed = repos.filter((r) => r.scores.length > 0);
     const avgHealthScore =
       analyzed.length > 0
-        ? Math.round(
-            analyzed.reduce((sum, r) => sum + r.scores[0].score, 0) /
-              analyzed.length,
-          )
+        ? analyzed.reduce((sum, r) => sum + r.scores[0].score, 0) /
+          analyzed.length
         : null;
 
     const totalIssues = repos.reduce(
       (sum, r) => sum + (r.reports[0]?.totalIssues ?? 0),
       0,
     );
-
     const criticalIssues = repos.reduce(
       (sum, r) => sum + (r.reports[0]?.critical ?? 0),
       0,
     );
 
-    // Repos with health score below 60, sorted worst first
+    // Health distribution
+    const healthDistribution = {
+      healthy: analyzed.filter((r) => r.scores[0].score >= 75).length,
+      fair: analyzed.filter(
+        (r) => r.scores[0].score >= 50 && r.scores[0].score < 75,
+      ).length,
+      poor: analyzed.filter((r) => r.scores[0].score < 50).length,
+      unanalyzed: repos.length - analyzed.length,
+    };
+
+    // Total issues by category across all repos
+    const totalByCategory = {
+      security: repos.reduce(
+        (sum, r) => sum + (r.reports[0]?.securityCount ?? 0),
+        0,
+      ),
+      codeQuality: repos.reduce(
+        (sum, r) => sum + (r.reports[0]?.codeQualityCount ?? 0),
+        0,
+      ),
+      secrets: repos.reduce(
+        (sum, r) => sum + (r.reports[0]?.secretsCount ?? 0),
+        0,
+      ),
+      duplication: repos.reduce(
+        (sum, r) => sum + (r.reports[0]?.duplicationCount ?? 0),
+        0,
+      ),
+    };
+
     const needsAttention = repos
       .filter((r) => r.scores.length > 0 && r.scores[0].score < 60)
       .sort((a, b) => a.scores[0].score - b.scores[0].score)
@@ -201,26 +220,18 @@ export class RepositoriesService {
         id: r.id,
         name: r.name,
         fullName: r.fullName,
-        healthScore: r.scores[0].score,
+        healthScore: Math.round(r.scores[0].score),
         totalIssues: r.reports[0]?.totalIssues ?? 0,
         language: r.language ?? '',
       }));
 
-    // Recent analyses across all repos
     const recentReports = await this.prisma.analysisReport.findMany({
-      where: {
-        repository: { ownerId: userId },
-      },
+      where: { repository: { ownerId: userId } },
       orderBy: { createdAt: 'desc' },
       take: 6,
       include: {
         repository: {
-          include: {
-            scores: {
-              orderBy: { calculatedAt: 'desc' },
-              take: 1,
-            },
-          },
+          include: { scores: { orderBy: { calculatedAt: 'desc' }, take: 1 } },
         },
       },
     });
@@ -231,16 +242,21 @@ export class RepositoriesService {
       repoName: r.repository.name,
       repoFullName: r.repository.fullName,
       totalIssues: r.totalIssues,
-      healthScore: r.repository.scores[0]?.score ?? null,
+      critical: r.critical,
+      healthScore: r.repository.scores[0]?.score
+        ? Math.round(r.repository.scores[0].score)
+        : null,
       createdAt: r.createdAt,
     }));
 
     return {
       totalRepos: repos.length,
       analyzedRepos: analyzed.length,
-      avgHealthScore,
+      avgHealthScore: avgHealthScore ? Math.round(avgHealthScore) : null,
       totalIssues,
       criticalIssues,
+      healthDistribution,
+      totalByCategory,
       needsAttention,
       recentActivity,
     };
