@@ -28,6 +28,15 @@ export const getRepoHistory = (repoId: string): Promise<any[]> =>
 export const startPublicAnalysis = (repoUrl: string): Promise<AnalysisJob> =>
   api.post("/analysis/public", { repoUrl }).then((r) => r.data);
 
+export const updateIssueStatus = (
+  issueId: string,
+  status: string,
+  note?: string,
+): Promise<any> =>
+  api
+    .patch(`/repositories/issues/${issueId}/status`, { status, note })
+    .then((r) => r.data);
+
 // ── Analysis — authenticated flow ─────────────────────────────────────────────
 export const startAuthAnalysis = (
   owner: string,

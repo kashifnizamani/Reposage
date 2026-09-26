@@ -359,6 +359,9 @@ export class RepositoriesService {
         column: issue.column,
         endLine: issue.endLine,
         relatedFile: issue.relatedFile,
+        status: issue.status,
+        statusNote: issue.statusNote,
+        statusUpdatedAt: issue.statusUpdatedAt,
         ruleId: issue.ruleId,
         repositoryId: issue.repositoryId,
         repositoryName: issue.repository.name,
@@ -369,5 +372,20 @@ export class RepositoriesService {
       page,
       totalPages: Math.ceil(total / limit),
     };
+  }
+
+  async updateIssueStatus(
+    issueId: string,
+    status: string,
+    note?: string,
+  ): Promise<any> {
+    return this.prisma.issue.update({
+      where: { id: issueId },
+      data: {
+        status,
+        statusNote: note ?? null,
+        statusUpdatedAt: new Date(),
+      },
+    });
   }
 }

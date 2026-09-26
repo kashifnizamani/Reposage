@@ -14,6 +14,7 @@ import {
   Request,
   BadRequestException,
   Query,
+  Patch,
 } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { AnalysisService } from 'src/analysis/analysis.service';
@@ -39,6 +40,19 @@ export class RepositoriesController {
   @UseGuards(JwtAuthGuard)
   async getDashboardStats(@Request() req: any) {
     return this.repositoriesService.getDashboardStats(req.user.id);
+  }
+
+  @Patch('issues/:issueId/status')
+  @UseGuards(JwtAuthGuard)
+  async updateIssueStatus(
+    @Param('issueId') issueId: string,
+    @Body() dto: { status: string; note?: string },
+  ) {
+    return this.repositoriesService.updateIssueStatus(
+      issueId,
+      dto.status,
+      dto.note,
+    );
   }
 
   @Get('issues/global')

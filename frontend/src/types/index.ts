@@ -41,6 +41,9 @@ export interface RepoIssue {
   endLine: number | null;
   relatedFile: string | null;
   ruleId: string | null;
+  status: "open" | "acknowledged" | "wont_fix" | "fixed";
+  statusNote: string | null;
+  statusUpdatedAt: string | null;
 }
 
 export interface LatestReport {

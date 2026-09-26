@@ -131,6 +131,9 @@ export const IssueScalarFieldEnum = {
   endLine: 'endLine',
   relatedFile: 'relatedFile',
   ruleId: 'ruleId',
+  status: 'status',
+  statusNote: 'statusNote',
+  statusUpdatedAt: 'statusUpdatedAt',
   repositoryId: 'repositoryId',
   reportId: 'reportId'
 } as const

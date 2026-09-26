@@ -51,6 +51,9 @@ export type IssueMinAggregateOutputType = {
   endLine: number | null
   relatedFile: string | null
   ruleId: string | null
+  status: string | null
+  statusNote: string | null
+  statusUpdatedAt: Date | null
   repositoryId: string | null
   reportId: string | null
 }
@@ -68,6 +71,9 @@ export type IssueMaxAggregateOutputType = {
   endLine: number | null
   relatedFile: string | null
   ruleId: string | null
+  status: string | null
+  statusNote: string | null
+  statusUpdatedAt: Date | null
   repositoryId: string | null
   reportId: string | null
 }
@@ -85,6 +91,9 @@ export type IssueCountAggregateOutputType = {
   endLine: number
   relatedFile: number
   ruleId: number
+  status: number
+  statusNote: number
+  statusUpdatedAt: number
   repositoryId: number
   reportId: number
   _all: number
@@ -116,6 +125,9 @@ export type IssueMinAggregateInputType = {
   endLine?: true
   relatedFile?: true
   ruleId?: true
+  status?: true
+  statusNote?: true
+  statusUpdatedAt?: true
   repositoryId?: true
   reportId?: true
 }
@@ -133,6 +145,9 @@ export type IssueMaxAggregateInputType = {
   endLine?: true
   relatedFile?: true
   ruleId?: true
+  status?: true
+  statusNote?: true
+  statusUpdatedAt?: true
   repositoryId?: true
   reportId?: true
 }
@@ -150,6 +165,9 @@ export type IssueCountAggregateInputType = {
   endLine?: true
   relatedFile?: true
   ruleId?: true
+  status?: true
+  statusNote?: true
+  statusUpdatedAt?: true
   repositoryId?: true
   reportId?: true
   _all?: true
@@ -254,6 +272,9 @@ export type IssueGroupByOutputType = {
   endLine: number | null
   relatedFile: string | null
   ruleId: string | null
+  status: string
+  statusNote: string | null
+  statusUpdatedAt: Date | null
   repositoryId: string
   reportId: string
   _count: IssueCountAggregateOutputType | null
@@ -294,6 +315,9 @@ export type IssueWhereInput = {
   endLine?: Prisma.IntNullableFilter<"Issue"> | number | null
   relatedFile?: Prisma.StringNullableFilter<"Issue"> | string | null
   ruleId?: Prisma.StringNullableFilter<"Issue"> | string | null
+  status?: Prisma.StringFilter<"Issue"> | string
+  statusNote?: Prisma.StringNullableFilter<"Issue"> | string | null
+  statusUpdatedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
   reportId?: Prisma.StringFilter<"Issue"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
@@ -313,6 +337,9 @@ export type IssueOrderByWithRelationInput = {
   endLine?: Prisma.SortOrderInput | Prisma.SortOrder
   relatedFile?: Prisma.SortOrderInput | Prisma.SortOrder
   ruleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
+  statusNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
   repository?: Prisma.RepositoryOrderByWithRelationInput
@@ -335,6 +362,9 @@ export type IssueWhereUniqueInput = Prisma.AtLeast<{
   endLine?: Prisma.IntNullableFilter<"Issue"> | number | null
   relatedFile?: Prisma.StringNullableFilter<"Issue"> | string | null
   ruleId?: Prisma.StringNullableFilter<"Issue"> | string | null
+  status?: Prisma.StringFilter<"Issue"> | string
+  statusNote?: Prisma.StringNullableFilter<"Issue"> | string | null
+  statusUpdatedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
   reportId?: Prisma.StringFilter<"Issue"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
@@ -354,6 +384,9 @@ export type IssueOrderByWithAggregationInput = {
   endLine?: Prisma.SortOrderInput | Prisma.SortOrder
   relatedFile?: Prisma.SortOrderInput | Prisma.SortOrder
   ruleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
+  statusNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
   _count?: Prisma.IssueCountOrderByAggregateInput
@@ -379,6 +412,9 @@ export type IssueScalarWhereWithAggregatesInput = {
   endLine?: Prisma.IntNullableWithAggregatesFilter<"Issue"> | number | null
   relatedFile?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
   ruleId?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  status?: Prisma.StringWithAggregatesFilter<"Issue"> | string
+  statusNote?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  statusUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Issue"> | Date | string | null
   repositoryId?: Prisma.StringWithAggregatesFilter<"Issue"> | string
   reportId?: Prisma.StringWithAggregatesFilter<"Issue"> | string
 }
@@ -396,6 +432,9 @@ export type IssueCreateInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   repository: Prisma.RepositoryCreateNestedOneWithoutIssuesInput
   report: Prisma.AnalysisReportCreateNestedOneWithoutIssuesInput
 }
@@ -413,6 +452,9 @@ export type IssueUncheckedCreateInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   repositoryId: string
   reportId: string
 }
@@ -430,6 +472,9 @@ export type IssueUpdateInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutIssuesNestedInput
   report?: Prisma.AnalysisReportUpdateOneRequiredWithoutIssuesNestedInput
 }
@@ -447,6 +492,9 @@ export type IssueUncheckedUpdateInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -464,6 +512,9 @@ export type IssueCreateManyInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   repositoryId: string
   reportId: string
 }
@@ -481,6 +532,9 @@ export type IssueUpdateManyMutationInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type IssueUncheckedUpdateManyInput = {
@@ -496,6 +550,9 @@ export type IssueUncheckedUpdateManyInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -523,6 +580,9 @@ export type IssueCountOrderByAggregateInput = {
   endLine?: Prisma.SortOrder
   relatedFile?: Prisma.SortOrder
   ruleId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  statusNote?: Prisma.SortOrder
+  statusUpdatedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
 }
@@ -546,6 +606,9 @@ export type IssueMaxOrderByAggregateInput = {
   endLine?: Prisma.SortOrder
   relatedFile?: Prisma.SortOrder
   ruleId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  statusNote?: Prisma.SortOrder
+  statusUpdatedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
 }
@@ -563,6 +626,9 @@ export type IssueMinOrderByAggregateInput = {
   endLine?: Prisma.SortOrder
   relatedFile?: Prisma.SortOrder
   ruleId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  statusNote?: Prisma.SortOrder
+  statusUpdatedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
 }
@@ -623,6 +689,10 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type IssueCreateNestedManyWithoutReportInput = {
   create?: Prisma.XOR<Prisma.IssueCreateWithoutReportInput, Prisma.IssueUncheckedCreateWithoutReportInput> | Prisma.IssueCreateWithoutReportInput[] | Prisma.IssueUncheckedCreateWithoutReportInput[]
   connectOrCreate?: Prisma.IssueCreateOrConnectWithoutReportInput | Prisma.IssueCreateOrConnectWithoutReportInput[]
@@ -678,6 +748,9 @@ export type IssueCreateWithoutRepositoryInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   report: Prisma.AnalysisReportCreateNestedOneWithoutIssuesInput
 }
 
@@ -694,6 +767,9 @@ export type IssueUncheckedCreateWithoutRepositoryInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   reportId: string
 }
 
@@ -739,6 +815,9 @@ export type IssueScalarWhereInput = {
   endLine?: Prisma.IntNullableFilter<"Issue"> | number | null
   relatedFile?: Prisma.StringNullableFilter<"Issue"> | string | null
   ruleId?: Prisma.StringNullableFilter<"Issue"> | string | null
+  status?: Prisma.StringFilter<"Issue"> | string
+  statusNote?: Prisma.StringNullableFilter<"Issue"> | string | null
+  statusUpdatedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
   reportId?: Prisma.StringFilter<"Issue"> | string
 }
@@ -756,6 +835,9 @@ export type IssueCreateWithoutReportInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   repository: Prisma.RepositoryCreateNestedOneWithoutIssuesInput
 }
 
@@ -772,6 +854,9 @@ export type IssueUncheckedCreateWithoutReportInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   repositoryId: string
 }
 
@@ -814,6 +899,9 @@ export type IssueCreateManyRepositoryInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   reportId: string
 }
 
@@ -830,6 +918,9 @@ export type IssueUpdateWithoutRepositoryInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   report?: Prisma.AnalysisReportUpdateOneRequiredWithoutIssuesNestedInput
 }
 
@@ -846,6 +937,9 @@ export type IssueUncheckedUpdateWithoutRepositoryInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -862,6 +956,9 @@ export type IssueUncheckedUpdateManyWithoutRepositoryInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -878,6 +975,9 @@ export type IssueCreateManyReportInput = {
   endLine?: number | null
   relatedFile?: string | null
   ruleId?: string | null
+  status?: string
+  statusNote?: string | null
+  statusUpdatedAt?: Date | string | null
   repositoryId: string
 }
 
@@ -894,6 +994,9 @@ export type IssueUpdateWithoutReportInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutIssuesNestedInput
 }
 
@@ -910,6 +1013,9 @@ export type IssueUncheckedUpdateWithoutReportInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -926,6 +1032,9 @@ export type IssueUncheckedUpdateManyWithoutReportInput = {
   endLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   relatedFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -944,6 +1053,9 @@ export type IssueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   endLine?: boolean
   relatedFile?: boolean
   ruleId?: boolean
+  status?: boolean
+  statusNote?: boolean
+  statusUpdatedAt?: boolean
   repositoryId?: boolean
   reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -963,6 +1075,9 @@ export type IssueSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   endLine?: boolean
   relatedFile?: boolean
   ruleId?: boolean
+  status?: boolean
+  statusNote?: boolean
+  statusUpdatedAt?: boolean
   repositoryId?: boolean
   reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -982,6 +1097,9 @@ export type IssueSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   endLine?: boolean
   relatedFile?: boolean
   ruleId?: boolean
+  status?: boolean
+  statusNote?: boolean
+  statusUpdatedAt?: boolean
   repositoryId?: boolean
   reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -1001,11 +1119,14 @@ export type IssueSelectScalar = {
   endLine?: boolean
   relatedFile?: boolean
   ruleId?: boolean
+  status?: boolean
+  statusNote?: boolean
+  statusUpdatedAt?: boolean
   repositoryId?: boolean
   reportId?: boolean
 }
 
-export type IssueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tool" | "category" | "severity" | "title" | "description" | "filePath" | "line" | "column" | "endLine" | "relatedFile" | "ruleId" | "repositoryId" | "reportId", ExtArgs["result"]["issue"]>
+export type IssueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tool" | "category" | "severity" | "title" | "description" | "filePath" | "line" | "column" | "endLine" | "relatedFile" | "ruleId" | "status" | "statusNote" | "statusUpdatedAt" | "repositoryId" | "reportId", ExtArgs["result"]["issue"]>
 export type IssueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
   report?: boolean | Prisma.AnalysisReportDefaultArgs<ExtArgs>
@@ -1038,6 +1159,9 @@ export type $IssuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     endLine: number | null
     relatedFile: string | null
     ruleId: string | null
+    status: string
+    statusNote: string | null
+    statusUpdatedAt: Date | null
     repositoryId: string
     reportId: string
   }, ExtArgs["result"]["issue"]>
@@ -1477,6 +1601,9 @@ export interface IssueFieldRefs {
   readonly endLine: Prisma.FieldRef<"Issue", 'Int'>
   readonly relatedFile: Prisma.FieldRef<"Issue", 'String'>
   readonly ruleId: Prisma.FieldRef<"Issue", 'String'>
+  readonly status: Prisma.FieldRef<"Issue", 'String'>
+  readonly statusNote: Prisma.FieldRef<"Issue", 'String'>
+  readonly statusUpdatedAt: Prisma.FieldRef<"Issue", 'DateTime'>
   readonly repositoryId: Prisma.FieldRef<"Issue", 'String'>
   readonly reportId: Prisma.FieldRef<"Issue", 'String'>
 }
