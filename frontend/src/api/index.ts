@@ -68,6 +68,9 @@ export const getSessionMessages = (sessionId: string): Promise<any[]> =>
 export const getDashboardStats = (): Promise<any> =>
   api.get("/repositories/dashboard-stats").then((r) => r.data);
 
+export const getAnalysisDiff = (repoId: string): Promise<any> =>
+  api.get(`/repositories/${repoId}/diff`).then((r) => r.data);
+
 export const sendChatMessage = (
   repositoryId: string,
   message: string,

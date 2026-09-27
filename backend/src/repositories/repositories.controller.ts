@@ -81,6 +81,12 @@ export class RepositoriesController {
     return this.repositoriesService.getRepoHistory(repoId);
   }
 
+  @Get(':repoId/diff')
+  @UseGuards(JwtAuthGuard)
+  async getAnalysisDiff(@Param('repoId') repoId: string) {
+    return this.repositoriesService.getAnalysisDiff(repoId);
+  }
+
   @Get(':repoId')
   @ApiOkResponse({ type: RepoDetailDto })
   async getRepository(@Param() params: RepoIdParamDto): Promise<RepoDetailDto> {

@@ -388,4 +388,73 @@ export class RepositoriesService {
       },
     });
   }
+
+  async getAnalysisDiff(repoId: string): Promise<any> {
+    // Get last two reports
+    const reports = await this.prisma.analysisReport.findMany({
+      where: { repositoryId: repoId },
+      orderBy: { createdAt: 'desc' },
+      take: 2,
+      include: { issues: true },
+    });
+
+    if (reports.length < 2) return null;
+
+    const [latest, previous] = reports;
+
+    // Get health scores
+    const scores = await this.prisma.healthScore.findMany({
+      where: { repositoryId: repoId },
+      orderBy: { calculatedAt: 'desc' },
+      take: 2,
+    });
+
+    const latestScore = scores[0]?.score ?? null;
+    const previousScore = scores[1]?.score ?? null;
+
+    // Find new issues (in latest but not in previous — match by ruleId + filePath + line)
+    const prevKeys = new Set(
+      previous.issues.map((i) => `${i.ruleId}:${i.filePath}:${i.line}`),
+    );
+    const latestKeys = new Set(
+      latest.issues.map((i) => `${i.ruleId}:${i.filePath}:${i.line}`),
+    );
+
+    const newIssues = latest.issues.filter(
+      (i) => !prevKeys.has(`${i.ruleId}:${i.filePath}:${i.line}`),
+    );
+    const resolvedIssues = previous.issues.filter(
+      (i) => !latestKeys.has(`${i.ruleId}:${i.filePath}:${i.line}`),
+    );
+
+    return {
+      scoreDelta:
+        latestScore !== null && previousScore !== null
+          ? Math.round(latestScore - previousScore)
+          : null,
+      latestScore: latestScore ? Math.round(latestScore) : null,
+      previousScore: previousScore ? Math.round(previousScore) : null,
+      totalIssuesDelta: latest.totalIssues - previous.totalIssues,
+      newIssuesCount: newIssues.length,
+      resolvedIssuesCount: resolvedIssues.length,
+      newIssues: newIssues.slice(0, 10).map((i) => ({
+        id: i.id,
+        title: i.title,
+        severity: i.severity,
+        category: i.category,
+        filePath: i.filePath,
+        line: i.line,
+      })),
+      resolvedIssues: resolvedIssues.slice(0, 10).map((i) => ({
+        id: i.id,
+        title: i.title,
+        severity: i.severity,
+        category: i.category,
+        filePath: i.filePath,
+        line: i.line,
+      })),
+      previousAnalyzedAt: previous.createdAt,
+      latestAnalyzedAt: latest.createdAt,
+    };
+  }
 }
