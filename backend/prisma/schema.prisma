@@ -69,11 +69,19 @@ model Issue {
   statusNote String?
   statusUpdatedAt DateTime?
 
+  // 0 = critical, 1 = high, 2 = medium, 3 = low — lets the DB sort by real severity order
+  severityRank Int     @default(3)
+  // Stable identity of an issue across analyses (rule + file + normalized code line)
+  fingerprint  String?
+
   repositoryId String
   repository   Repository @relation(fields: [repositoryId], references: [id])
 
   reportId String
   report   AnalysisReport @relation(fields: [reportId], references: [id])
+
+  @@index([repositoryId, severityRank])
+  @@index([reportId])
 }
 
 model AnalysisReport {
@@ -96,6 +104,7 @@ model AnalysisReport {
 
   issues Issue[]
   aiSummary AiSummary?
+  healthScore HealthScore?
 }
 
 model HealthScore {
@@ -106,6 +115,10 @@ model HealthScore {
 
   repositoryId String
   repository   Repository @relation(fields: [repositoryId], references: [id])
+
+  // Which analysis produced this score (nullable for old rows that couldn't be matched)
+  reportId String?         @unique
+  report   AnalysisReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
 }
 
 model AiSummary {
@@ -130,6 +143,8 @@ model RepoEmbedding {
   embedding    Unsupported("vector(768)")?
 
   repository   Repository @relation(fields: [repositoryId], references: [id])
+
+  @@index([repositoryId, reportId])
 }
 
 model ChatSession {

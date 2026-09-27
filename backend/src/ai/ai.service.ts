@@ -26,7 +26,9 @@ export class AiService {
     try {
       const report = await this.prisma.analysisReport.findUniqueOrThrow({
         where: { id: reportId },
-        include: { issues: true },
+        include: {
+          issues: { orderBy: [{ severityRank: 'asc' }, { filePath: 'asc' }] },
+        },
       });
 
       const grouped: Record<string, typeof report.issues> = {};

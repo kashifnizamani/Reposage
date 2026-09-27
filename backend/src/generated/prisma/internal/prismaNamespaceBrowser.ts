@@ -134,6 +134,8 @@ export const IssueScalarFieldEnum = {
   status: 'status',
   statusNote: 'statusNote',
   statusUpdatedAt: 'statusUpdatedAt',
+  severityRank: 'severityRank',
+  fingerprint: 'fingerprint',
   repositoryId: 'repositoryId',
   reportId: 'reportId'
 } as const
@@ -165,7 +167,8 @@ export const HealthScoreScalarFieldEnum = {
   score: 'score',
   grade: 'grade',
   calculatedAt: 'calculatedAt',
-  repositoryId: 'repositoryId'
+  repositoryId: 'repositoryId',
+  reportId: 'reportId'
 } as const
 
 export type HealthScoreScalarFieldEnum = (typeof HealthScoreScalarFieldEnum)[keyof typeof HealthScoreScalarFieldEnum]

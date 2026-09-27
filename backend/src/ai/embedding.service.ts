@@ -3,6 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { GoogleGenAI } from '@google/genai';
 import { PrismaService } from 'src/prisma/prisma.service';
 
+/** Max issue chunks embedded per report (keeps Gemini usage bounded). */
+const MAX_EMBEDDED_ISSUES = 100;
+
 @Injectable()
 export class EmbeddingService {
   private readonly logger = new Logger(EmbeddingService.name);
@@ -21,7 +24,11 @@ export class EmbeddingService {
     const report = await this.prisma.analysisReport.findUniqueOrThrow({
       where: { id: reportId },
       include: {
-        issues: true,
+        // Embed the most important issues only (one Gemini call per chunk)
+        issues: {
+          orderBy: [{ severityRank: 'asc' }, { filePath: 'asc' }],
+          take: MAX_EMBEDDED_ISSUES,
+        },
         aiSummary: true,
       },
     });
@@ -144,10 +151,27 @@ QUICK WINS: ${(s.quickWins as string[]).join(', ')}`,
     this.logger.log(`Embedded ${chunks.length} chunks for report ${reportId}`);
   }
 
+  /**
+   * Latest report of this repository that has embeddings.
+   * Chat answers only from this report, so old analyses don't mix in.
+   */
+  async latestEmbeddedReportId(repositoryId: string): Promise<string | null> {
+    const rows = await this.prisma.$queryRaw<{ reportId: string }[]>`
+      SELECT e."reportId"
+      FROM "RepoEmbedding" e
+      JOIN "AnalysisReport" r ON r."id" = e."reportId"
+      WHERE e."repositoryId" = ${repositoryId}
+      ORDER BY r."createdAt" DESC
+      LIMIT 1
+    `;
+    return rows[0]?.reportId ?? null;
+  }
+
   async similarChunks(
     repositoryId: string,
     queryEmbedding: number[],
     limit = 6,
+    reportId?: string | null,
   ): Promise<{ content: string; metadata: any; chunkType: string }[]> {
     // The database column is vector(768).
     if (queryEmbedding.length !== 768) {
@@ -158,7 +182,22 @@ QUICK WINS: ${(s.quickWins as string[]).join(', ')}`,
 
     const vector = `[${queryEmbedding.join(',')}]`;
 
-    const results = await this.prisma.$queryRaw<any[]>`
+    // When reportId is given, search only that report's chunks
+    if (reportId) {
+      return this.prisma.$queryRaw<any[]>`
+        SELECT
+          content,
+          metadata,
+          "chunkType"
+        FROM "RepoEmbedding"
+        WHERE "repositoryId" = ${repositoryId}
+          AND "reportId" = ${reportId}
+        ORDER BY embedding <=> ${vector}::vector
+        LIMIT ${limit}
+      `;
+    }
+
+    return this.prisma.$queryRaw<any[]>`
       SELECT
         content,
         metadata,
@@ -168,7 +207,5 @@ QUICK WINS: ${(s.quickWins as string[]).join(', ')}`,
       ORDER BY embedding <=> ${vector}::vector
       LIMIT ${limit}
     `;
-
-    return results;
   }
 }

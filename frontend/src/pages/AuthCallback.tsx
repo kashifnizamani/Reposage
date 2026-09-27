@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Box, CircularProgress, Typography, Alert } from '@mui/material'
+import { Box, CircularProgress, Typography, Alert, Button } from '@mui/material'
 import { motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import type { User } from '../types'
+
+/** Reads the user id / username from the JWT payload (no verification needed client-side). */
+function decodeJwt(token: string): { sub: string; username: string } {
+  const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+  return JSON.parse(atob(base64))
+}
 
 export default function AuthCallback() {
   const [params] = useSearchParams()
@@ -12,35 +18,49 @@ export default function AuthCallback() {
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    const token = params.get('token')
+  // React StrictMode runs effects twice in dev; the login code is single-use,
+  // so make sure we only exchange it once.
+  const started = useRef(false)
 
-    if (!token) {
-      setError('No token received from GitHub. Please try again.')
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+
+    const code = params.get('code')
+    const legacyToken = params.get('token') // old backend versions sent the JWT directly
+
+    if (!code && !legacyToken) {
+      setError('No login code received from GitHub. Please try again.')
       return
     }
 
-    // Store token first so the axios interceptor can use it
-    localStorage.setItem('reposage_token', token)
+    const getToken = async (): Promise<string> => {
+      if (code) {
+        const res = await api.post<{ token: string }>('/auth/exchange', { code })
+        return res.data.token
+      }
+      return legacyToken as string
+    }
 
-    // Fetch the current user using the token
-    api.get<User[]>('/users')
-      .then((res) => {
-        // Decode JWT payload to get user id
-        const payload = JSON.parse(atob(token.split('.')[1]))
-        const userId = payload.sub
+    ;(async () => {
+      let token: string
+      try {
+        token = await getToken()
+      } catch {
+        setError('Your login link expired or was already used. Please log in again.')
+        return
+      }
 
-        // Find the user in the list or fetch directly
-        return api.get<User>(`/users/${userId}`)
-      })
-      .then((res) => {
+      // Store token first so the axios interceptor can use it
+      localStorage.setItem('reposage_token', token)
+
+      try {
+        const res = await api.get<User>('/users/me')
         login(token, res.data)
-        navigate('/dashboard', { replace: true })
-      })
-      .catch(() => {
-        // If fetching user fails, still log in with minimal data from token
+      } catch {
+        // If fetching the user fails, still log in with minimal data from the token
         try {
-          const payload = JSON.parse(atob(token.split('.')[1]))
+          const payload = decodeJwt(token)
           const minimalUser: User = {
             id: payload.sub,
             username: payload.username,
@@ -48,19 +68,27 @@ export default function AuthCallback() {
             avatarUrl: null,
           }
           login(token, minimalUser)
-          navigate('/dashboard', { replace: true })
         } catch {
+          localStorage.removeItem('reposage_token')
           setError('Authentication failed. Please try again.')
+          return
         }
-      })
+      }
+
+      // replace: removes the ?code=… URL from browser history
+      navigate('/dashboard', { replace: true })
+    })()
   }, [])
 
   if (error) {
     return (
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', bgcolor: 'background.default', p: 3 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', bgcolor: 'background.default', p: 3, gap: 2 }}>
         <Alert severity="error" sx={{ maxWidth: 400 }}>
           {error}
         </Alert>
+        <Button variant="outlined" onClick={() => navigate('/', { replace: true })}>
+          Back to home
+        </Button>
       </Box>
     )
   }

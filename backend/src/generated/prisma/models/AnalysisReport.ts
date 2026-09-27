@@ -315,6 +315,7 @@ export type AnalysisReportWhereInput = {
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
   issues?: Prisma.IssueListRelationFilter
   aiSummary?: Prisma.XOR<Prisma.AiSummaryNullableScalarRelationFilter, Prisma.AiSummaryWhereInput> | null
+  healthScore?: Prisma.XOR<Prisma.HealthScoreNullableScalarRelationFilter, Prisma.HealthScoreWhereInput> | null
 }
 
 export type AnalysisReportOrderByWithRelationInput = {
@@ -334,6 +335,7 @@ export type AnalysisReportOrderByWithRelationInput = {
   repository?: Prisma.RepositoryOrderByWithRelationInput
   issues?: Prisma.IssueOrderByRelationAggregateInput
   aiSummary?: Prisma.AiSummaryOrderByWithRelationInput
+  healthScore?: Prisma.HealthScoreOrderByWithRelationInput
 }
 
 export type AnalysisReportWhereUniqueInput = Prisma.AtLeast<{
@@ -356,6 +358,7 @@ export type AnalysisReportWhereUniqueInput = Prisma.AtLeast<{
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
   issues?: Prisma.IssueListRelationFilter
   aiSummary?: Prisma.XOR<Prisma.AiSummaryNullableScalarRelationFilter, Prisma.AiSummaryWhereInput> | null
+  healthScore?: Prisma.XOR<Prisma.HealthScoreNullableScalarRelationFilter, Prisma.HealthScoreWhereInput> | null
 }, "id">
 
 export type AnalysisReportOrderByWithAggregationInput = {
@@ -414,6 +417,7 @@ export type AnalysisReportCreateInput = {
   repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
   issues?: Prisma.IssueCreateNestedManyWithoutReportInput
   aiSummary?: Prisma.AiSummaryCreateNestedOneWithoutReportInput
+  healthScore?: Prisma.HealthScoreCreateNestedOneWithoutReportInput
 }
 
 export type AnalysisReportUncheckedCreateInput = {
@@ -432,6 +436,7 @@ export type AnalysisReportUncheckedCreateInput = {
   repositoryId: string
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
   aiSummary?: Prisma.AiSummaryUncheckedCreateNestedOneWithoutReportInput
+  healthScore?: Prisma.HealthScoreUncheckedCreateNestedOneWithoutReportInput
 }
 
 export type AnalysisReportUpdateInput = {
@@ -450,6 +455,7 @@ export type AnalysisReportUpdateInput = {
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
   issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
   aiSummary?: Prisma.AiSummaryUpdateOneWithoutReportNestedInput
+  healthScore?: Prisma.HealthScoreUpdateOneWithoutReportNestedInput
 }
 
 export type AnalysisReportUncheckedUpdateInput = {
@@ -468,6 +474,7 @@ export type AnalysisReportUncheckedUpdateInput = {
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
   aiSummary?: Prisma.AiSummaryUncheckedUpdateOneWithoutReportNestedInput
+  healthScore?: Prisma.HealthScoreUncheckedUpdateOneWithoutReportNestedInput
 }
 
 export type AnalysisReportCreateManyInput = {
@@ -604,6 +611,11 @@ export type AnalysisReportSumOrderByAggregateInput = {
   duplicationCount?: Prisma.SortOrder
 }
 
+export type AnalysisReportNullableScalarRelationFilter = {
+  is?: Prisma.AnalysisReportWhereInput | null
+  isNot?: Prisma.AnalysisReportWhereInput | null
+}
+
 export type AnalysisReportCreateNestedManyWithoutRepositoryInput = {
   create?: Prisma.XOR<Prisma.AnalysisReportCreateWithoutRepositoryInput, Prisma.AnalysisReportUncheckedCreateWithoutRepositoryInput> | Prisma.AnalysisReportCreateWithoutRepositoryInput[] | Prisma.AnalysisReportUncheckedCreateWithoutRepositoryInput[]
   connectOrCreate?: Prisma.AnalysisReportCreateOrConnectWithoutRepositoryInput | Prisma.AnalysisReportCreateOrConnectWithoutRepositoryInput[]
@@ -660,6 +672,22 @@ export type AnalysisReportUpdateOneRequiredWithoutIssuesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AnalysisReportUpdateToOneWithWhereWithoutIssuesInput, Prisma.AnalysisReportUpdateWithoutIssuesInput>, Prisma.AnalysisReportUncheckedUpdateWithoutIssuesInput>
 }
 
+export type AnalysisReportCreateNestedOneWithoutHealthScoreInput = {
+  create?: Prisma.XOR<Prisma.AnalysisReportCreateWithoutHealthScoreInput, Prisma.AnalysisReportUncheckedCreateWithoutHealthScoreInput>
+  connectOrCreate?: Prisma.AnalysisReportCreateOrConnectWithoutHealthScoreInput
+  connect?: Prisma.AnalysisReportWhereUniqueInput
+}
+
+export type AnalysisReportUpdateOneWithoutHealthScoreNestedInput = {
+  create?: Prisma.XOR<Prisma.AnalysisReportCreateWithoutHealthScoreInput, Prisma.AnalysisReportUncheckedCreateWithoutHealthScoreInput>
+  connectOrCreate?: Prisma.AnalysisReportCreateOrConnectWithoutHealthScoreInput
+  upsert?: Prisma.AnalysisReportUpsertWithoutHealthScoreInput
+  disconnect?: Prisma.AnalysisReportWhereInput | boolean
+  delete?: Prisma.AnalysisReportWhereInput | boolean
+  connect?: Prisma.AnalysisReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AnalysisReportUpdateToOneWithWhereWithoutHealthScoreInput, Prisma.AnalysisReportUpdateWithoutHealthScoreInput>, Prisma.AnalysisReportUncheckedUpdateWithoutHealthScoreInput>
+}
+
 export type AnalysisReportCreateNestedOneWithoutAiSummaryInput = {
   create?: Prisma.XOR<Prisma.AnalysisReportCreateWithoutAiSummaryInput, Prisma.AnalysisReportUncheckedCreateWithoutAiSummaryInput>
   connectOrCreate?: Prisma.AnalysisReportCreateOrConnectWithoutAiSummaryInput
@@ -689,6 +717,7 @@ export type AnalysisReportCreateWithoutRepositoryInput = {
   aiStatus?: string
   issues?: Prisma.IssueCreateNestedManyWithoutReportInput
   aiSummary?: Prisma.AiSummaryCreateNestedOneWithoutReportInput
+  healthScore?: Prisma.HealthScoreCreateNestedOneWithoutReportInput
 }
 
 export type AnalysisReportUncheckedCreateWithoutRepositoryInput = {
@@ -706,6 +735,7 @@ export type AnalysisReportUncheckedCreateWithoutRepositoryInput = {
   aiStatus?: string
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
   aiSummary?: Prisma.AiSummaryUncheckedCreateNestedOneWithoutReportInput
+  healthScore?: Prisma.HealthScoreUncheckedCreateNestedOneWithoutReportInput
 }
 
 export type AnalysisReportCreateOrConnectWithoutRepositoryInput = {
@@ -768,6 +798,7 @@ export type AnalysisReportCreateWithoutIssuesInput = {
   aiStatus?: string
   repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
   aiSummary?: Prisma.AiSummaryCreateNestedOneWithoutReportInput
+  healthScore?: Prisma.HealthScoreCreateNestedOneWithoutReportInput
 }
 
 export type AnalysisReportUncheckedCreateWithoutIssuesInput = {
@@ -785,6 +816,7 @@ export type AnalysisReportUncheckedCreateWithoutIssuesInput = {
   aiStatus?: string
   repositoryId: string
   aiSummary?: Prisma.AiSummaryUncheckedCreateNestedOneWithoutReportInput
+  healthScore?: Prisma.HealthScoreUncheckedCreateNestedOneWithoutReportInput
 }
 
 export type AnalysisReportCreateOrConnectWithoutIssuesInput = {
@@ -818,6 +850,7 @@ export type AnalysisReportUpdateWithoutIssuesInput = {
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
   aiSummary?: Prisma.AiSummaryUpdateOneWithoutReportNestedInput
+  healthScore?: Prisma.HealthScoreUpdateOneWithoutReportNestedInput
 }
 
 export type AnalysisReportUncheckedUpdateWithoutIssuesInput = {
@@ -834,6 +867,95 @@ export type AnalysisReportUncheckedUpdateWithoutIssuesInput = {
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  aiSummary?: Prisma.AiSummaryUncheckedUpdateOneWithoutReportNestedInput
+  healthScore?: Prisma.HealthScoreUncheckedUpdateOneWithoutReportNestedInput
+}
+
+export type AnalysisReportCreateWithoutHealthScoreInput = {
+  id?: string
+  createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
+  aiStatus?: string
+  repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
+  issues?: Prisma.IssueCreateNestedManyWithoutReportInput
+  aiSummary?: Prisma.AiSummaryCreateNestedOneWithoutReportInput
+}
+
+export type AnalysisReportUncheckedCreateWithoutHealthScoreInput = {
+  id?: string
+  createdAt?: Date | string
+  totalIssues: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+  securityCount: number
+  codeQualityCount: number
+  secretsCount: number
+  duplicationCount: number
+  aiStatus?: string
+  repositoryId: string
+  issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
+  aiSummary?: Prisma.AiSummaryUncheckedCreateNestedOneWithoutReportInput
+}
+
+export type AnalysisReportCreateOrConnectWithoutHealthScoreInput = {
+  where: Prisma.AnalysisReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.AnalysisReportCreateWithoutHealthScoreInput, Prisma.AnalysisReportUncheckedCreateWithoutHealthScoreInput>
+}
+
+export type AnalysisReportUpsertWithoutHealthScoreInput = {
+  update: Prisma.XOR<Prisma.AnalysisReportUpdateWithoutHealthScoreInput, Prisma.AnalysisReportUncheckedUpdateWithoutHealthScoreInput>
+  create: Prisma.XOR<Prisma.AnalysisReportCreateWithoutHealthScoreInput, Prisma.AnalysisReportUncheckedCreateWithoutHealthScoreInput>
+  where?: Prisma.AnalysisReportWhereInput
+}
+
+export type AnalysisReportUpdateToOneWithWhereWithoutHealthScoreInput = {
+  where?: Prisma.AnalysisReportWhereInput
+  data: Prisma.XOR<Prisma.AnalysisReportUpdateWithoutHealthScoreInput, Prisma.AnalysisReportUncheckedUpdateWithoutHealthScoreInput>
+}
+
+export type AnalysisReportUpdateWithoutHealthScoreInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
+  issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
+  aiSummary?: Prisma.AiSummaryUpdateOneWithoutReportNestedInput
+}
+
+export type AnalysisReportUncheckedUpdateWithoutHealthScoreInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalIssues?: Prisma.IntFieldUpdateOperationsInput | number
+  critical?: Prisma.IntFieldUpdateOperationsInput | number
+  high?: Prisma.IntFieldUpdateOperationsInput | number
+  medium?: Prisma.IntFieldUpdateOperationsInput | number
+  low?: Prisma.IntFieldUpdateOperationsInput | number
+  securityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
+  secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
   aiSummary?: Prisma.AiSummaryUncheckedUpdateOneWithoutReportNestedInput
 }
 
@@ -852,6 +974,7 @@ export type AnalysisReportCreateWithoutAiSummaryInput = {
   aiStatus?: string
   repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
   issues?: Prisma.IssueCreateNestedManyWithoutReportInput
+  healthScore?: Prisma.HealthScoreCreateNestedOneWithoutReportInput
 }
 
 export type AnalysisReportUncheckedCreateWithoutAiSummaryInput = {
@@ -869,6 +992,7 @@ export type AnalysisReportUncheckedCreateWithoutAiSummaryInput = {
   aiStatus?: string
   repositoryId: string
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
+  healthScore?: Prisma.HealthScoreUncheckedCreateNestedOneWithoutReportInput
 }
 
 export type AnalysisReportCreateOrConnectWithoutAiSummaryInput = {
@@ -902,6 +1026,7 @@ export type AnalysisReportUpdateWithoutAiSummaryInput = {
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
   issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
+  healthScore?: Prisma.HealthScoreUpdateOneWithoutReportNestedInput
 }
 
 export type AnalysisReportUncheckedUpdateWithoutAiSummaryInput = {
@@ -919,6 +1044,7 @@ export type AnalysisReportUncheckedUpdateWithoutAiSummaryInput = {
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
+  healthScore?: Prisma.HealthScoreUncheckedUpdateOneWithoutReportNestedInput
 }
 
 export type AnalysisReportCreateManyRepositoryInput = {
@@ -951,6 +1077,7 @@ export type AnalysisReportUpdateWithoutRepositoryInput = {
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
   aiSummary?: Prisma.AiSummaryUpdateOneWithoutReportNestedInput
+  healthScore?: Prisma.HealthScoreUpdateOneWithoutReportNestedInput
 }
 
 export type AnalysisReportUncheckedUpdateWithoutRepositoryInput = {
@@ -968,6 +1095,7 @@ export type AnalysisReportUncheckedUpdateWithoutRepositoryInput = {
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
   aiSummary?: Prisma.AiSummaryUncheckedUpdateOneWithoutReportNestedInput
+  healthScore?: Prisma.HealthScoreUncheckedUpdateOneWithoutReportNestedInput
 }
 
 export type AnalysisReportUncheckedUpdateManyWithoutRepositoryInput = {
@@ -1033,6 +1161,7 @@ export type AnalysisReportSelect<ExtArgs extends runtime.Types.Extensions.Intern
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
   issues?: boolean | Prisma.AnalysisReport$issuesArgs<ExtArgs>
   aiSummary?: boolean | Prisma.AnalysisReport$aiSummaryArgs<ExtArgs>
+  healthScore?: boolean | Prisma.AnalysisReport$healthScoreArgs<ExtArgs>
   _count?: boolean | Prisma.AnalysisReportCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["analysisReport"]>
 
@@ -1091,6 +1220,7 @@ export type AnalysisReportInclude<ExtArgs extends runtime.Types.Extensions.Inter
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
   issues?: boolean | Prisma.AnalysisReport$issuesArgs<ExtArgs>
   aiSummary?: boolean | Prisma.AnalysisReport$aiSummaryArgs<ExtArgs>
+  healthScore?: boolean | Prisma.AnalysisReport$healthScoreArgs<ExtArgs>
   _count?: boolean | Prisma.AnalysisReportCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AnalysisReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1106,6 +1236,7 @@ export type $AnalysisReportPayload<ExtArgs extends runtime.Types.Extensions.Inte
     repository: Prisma.$RepositoryPayload<ExtArgs>
     issues: Prisma.$IssuePayload<ExtArgs>[]
     aiSummary: Prisma.$AiSummaryPayload<ExtArgs> | null
+    healthScore: Prisma.$HealthScorePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1518,6 +1649,7 @@ export interface Prisma__AnalysisReportClient<T, Null = never, ExtArgs extends r
   repository<T extends Prisma.RepositoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RepositoryDefaultArgs<ExtArgs>>): Prisma.Prisma__RepositoryClient<runtime.Types.Result.GetResult<Prisma.$RepositoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   issues<T extends Prisma.AnalysisReport$issuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisReport$issuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IssuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiSummary<T extends Prisma.AnalysisReport$aiSummaryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisReport$aiSummaryArgs<ExtArgs>>): Prisma.Prisma__AiSummaryClient<runtime.Types.Result.GetResult<Prisma.$AiSummaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  healthScore<T extends Prisma.AnalysisReport$healthScoreArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisReport$healthScoreArgs<ExtArgs>>): Prisma.Prisma__HealthScoreClient<runtime.Types.Result.GetResult<Prisma.$HealthScorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1996,6 +2128,25 @@ export type AnalysisReport$aiSummaryArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.AiSummaryInclude<ExtArgs> | null
   where?: Prisma.AiSummaryWhereInput
+}
+
+/**
+ * AnalysisReport.healthScore
+ */
+export type AnalysisReport$healthScoreArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HealthScore
+   */
+  select?: Prisma.HealthScoreSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HealthScore
+   */
+  omit?: Prisma.HealthScoreOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HealthScoreInclude<ExtArgs> | null
+  where?: Prisma.HealthScoreWhereInput
 }
 
 /**

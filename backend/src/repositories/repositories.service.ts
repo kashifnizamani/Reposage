@@ -3,7 +3,22 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { RepoResponseDto } from './dto/repo-response.dto';
 import { RepoDetailDto } from './dto/repo-detail.dto';
 import axios from 'axios';
-import { DashboardStatsDto } from './dto/dashboard-stats.dto';
+
+/** Identity of an issue for the diff: fingerprint when available, else the old rule:file:line key. */
+type DiffIssue = {
+  id: string;
+  title: string;
+  severity: string;
+  category: string;
+  filePath: string;
+  line: number | null;
+  ruleId: string | null;
+  fingerprint: string | null;
+};
+
+function legacyKey(i: DiffIssue): string {
+  return `${i.ruleId}:${i.filePath}:${i.line}`;
+}
 
 @Injectable()
 export class RepositoriesService {
@@ -13,7 +28,7 @@ export class RepositoriesService {
     const repo = await this.prisma.repository.findUnique({
       where: { id: repoId },
       include: {
-        owner: true,
+        owner: { select: { username: true } },
         scores: {
           orderBy: { calculatedAt: 'desc' },
           take: 1,
@@ -24,9 +39,8 @@ export class RepositoriesService {
           include: {
             aiSummary: true,
             issues: {
-              orderBy: [
-                { severity: 'asc' }, // critical first (alphabetical trick won't work — handled below)
-              ],
+              // severityRank: 0 = critical … 3 = low (real severity order)
+              orderBy: [{ severityRank: 'asc' }, { filePath: 'asc' }],
             },
           },
         },
@@ -39,21 +53,6 @@ export class RepositoriesService {
 
     const latestScore = repo.scores[0] ?? null;
     const latestReport = repo.reports[0] ?? null;
-
-    // Sort issues by severity: critical > high > medium > low
-    const severityOrder: Record<string, number> = {
-      critical: 0,
-      high: 1,
-      medium: 2,
-      low: 3,
-    };
-
-    const sortedIssues = latestReport
-      ? [...latestReport.issues].sort(
-          (a, b) =>
-            (severityOrder[a.severity] ?? 9) - (severityOrder[b.severity] ?? 9),
-        )
-      : [];
 
     return {
       id: repo.id,
@@ -89,7 +88,7 @@ export class RepositoriesService {
                   quickWins: latestReport.aiSummary.quickWins as string[],
                 }
               : null,
-            issues: sortedIssues,
+            issues: latestReport.issues,
           }
         : null,
     };
@@ -225,34 +224,38 @@ export class RepositoriesService {
         language: r.language ?? '',
       }));
 
+    // Each report now carries its own score (fallback: repo's latest score for old rows)
     const recentReports = await this.prisma.analysisReport.findMany({
       where: { repository: { ownerId: userId } },
       orderBy: { createdAt: 'desc' },
       take: 6,
       include: {
+        healthScore: true,
         repository: {
           include: { scores: { orderBy: { calculatedAt: 'desc' }, take: 1 } },
         },
       },
     });
 
-    const recentActivity = recentReports.map((r) => ({
-      id: r.id,
-      repoId: r.repositoryId,
-      repoName: r.repository.name,
-      repoFullName: r.repository.fullName,
-      totalIssues: r.totalIssues,
-      critical: r.critical,
-      healthScore: r.repository.scores[0]?.score
-        ? Math.round(r.repository.scores[0].score)
-        : null,
-      createdAt: r.createdAt,
-    }));
+    const recentActivity = recentReports.map((r) => {
+      const score = r.healthScore?.score ?? r.repository.scores[0]?.score;
+      return {
+        id: r.id,
+        repoId: r.repositoryId,
+        repoName: r.repository.name,
+        repoFullName: r.repository.fullName,
+        totalIssues: r.totalIssues,
+        critical: r.critical,
+        healthScore: score != null ? Math.round(score) : null,
+        createdAt: r.createdAt,
+      };
+    });
 
     return {
       totalRepos: repos.length,
       analyzedRepos: analyzed.length,
-      avgHealthScore: avgHealthScore ? Math.round(avgHealthScore) : null,
+      avgHealthScore:
+        avgHealthScore != null ? Math.round(avgHealthScore) : null,
       totalIssues,
       criticalIssues,
       healthDistribution,
@@ -266,40 +269,38 @@ export class RepositoriesService {
     const reports = await this.prisma.analysisReport.findMany({
       where: { repositoryId: repoId },
       orderBy: { createdAt: 'asc' },
-      include: {
-        repository: {
-          include: {
-            scores: {
-              orderBy: { calculatedAt: 'desc' },
-              take: 1,
-            },
-          },
-        },
-      },
+      include: { healthScore: true },
     });
 
-    // Get all health scores for this repo ordered by time
-    const scores = await this.prisma.healthScore.findMany({
-      where: { repositoryId: repoId },
+    // Fallback for old rows the migration couldn't link:
+    // unlinked scores in time order, paired with unlinked reports in time order.
+    const unlinkedScores = await this.prisma.healthScore.findMany({
+      where: { repositoryId: repoId, reportId: null },
       orderBy: { calculatedAt: 'asc' },
     });
+    let fallbackIndex = 0;
 
-    return reports.map((report, index) => ({
-      id: report.id,
-      createdAt: report.createdAt,
-      totalIssues: report.totalIssues,
-      critical: report.critical,
-      high: report.high,
-      medium: report.medium,
-      low: report.low,
-      securityCount: report.securityCount,
-      codeQualityCount: report.codeQualityCount,
-      secretsCount: report.secretsCount,
-      duplicationCount: report.duplicationCount,
-      aiStatus: report.aiStatus,
-      healthScore: scores[index]?.score ?? null,
-      grade: scores[index]?.grade ?? null,
-    }));
+    return reports.map((report) => {
+      const score =
+        report.healthScore ?? unlinkedScores[fallbackIndex++] ?? null;
+
+      return {
+        id: report.id,
+        createdAt: report.createdAt,
+        totalIssues: report.totalIssues,
+        critical: report.critical,
+        high: report.high,
+        medium: report.medium,
+        low: report.low,
+        securityCount: report.securityCount,
+        codeQualityCount: report.codeQualityCount,
+        secretsCount: report.secretsCount,
+        duplicationCount: report.duplicationCount,
+        aiStatus: report.aiStatus,
+        healthScore: score?.score ?? null,
+        grade: score?.grade ?? null,
+      };
+    });
   }
 
   async getGlobalIssues(
@@ -334,7 +335,8 @@ export class RepositoriesService {
     const [issues, total] = await Promise.all([
       this.prisma.issue.findMany({
         where,
-        orderBy: [{ severity: 'asc' }],
+        // Real severity order (critical → low), then stable ordering
+        orderBy: [{ severityRank: 'asc' }, { filePath: 'asc' }, { id: 'asc' }],
         skip,
         take: limit,
         include: {
@@ -390,71 +392,90 @@ export class RepositoriesService {
   }
 
   async getAnalysisDiff(repoId: string): Promise<any> {
-    // Get last two reports
+    const issueSelect = {
+      id: true,
+      title: true,
+      severity: true,
+      category: true,
+      filePath: true,
+      line: true,
+      ruleId: true,
+      fingerprint: true,
+    } as const;
+
+    // Last two reports, each with its own linked score
     const reports = await this.prisma.analysisReport.findMany({
       where: { repositoryId: repoId },
       orderBy: { createdAt: 'desc' },
       take: 2,
-      include: { issues: true },
+      include: {
+        healthScore: true,
+        issues: {
+          select: issueSelect,
+          orderBy: [{ severityRank: 'asc' }, { filePath: 'asc' }],
+        },
+      },
     });
 
     if (reports.length < 2) return null;
 
     const [latest, previous] = reports;
 
-    // Get health scores
-    const scores = await this.prisma.healthScore.findMany({
-      where: { repositoryId: repoId },
-      orderBy: { calculatedAt: 'desc' },
-      take: 2,
-    });
+    // Scores: use the linked score; fall back to the old "latest two scores" logic
+    let latestScore = latest.healthScore?.score ?? null;
+    let previousScore = previous.healthScore?.score ?? null;
 
-    const latestScore = scores[0]?.score ?? null;
-    const previousScore = scores[1]?.score ?? null;
+    if (latestScore === null || previousScore === null) {
+      const scores = await this.prisma.healthScore.findMany({
+        where: { repositoryId: repoId },
+        orderBy: { calculatedAt: 'desc' },
+        take: 2,
+      });
+      latestScore = latestScore ?? scores[0]?.score ?? null;
+      previousScore = previousScore ?? scores[1]?.score ?? null;
+    }
 
-    // Find new issues (in latest but not in previous — match by ruleId + filePath + line)
-    const prevKeys = new Set(
-      previous.issues.map((i) => `${i.ruleId}:${i.filePath}:${i.line}`),
-    );
-    const latestKeys = new Set(
-      latest.issues.map((i) => `${i.ruleId}:${i.filePath}:${i.line}`),
-    );
+    // Fingerprints survive line shifts. Use them only when BOTH reports have
+    // them (reports created before this update don't).
+    const useFingerprints =
+      latest.issues.every((i) => i.fingerprint) &&
+      previous.issues.every((i) => i.fingerprint);
 
-    const newIssues = latest.issues.filter(
-      (i) => !prevKeys.has(`${i.ruleId}:${i.filePath}:${i.line}`),
-    );
+    const keyOf = (i: DiffIssue) =>
+      useFingerprints ? (i.fingerprint as string) : legacyKey(i);
+
+    const prevKeys = new Set(previous.issues.map(keyOf));
+    const latestKeys = new Set(latest.issues.map(keyOf));
+
+    const newIssues = latest.issues.filter((i) => !prevKeys.has(keyOf(i)));
     const resolvedIssues = previous.issues.filter(
-      (i) => !latestKeys.has(`${i.ruleId}:${i.filePath}:${i.line}`),
+      (i) => !latestKeys.has(keyOf(i)),
     );
+
+    const toDto = (i: DiffIssue) => ({
+      id: i.id,
+      title: i.title,
+      severity: i.severity,
+      category: i.category,
+      filePath: i.filePath,
+      line: i.line,
+    });
 
     return {
       scoreDelta:
         latestScore !== null && previousScore !== null
           ? Math.round(latestScore - previousScore)
           : null,
-      latestScore: latestScore ? Math.round(latestScore) : null,
-      previousScore: previousScore ? Math.round(previousScore) : null,
+      latestScore: latestScore !== null ? Math.round(latestScore) : null,
+      previousScore: previousScore !== null ? Math.round(previousScore) : null,
       totalIssuesDelta: latest.totalIssues - previous.totalIssues,
       newIssuesCount: newIssues.length,
       resolvedIssuesCount: resolvedIssues.length,
-      newIssues: newIssues.slice(0, 10).map((i) => ({
-        id: i.id,
-        title: i.title,
-        severity: i.severity,
-        category: i.category,
-        filePath: i.filePath,
-        line: i.line,
-      })),
-      resolvedIssues: resolvedIssues.slice(0, 10).map((i) => ({
-        id: i.id,
-        title: i.title,
-        severity: i.severity,
-        category: i.category,
-        filePath: i.filePath,
-        line: i.line,
-      })),
+      newIssues: newIssues.slice(0, 10).map(toDto),
+      resolvedIssues: resolvedIssues.slice(0, 10).map(toDto),
       previousAnalyzedAt: previous.createdAt,
       latestAnalyzedAt: latest.createdAt,
+      matchedBy: useFingerprints ? 'fingerprint' : 'line',
     };
   }
 }

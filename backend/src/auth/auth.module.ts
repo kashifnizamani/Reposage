@@ -6,6 +6,7 @@ import { GithubModule } from 'src/github/github.module';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './jwt.strategy';
+import { AuthCodeStore } from './auth-code.store';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { JwtStrategy } from './jwt.strategy';
       }),
     }),
   ],
-  providers: [GithubStrategy, JwtStrategy],
+  providers: [GithubStrategy, JwtStrategy, AuthCodeStore],
 
   controllers: [AuthController],
 })

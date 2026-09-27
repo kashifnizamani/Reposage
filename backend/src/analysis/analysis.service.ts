@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 
 import { GitService } from './git/git.service';
@@ -20,6 +20,8 @@ import {
 } from './utils/health-score.util';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { countLinesOfCode } from './utils/count-lines.util';
+import { assignFingerprints } from './utils/fingerprint.util';
+import { severityRank } from './utils/severity-rank.util';
 
 /**
  * Max analyses running at the same time (each one clones a repo and runs
@@ -33,8 +35,25 @@ function maxConcurrentAnalyses(): number {
   );
 }
 
+/** Issues returned to the browser in the job result (guest + auth). */
+const RESPONSE_ISSUE_LIMIT = 100;
+
+/**
+ * Issues saved to the DB per report (authenticated flow).
+ * Was 100 — raised so the diff doesn't report issues as "resolved" just
+ * because they dropped out of the top 100. Override with MAX_STORED_ISSUES.
+ */
+function maxStoredIssues(): number {
+  return Math.max(
+    RESPONSE_ISSUE_LIMIT,
+    parseInt(process.env.MAX_STORED_ISSUES ?? '', 10) || 300,
+  );
+}
+
 @Injectable()
 export class AnalysisService {
+  private readonly logger = new Logger(AnalysisService.name);
+
   constructor(
     private readonly gitService: GitService,
     private readonly eslintRunner: EslintRunner,
@@ -86,6 +105,7 @@ export class AnalysisService {
         step: 'Cloning repository…',
       });
       repoPath = await this.gitService.cloneRepository(dto.owner, dto.repo);
+      const branch = await this.gitService.getCurrentBranch(repoPath);
 
       this.jobStore.update(jobId, {
         status: 'running',
@@ -101,13 +121,15 @@ export class AnalysisService {
           countLinesOfCode(repoPath),
         ]);
 
-      console.log('Tool results:', {
-        eslint: eslint.length,
-        semgrep: security.length,
-        gitleaks: secrets.length,
-        jscpd: duplication.length,
-        linesOfCode,
-      });
+      this.logger.log(
+        `Tool results: ${JSON.stringify({
+          eslint: eslint.length,
+          semgrep: security.length,
+          gitleaks: secrets.length,
+          jscpd: duplication.length,
+          linesOfCode,
+        })}`,
+      );
 
       const allIssues: AnalysisIssue[] = [
         ...eslint,
@@ -117,73 +139,37 @@ export class AnalysisService {
       ];
 
       const sortedIssues = sortIssues(allIssues);
-      const top100 = sortedIssues.slice(0, 100);
+      const responseIssues = sortedIssues.slice(0, RESPONSE_ISSUE_LIMIT);
 
       const healthScore = calculateHealthScore(allIssues, linesOfCode);
       const healthGrade = getHealthGrade(healthScore);
 
       const result: AnalysisResponse = {
         repository: `${dto.owner}/${dto.repo}`,
-        branch: 'main',
+        branch,
         analyzedAt: new Date(),
         summary: buildSummary(allIssues), // summary uses ALL issues for accurate counts
         health: {
           score: healthScore,
           grade: healthGrade,
         },
-
-        issues: top100, // only top 100 returned / stored
+        issues: responseIssues,
       };
 
       // Only persist if this is an authenticated analysis (repoId provided)
       if (dto.repositoryId) {
-        const repoId = dto.repositoryId;
-        const summary = result.summary;
+        const storedIssues = sortedIssues.slice(0, maxStoredIssues());
 
-        // 1. Create the AnalysisReport
-        const report = await this.prisma.analysisReport.create({
-          data: {
-            repositoryId: dto.repositoryId,
-            aiStatus: 'none',
-            totalIssues: summary.totalIssues,
-            critical: summary.bySeverity.critical,
-            high: summary.bySeverity.high,
-            medium: summary.bySeverity.medium,
-            low: summary.bySeverity.low,
-            securityCount: summary.byCategory.security,
-            codeQualityCount: summary.byCategory.code_quality,
-            secretsCount: summary.byCategory.secrets,
-            duplicationCount: summary.byCategory.duplication,
-          },
-        });
+        // Fingerprints need the source files, so compute them while the
+        // clone still exists.
+        const fingerprints = assignFingerprints(repoPath, storedIssues);
 
-        // 2. Bulk insert top 100 issues linked to this report
-        await this.prisma.issue.createMany({
-          data: top100.map((issue) => ({
-            tool: issue.tool,
-            category: issue.category,
-            severity: issue.severity,
-            title: issue.title,
-            description: issue.description,
-            filePath: issue.filePath,
-            line: issue.line ?? null,
-            column: issue.column ?? null,
-            endLine: issue.endLine ?? null,
-            relatedFile: issue.relatedFile ?? null,
-            ruleId: issue.ruleId ?? null,
-            repositoryId: repoId,
-            reportId: report.id,
-          })),
-        });
-
-        // 3. Save health score
-        await this.prisma.healthScore.create({
-          data: {
-            repositoryId: dto.repositoryId,
-            score: healthScore,
-            grade: healthGrade,
-          },
-        });
+        await this._persist(
+          dto.repositoryId,
+          result,
+          storedIssues,
+          fingerprints,
+        );
       }
 
       this.jobStore.update(jobId, {
@@ -193,6 +179,7 @@ export class AnalysisService {
         completedAt: new Date(),
       });
     } catch (error: any) {
+      this.logger.error(`Analysis ${jobId} failed: ${error?.message}`);
       this.jobStore.update(jobId, {
         status: 'failed',
         step: 'Analysis failed',
@@ -204,5 +191,123 @@ export class AnalysisService {
         await this.gitService.cleanupRepository(repoPath);
       }
     }
+  }
+
+  /**
+   * Saves report + issues + health score in ONE transaction, so a failure
+   * half-way can never leave a report without its issues or score.
+   */
+  private async _persist(
+    repositoryId: string,
+    result: AnalysisResponse,
+    issues: AnalysisIssue[],
+    fingerprints: Map<AnalysisIssue, string>,
+  ): Promise<void> {
+    const summary = result.summary;
+    const reportId = randomUUID();
+
+    // Carry triage decisions (acknowledged / wont_fix / fixed) over to the
+    // same issue in this new analysis, matched by fingerprint.
+    const carriedStatus = await this._previousStatuses(repositoryId);
+
+    await this.prisma.$transaction([
+      // 1. The report
+      this.prisma.analysisReport.create({
+        data: {
+          id: reportId,
+          repositoryId,
+          aiStatus: 'none',
+          totalIssues: summary.totalIssues,
+          critical: summary.bySeverity.critical,
+          high: summary.bySeverity.high,
+          medium: summary.bySeverity.medium,
+          low: summary.bySeverity.low,
+          securityCount: summary.byCategory.security,
+          codeQualityCount: summary.byCategory.code_quality,
+          secretsCount: summary.byCategory.secrets,
+          duplicationCount: summary.byCategory.duplication,
+        },
+      }),
+
+      // 2. Its issues
+      this.prisma.issue.createMany({
+        data: issues.map((issue) => ({
+          tool: issue.tool,
+          category: issue.category,
+          severity: issue.severity,
+          severityRank: severityRank(issue.severity),
+          fingerprint: fingerprints.get(issue) ?? null,
+          ...(carriedStatus.get(fingerprints.get(issue) ?? '') ?? {}),
+          title: issue.title,
+          description: issue.description ?? '',
+          filePath: issue.filePath ?? '',
+          line: issue.line ?? null,
+          column: issue.column ?? null,
+          endLine: issue.endLine ?? null,
+          relatedFile: issue.relatedFile ?? null,
+          ruleId: issue.ruleId ?? null,
+          repositoryId,
+          reportId,
+        })),
+      }),
+
+      // 3. Its health score, linked to the report
+      this.prisma.healthScore.create({
+        data: {
+          repositoryId,
+          reportId,
+          score: result.health.score,
+          grade: result.health.grade,
+        },
+      }),
+    ]);
+  }
+
+  /**
+   * Non-"open" statuses from the repository's latest report, keyed by fingerprint.
+   * Returns an empty map for old reports that have no fingerprints.
+   */
+  private async _previousStatuses(repositoryId: string): Promise<
+    Map<
+      string,
+      { status: string; statusNote: string | null; statusUpdatedAt: Date | null }
+    >
+  > {
+    const map = new Map<
+      string,
+      { status: string; statusNote: string | null; statusUpdatedAt: Date | null }
+    >();
+
+    try {
+      const previous = await this.prisma.analysisReport.findFirst({
+        where: { repositoryId },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          issues: {
+            where: { status: { not: 'open' }, fingerprint: { not: null } },
+            select: {
+              fingerprint: true,
+              status: true,
+              statusNote: true,
+              statusUpdatedAt: true,
+            },
+          },
+        },
+      });
+
+      for (const issue of previous?.issues ?? []) {
+        // An issue marked "fixed" that shows up again is NOT fixed — reopen it.
+        if (!issue.fingerprint || issue.status === 'fixed') continue;
+        map.set(issue.fingerprint, {
+          status: issue.status,
+          statusNote: issue.statusNote,
+          statusUpdatedAt: issue.statusUpdatedAt,
+        });
+      }
+    } catch (error: any) {
+      this.logger.warn(`Could not carry over issue statuses: ${error.message}`);
+    }
+
+    return map;
   }
 }

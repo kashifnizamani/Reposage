@@ -15,6 +15,9 @@ export interface ChatResponse {
   sources: { content: string; chunkType: string; metadata: any }[];
 }
 
+/** How many previous messages are sent to Gemini as conversation history. */
+const MAX_HISTORY_MESSAGES = 20;
+
 @Injectable()
 export class ChatService {
   private readonly logger = new Logger(ChatService.name);
@@ -116,11 +119,15 @@ export class ChatService {
         );
       }
 
-      // 5. Retrieve similar chunks
+      // 5. Retrieve similar chunks — from the LATEST analysis only
+      const latestReportId =
+        await this.embeddingService.latestEmbeddedReportId(repositoryId);
+
       const chunks = await this.embeddingService.similarChunks(
         repositoryId,
         queryEmbedding,
         6,
+        latestReportId,
       );
 
       if (chunks.length === 0) {
@@ -157,9 +164,14 @@ If the answer cannot be determined from the provided context, respond with exact
 REPOSITORY ANALYSIS CONTEXT:
 ${context}`;
 
-      // 7. Build contents with full history
+      // 7. Build contents with recent history (bounded so long chats stay fast/cheap)
+      const recentHistory = history.slice(-MAX_HISTORY_MESSAGES);
+      // Gemini expects the conversation to start with a user turn
+      while (recentHistory.length && recentHistory[0].role !== 'user') {
+        recentHistory.shift();
+      }
       const contents = [
-        ...history.map((msg) => ({
+        ...recentHistory.map((msg) => ({
           role: msg.role,
           parts: [{ text: msg.content }],
         })),
