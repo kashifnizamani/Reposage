@@ -5,26 +5,25 @@ import {
   CircularProgress,
   Alert,
   Chip,
+  Button,
 } from "@mui/material";
-import { useOutletContext, useParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   ResponsiveContainer,
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ReferenceLine,
-  AreaChart,
-  Area,
 } from "recharts";
-import { getRepoHistory } from "../api";
+import { getAnalysisDiff, getRepoHistory } from "../api";
 import type { RepoDetail, AnalysisJob } from "../types";
 import PlayArrowIcon from "@mui/icons-material/PlayArrowRounded";
-import { Button } from "@mui/material";
+import DiffCard from "../components/analysis/DiffCard";
 
 interface OutletContext {
   repo: RepoDetail | undefined;
@@ -45,7 +44,7 @@ function formatDate(dateStr: string): string {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const data = payload[0]?.payload;
   return (
@@ -111,7 +110,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export default function RepoHistory() {
   const { repo, handleAnalyze } = useOutletContext<OutletContext>();
-  const { repoId } = useParams();
+  const repoId = repo?.id;
 
   const {
     data: history,
@@ -121,6 +120,13 @@ export default function RepoHistory() {
     queryKey: ["repo-history", repoId],
     queryFn: () => getRepoHistory(repoId!),
     enabled: !!repoId,
+  });
+
+  const { data: diff } = useQuery({
+    queryKey: ["repo-diff", repoId],
+    queryFn: () => getAnalysisDiff(repoId!),
+    enabled: !!repoId,
+    staleTime: 60_000,
   });
 
   if (isLoading) {
@@ -211,7 +217,7 @@ export default function RepoHistory() {
                   scoreDelta !== null
                     ? `${scoreDelta > 0 ? "+" : ""}${scoreDelta}`
                     : "—",
-                sub: `vs previous analysis`,
+                sub: "vs previous analysis",
                 color:
                   scoreDelta === null
                     ? "#3d5570"
@@ -307,6 +313,9 @@ export default function RepoHistory() {
             ))}
           </Grid>
         )}
+
+        {/* Diff card */}
+        {diff && <DiffCard diff={diff} />}
 
         {/* Health score trend */}
         <Box
@@ -599,7 +608,7 @@ export default function RepoHistory() {
                   </Box>
 
                   {/* Category breakdown */}
-                  <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
+                  <Box sx={{ display: "flex", gap: 2, flexShrink: 0 }}>
                     {[
                       {
                         label: "Sec",

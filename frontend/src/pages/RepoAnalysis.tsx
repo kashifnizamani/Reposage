@@ -8,6 +8,9 @@ import type { RepoDetail, AnalysisJob } from "../types";
 import { useState } from "react";
 import IssueDetailDrawer from "../components/analysis/IssueDetailDrawer";
 import type { RepoIssue } from "../types";
+import DiffCard from "../components/analysis/DiffCard";
+import { getAnalysisDiff } from "../api/index.ts";
+import { useQuery } from "@tanstack/react-query";
 
 interface OutletContext {
   repo: RepoDetail | undefined;
@@ -44,6 +47,13 @@ export default function RepoAnalysis() {
       }
     : null;
 
+  const { data: diff } = useQuery({
+    queryKey: ["repo-diff", repo?.id],
+    queryFn: () => getAnalysisDiff(repo!.id),
+    enabled: !!repo?.id && !!report,
+    staleTime: 60_000,
+  });
+
   if (report) {
     return (
       <motion.div
@@ -51,6 +61,7 @@ export default function RepoAnalysis() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
+        {diff && <DiffCard diff={diff} />}
         {/* Result summary banner */}
         <Box
           sx={{
