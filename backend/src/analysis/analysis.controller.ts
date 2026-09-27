@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Logger,
   NotFoundException,
   Param,
   Post,
@@ -32,6 +33,8 @@ import {
 @ApiTags('Analysis')
 @Controller('analysis')
 export class AnalysisController {
+  private readonly logger = new Logger(AnalysisController.name);
+
   constructor(
     private readonly analysisService: AnalysisService,
     private readonly aiService: AiService,
@@ -156,7 +159,11 @@ export class AnalysisController {
       .then(() =>
         this.embeddingService.embedAndStore(reportId, report.repositoryId),
       )
-      .catch((err) => console.error('Summarize/embed error:', err));
+      .catch((err) =>
+        this.logger.error(
+          `Summarize/embed failed for report ${reportId}: ${err?.message ?? err}`,
+        ),
+      );
 
     return { message: 'Summarization started' };
   }

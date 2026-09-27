@@ -1,98 +1,224 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# RepoSage
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+**AI-powered code health analysis for GitHub repositories.**
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+RepoSage clones a GitHub repository, runs four static-analysis tools in parallel, turns
+the findings into a single **health score**, tracks how that score changes over time, and
+lets you **chat with your analysis** through a Retrieval-Augmented Generation (RAG) assistant.
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Features
 
-## Project setup
+| Area                    | What it does                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Multi-tool analysis** | ESLint (code quality), Semgrep OWASP Top 10 (security), Gitleaks (leaked secrets), JSCPD (duplication), run in parallel                                 |
+| **Health score**        | Density-based score (weighted issues per 1,000 lines of code) with a grade A–F; critical issues and leaked secrets cap the grade                        |
+| **History & diff**      | Every analysis is stored; issues are matched across runs by a **fingerprint** (rule + file + normalized code line), so moved code isn't reported as new |
+| **Issue triage**        | Mark issues _acknowledged / won't fix / fixed_; decisions carry over to the next analysis                                                               |
+| **AI summary**          | Gemini produces an executive summary, top priorities and quick wins                                                                                     |
+| **RAG chat**            | Ask questions about your repo; answers are grounded in the latest analysis using pgvector similarity search                                             |
+| **Guest mode**          | Analyze any public repo from its URL without signing in (results are not saved)                                                                         |
+| **GitHub login**        | OAuth sign-in and automatic repository sync                                                                                                             |
 
-```bash
-$ npm install
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser<br/>React + MUI] -->|/api| N[Vite proxy / nginx]
+    N --> API[NestJS API]
+    API -->|OAuth| GH[GitHub]
+    API --> J[Job store<br/>background analysis]
+    J -->|git clone --depth 1| TMP[(Temp clone)]
+    J --> T1[ESLint]
+    J --> T2[Semgrep]
+    J --> T3[Gitleaks]
+    J --> T4[JSCPD]
+    API --> DB[(PostgreSQL<br/>+ pgvector)]
+    API -->|summary + embeddings + chat| G[Gemini 2.5 Flash]
 ```
 
-## Compile and run the project
+**Analysis pipeline**
 
-```bash
-# development
-$ npm run start
+1. `POST /analysis/run` creates a job and returns a `jobId` immediately; the UI polls `GET /analysis/jobs/:jobId`.
+2. The repo is shallow-cloned into a temporary folder.
+3. ESLint, Semgrep, Gitleaks, JSCPD and a lines-of-code counter run **in parallel**.
+4. Issues are normalized, sorted, fingerprinted and scored.
+5. Report, issues and health score are saved in **one database transaction**.
+6. The clone is deleted.
+7. On request, Gemini writes an AI summary and the report is embedded (768-dimensional vectors) for chat.
 
-# watch mode
-$ npm run start:dev
+---
 
-# production mode
-$ npm run start:prod
+## Tech stack
+
+- **Backend:** NestJS 11, TypeScript, Prisma 7, PostgreSQL 16 + pgvector, Passport (GitHub OAuth + JWT), Swagger
+- **Frontend:** React 18, Vite, MUI 5, MUI X Data Grid, TanStack Query, Recharts, Framer Motion
+- **AI:** Google Gemini (`gemini-2.5-flash`, `gemini-embedding-001`)
+- **Analysis tools:** ESLint, Semgrep, Gitleaks, JSCPD
+- **Testing:** Jest, Supertest
+- **DevOps:** Docker, Docker Compose, nginx
+
+---
+
+## Health score
+
+```
+impact  = Σ severityWeight × categoryWeight        (over all issues)
+density = impact / max(KLOC, 1)                    (weighted issues per 1,000 lines)
+score   = 100 × e^(−density / 20)
 ```
 
-## Run tests
+| Severity | Weight |     | Category     | Weight |
+| -------- | ------ | --- | ------------ | ------ |
+| critical | 10     |     | security     | 1.0    |
+| high     | 7      |     | secrets      | 0.9    |
+| medium   | 4      |     | duplication  | 0.6    |
+| low      | 1      |     | code quality | 0.4    |
+
+**Caps:** any critical issue → max 59 (D) · any leaked secret → max 69 (C)
+**Grades:** A ≥ 90 · B ≥ 75 · C ≥ 60 · D ≥ 40 · F < 40
+
+---
+
+## Getting started
+
+### Option A: Docker (recommended)
+
+Requires Docker with the Compose plugin.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+# folder layout: reposage/{docker-compose.yml, backend/, frontend/}
+cd reposage
+docker compose up --build
 ```
 
-## Deployment
+- App: http://localhost:5173
+- API docs (Swagger): http://localhost:3000/api
+- Health check: http://localhost:3000/health
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+The database and migrations are handled automatically. Make sure `backend/.env` exists (see
+[Environment variables](#environment-variables)). Stop any local dev servers on ports 5173 / 3000 first.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Option B: Local development
+
+Prerequisites: Node.js 22+, PostgreSQL 16 with the **pgvector** extension, `git`,
+[`semgrep`](https://semgrep.dev/docs/getting-started/) and [`gitleaks`](https://github.com/gitleaks/gitleaks) on your `PATH`.
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Backend
+cd backend
+npm install
+npx prisma migrate deploy
+npx prisma generate
+npm run start:dev          # http://localhost:3000
+
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev                # http://localhost:5173
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
 
-## Resources
+## Environment variables
 
-Check out a few resources that may come in handy when working with NestJS:
+`backend/.env`
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Variable                  | Required | Description                                                                                                  |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`            | ✅       | PostgreSQL connection string                                                                                 |
+| `JWT_SECRET`              | ✅       | Secret used to sign login tokens                                                                             |
+| `GITHUB_CLIENT_ID`        | ✅       | GitHub OAuth app client ID                                                                                   |
+| `GITHUB_CLIENT_SECRET`    | ✅       | GitHub OAuth app client secret                                                                               |
+| `GITHUB_CALLBACK_URL`     | ✅       | e.g. `http://localhost:3000/auth/github/callback`                                                            |
+| `GEMINI_API_KEY`          | ✅       | Google AI Studio API key                                                                                     |
+| `PORT`                    |          | API port (default `3000`)                                                                                    |
+| `FRONTEND_URL`            |          | Frontend URL for the OAuth redirect and CORS; comma-separated list allowed (default `http://localhost:5173`) |
+| `MAX_CONCURRENT_ANALYSES` |          | Analyses allowed at the same time (default `3`)                                                              |
+| `MAX_STORED_ISSUES`       |          | Issues saved per report (default `300`)                                                                      |
 
-## Support
+**GitHub OAuth app:** GitHub → Settings → Developer settings → OAuth Apps → _New OAuth App_.
+Set the callback URL to the same value as `GITHUB_CALLBACK_URL`.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+---
 
-## Stay in touch
+## Testing
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+cd backend
+npm test            # unit tests
+npm run test:cov    # with coverage report (./coverage)
+npm run test:e2e    # boots the real app and tests it over HTTP (no DB needed)
+```
 
-## License
+- **112 unit tests + 12 end-to-end tests**
+- Covered: health score, URL parsing, the four tool runners (ESLint and JSCPD run for real),
+  fingerprints and the analysis diff, job queue limits, ownership / access control,
+  one-time login codes, the RAG chat flow, and the analysis pipeline.
+- Includes security regression tests, e.g. _"a malicious repository cannot execute a fake `jscpd` binary"_ and
+  _"GET /users never returns GitHub tokens"_.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+---
+
+## Security
+
+- Every private endpoint requires a JWT **and** checks that the user owns the repository, report, issue or chat.
+- The GitHub access token is used once at login and **never stored**.
+- Login uses a **one-time, 60-second code** in the redirect instead of putting the JWT in the URL.
+- Analysis tools run from RepoSage's own folder, never from inside the cloned (untrusted) repository.
+- Each tool run has a 10-minute timeout, and concurrent analyses are limited.
+- Request bodies are validated (`class-validator`, whitelist mode).
+- CORS is restricted to `FRONTEND_URL`.
+
+---
+
+## API overview
+
+Full interactive documentation is at **`/api`** (Swagger).
+
+| Method | Endpoint                               | Auth | Description                                 |
+| ------ | -------------------------------------- | ---- | ------------------------------------------- |
+| GET    | `/health`                              |      | API + database status                       |
+| GET    | `/auth/github`                         |      | Start GitHub login                          |
+| POST   | `/auth/exchange`                       |      | Exchange a one-time login code for a JWT    |
+| GET    | `/users/me`                            | ✅   | Current user                                |
+| POST   | `/analysis/public`                     |      | Guest analysis from a GitHub URL            |
+| POST   | `/analysis/run`                        | ✅   | Analyze one of your repositories            |
+| GET    | `/analysis/jobs/:jobId`                |      | Poll job progress / result                  |
+| POST   | `/analysis/summarize/:reportId`        | ✅   | Generate AI summary + embeddings            |
+| GET    | `/repositories/dashboard-stats`        | ✅   | Dashboard numbers                           |
+| GET    | `/repositories/:repoId`                | ✅   | Repository + latest report                  |
+| GET    | `/repositories/:repoId/history`        | ✅   | Score history                               |
+| GET    | `/repositories/:repoId/diff`           | ✅   | New / resolved issues vs. previous analysis |
+| GET    | `/repositories/issues/global`          | ✅   | All your issues (filter + paginate)         |
+| PATCH  | `/repositories/issues/:issueId/status` | ✅   | Triage an issue                             |
+| POST   | `/repositories/external`               | ✅   | Add + analyze any public repo               |
+| POST   | `/chat/:repositoryId`                  | ✅   | Ask the RAG assistant                       |
+
+---
+
+## Project structure
+
+```
+backend/
+├── prisma/                  # schema + migrations
+├── src/
+│   ├── analysis/            # jobs, git, runners (eslint/semgrep/gitleaks/jscpd), scoring, fingerprints
+│   ├── ai/                  # Gemini summary + embeddings
+│   ├── chat/                # RAG chat
+│   ├── auth/                # GitHub OAuth, JWT, one-time login codes
+│   ├── repositories/        # repos, history, diff, issues
+│   ├── users/  github/  prisma/  common/
+│   └── main.ts
+└── test/                    # e2e tests
+frontend/
+└── src/
+    ├── pages/               # Landing, Dashboard, Repositories, Issues, repo tabs
+    ├── components/          # analysis, layout, common UI
+    ├── api/  hooks/  context/  theme/  types/
+```
+
+---

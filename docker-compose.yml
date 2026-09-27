@@ -1,0 +1,57 @@
+# RepoSage — full stack in one command:
+#   docker compose up --build
+#
+# Expected folder layout:
+#   reposage/
+#   ├── docker-compose.yml   <- this file
+#   ├── backend/             (with your .env)
+#   └── frontend/
+#
+# Open http://localhost:5173  ·  API docs: http://localhost:3000/api
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: reposage
+      POSTGRES_PASSWORD: reposage
+      POSTGRES_DB: reposage
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reposage -d reposage"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Not published to the host, so it never clashes with a local Postgres.
+    # Uncomment to inspect it with psql / Prisma Studio on port 5433:
+    # ports:
+    #   - "5433:5432"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      # These override the values in backend/.env
+      DATABASE_URL: postgresql://reposage:reposage@db:5432/reposage
+      FRONTEND_URL: http://localhost:5173
+      PORT: "3000"
+    ports:
+      - "3000:3000" # needed for the GitHub OAuth callback + Swagger
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

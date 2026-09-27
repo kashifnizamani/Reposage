@@ -25,6 +25,7 @@ lerna-debug.log*
 
 # Tests
 /coverage
+/backend/coverage
 /.nyc_output
 
 # IDEs and editors

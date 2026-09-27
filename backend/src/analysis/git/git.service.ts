@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import simpleGit, { SimpleGit } from 'simple-git';
 import * as os from 'os';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class GitService {
@@ -18,7 +18,7 @@ export class GitService {
     const tempDir = path.join(
       os.tmpdir(),
       'reposage-analysis',
-      `repo-${uuidv4()}`,
+      `repo-${randomUUID()}`,
     );
     const repoUrl = `https://github.com/${owner}/${repo}.git`;
 

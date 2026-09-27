@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  Logger,
   Post,
   Req,
   Res,
@@ -22,6 +23,8 @@ import { ExchangeCodeDto } from './dto/exchange-code.dto';
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly usersService: UsersService,
     private readonly githubService: GithubService,
@@ -52,7 +55,7 @@ export class AuthController {
     try {
       await this.githubService.syncUserRepos(dbUser.id, user.accessToken);
     } catch (error: any) {
-      console.error('Repository sync failed:', error.message);
+      this.logger.error(`Repository sync failed: ${error.message}`);
     }
 
     const jwt = this.jwtService.sign({

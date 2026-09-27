@@ -1,22 +1,19 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
-describe('AppController', () => {
-  let appController: AppController;
-
-  beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
-      controllers: [AppController],
-      providers: [AppService],
-    }).compile();
-
-    appController = app.get<AppController>(AppController);
+describe('AppController (health)', () => {
+  it('reports ok when the database answers', async () => {
+    const prisma = { $queryRaw: jest.fn().mockResolvedValue([{ 1: 1 }]) };
+    const controller = new AppController(new AppService(prisma as any));
+    await expect(controller.getHealth()).resolves.toMatchObject({ status: 'ok', database: 'up' });
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  it('reports degraded when the database is down', async () => {
+    const prisma = { $queryRaw: jest.fn().mockRejectedValue(new Error('ECONNREFUSED')) };
+    const controller = new AppController(new AppService(prisma as any));
+    await expect(controller.getHealth()).resolves.toMatchObject({
+      status: 'degraded',
+      database: 'down',
     });
   });
 });
