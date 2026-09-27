@@ -47,7 +47,12 @@ export class AuthController {
       sub: dbUser.id,
     });
 
-    // Redirect to frontend with token in URL
-    res.redirect(`http://localhost:5173/auth/callback?token=${jwt}`);
+    // Redirect to frontend with token in URL.
+    // Set FRONTEND_URL in .env for deployment; defaults to the Vite dev server.
+    const frontendUrl = (
+      process.env.FRONTEND_URL ?? 'http://localhost:5173'
+    ).replace(/\/+$/, '');
+
+    res.redirect(`${frontendUrl}/auth/callback?token=${jwt}`);
   }
 }

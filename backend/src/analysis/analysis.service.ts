@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 
 import { GitService } from './git/git.service';
@@ -19,6 +19,19 @@ import {
   getHealthGrade,
 } from './utils/health-score.util';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { countLinesOfCode } from './utils/count-lines.util';
+
+/**
+ * Max analyses running at the same time (each one clones a repo and runs
+ * 4 CLI tools). Override with MAX_CONCURRENT_ANALYSES in .env.
+ * Read lazily so the value from .env is available (ConfigModule loads it at startup).
+ */
+function maxConcurrentAnalyses(): number {
+  return Math.max(
+    1,
+    parseInt(process.env.MAX_CONCURRENT_ANALYSES ?? '', 10) || 3,
+  );
+}
 
 @Injectable()
 export class AnalysisService {
@@ -39,6 +52,14 @@ export class AnalysisService {
    * The caller polls GET /analysis/jobs/:jobId for status + result.
    */
   startAnalysis(dto: RunAnalysisDto): AnalysisJob {
+    // Protects the server from being flooded (the guest endpoint is public).
+    if (this.jobStore.countActive() >= maxConcurrentAnalyses()) {
+      throw new HttpException(
+        'The analyzer is busy right now. Please try again in a minute.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
     const jobId = randomUUID();
     const job = this.jobStore.create(jobId);
 
@@ -71,18 +92,21 @@ export class AnalysisService {
         step: 'Running ESLint, Semgrep, Gitleaks and JSCPD in parallel…',
       });
 
-      const [eslint, security, secrets, duplication] = await Promise.all([
-        this.eslintRunner.run(repoPath),
-        this.semgrepRunner.run(repoPath),
-        this.gitleaksRunner.run(repoPath),
-        this.jscpdRunner.run(repoPath),
-      ]);
+      const [eslint, security, secrets, duplication, linesOfCode] =
+        await Promise.all([
+          this.eslintRunner.run(repoPath),
+          this.semgrepRunner.run(repoPath),
+          this.gitleaksRunner.run(repoPath),
+          this.jscpdRunner.run(repoPath),
+          countLinesOfCode(repoPath),
+        ]);
 
       console.log('Tool results:', {
         eslint: eslint.length,
         semgrep: security.length,
         gitleaks: secrets.length,
         jscpd: duplication.length,
+        linesOfCode,
       });
 
       const allIssues: AnalysisIssue[] = [
@@ -95,7 +119,7 @@ export class AnalysisService {
       const sortedIssues = sortIssues(allIssues);
       const top100 = sortedIssues.slice(0, 100);
 
-      const healthScore = calculateHealthScore(allIssues);
+      const healthScore = calculateHealthScore(allIssues, linesOfCode);
       const healthGrade = getHealthGrade(healthScore);
 
       const result: AnalysisResponse = {

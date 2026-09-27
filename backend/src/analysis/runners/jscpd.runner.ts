@@ -1,12 +1,22 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { readFileSync, existsSync, rmSync } from 'fs';
+import { readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 
 import { CliUtil } from '../utils/cli.util';
 import { AnalysisRunner } from './base.runner';
 import { AnalysisIssue } from '../dto/analysis-issue.dto';
 import { mapDuplicationSeverity } from '../utils/severity.mapper';
+import {
+  nodeCommand,
+  quote,
+  resolveLocalNodeBin,
+  toRepoRelativePath,
+} from '../utils/tool-paths.util';
+
+// Preferred: jscpd from RepoSage's own node_modules, run with our own Node.
+const JSCPD_ENTRY = resolveLocalNodeBin('jscpd');
 
 @Injectable()
 export class JscpdRunner implements AnalysisRunner {
@@ -15,21 +25,43 @@ export class JscpdRunner implements AnalysisRunner {
   constructor(private readonly cliUtil: CliUtil) {}
 
   async run(repoPath: string): Promise<AnalysisIssue[]> {
-    const reportDir = path.join(repoPath, 'report');
+    // Report goes OUTSIDE the cloned repo, in our own temp folder.
+    const reportDir = path.join(
+      os.tmpdir(),
+      'reposage-analysis',
+      `jscpd-${randomUUID()}`,
+    );
     const reportFile = path.join(reportDir, 'jscpd-report.json');
 
     try {
-      const command = 'npx jscpd --reporters json --output report --silent .';
+      mkdirSync(reportDir, { recursive: true });
 
-      await this.cliUtil.runCommand(command, repoPath);
+      // SECURITY: previously `npx jscpd` ran INSIDE the cloned repo, so npx
+      // could pick up a fake jscpd committed by that repo (remote code
+      // execution). Now the command always runs from RepoSage's own folder
+      // and the repo is only passed as a path to scan.
+      const executable = JSCPD_ENTRY ? nodeCommand(JSCPD_ENTRY) : 'npx jscpd';
+
+      const command = `${executable} ${quote(repoPath)} --reporters json --output ${quote(reportDir)} --silent`;
+
+      await this.cliUtil.runCommand(command, process.cwd());
 
       if (!existsSync(reportFile)) {
         return [];
       }
 
       const content = readFileSync(reportFile, 'utf-8');
-      return this.parseJscpdOutput(content);
+      return this.parseJscpdOutput(content, repoPath);
     } catch (error: any) {
+      // jscpd may exit non-zero but still write a report
+      if (existsSync(reportFile)) {
+        try {
+          return this.parseJscpdOutput(readFileSync(reportFile, 'utf-8'), repoPath);
+        } catch {
+          // fall through to logging
+        }
+      }
+
       this.logger.error('JSCPD failed', {
         message: error.message,
         code: error.code,
@@ -49,7 +81,7 @@ export class JscpdRunner implements AnalysisRunner {
     }
   }
 
-  private parseJscpdOutput(output: string): AnalysisIssue[] {
+  private parseJscpdOutput(output: string, repoPath: string): AnalysisIssue[] {
     const parsed = JSON.parse(output);
     const issues: AnalysisIssue[] = [];
 
@@ -64,11 +96,11 @@ export class JscpdRunner implements AnalysisRunner {
         title: 'Duplicated Code Block',
         description: duplication.fragment?.slice(0, 200) || 'Duplicate code',
 
-        filePath: duplication.firstFile.name,
+        filePath: toRepoRelativePath(repoPath, duplication.firstFile.name),
         line: duplication.firstFile.start,
         endLine: duplication.firstFile.end,
 
-        relatedFile: duplication.secondFile.name,
+        relatedFile: toRepoRelativePath(repoPath, duplication.secondFile.name),
       });
     }
 

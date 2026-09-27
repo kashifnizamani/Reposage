@@ -2,12 +2,14 @@ import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 
 import { CliUtil } from '../utils/cli.util';
-import { readFileSync, unlinkSync, existsSync } from 'fs';
+import { readFileSync, unlinkSync, existsSync, mkdirSync } from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 
 import { AnalysisRunner } from './base.runner';
 import { AnalysisIssue } from '../dto/analysis-issue.dto';
 import { mapGitleaksSeverity } from '../utils/severity.mapper';
+import { quote, toRepoRelativePath } from '../utils/tool-paths.util';
 
 @Injectable()
 export class GitleaksRunner implements AnalysisRunner {
@@ -16,16 +18,26 @@ export class GitleaksRunner implements AnalysisRunner {
   constructor(private readonly cliUtil: CliUtil) {}
 
   async run(repoPath: string): Promise<AnalysisIssue[]> {
-    const reportPath = path.join(repoPath, 'gitleaks-report.json');
+    // Report goes OUTSIDE the cloned repo, in our own temp folder.
+    const reportDir = path.join(os.tmpdir(), 'reposage-analysis');
+    const reportPath = path.join(reportDir, `gitleaks-${randomUUID()}.json`);
 
     try {
-      const command = `gitleaks detect --source . --report-format json --report-path ${reportPath} --exit-code 0`;
+      mkdirSync(reportDir, { recursive: true });
 
-      await this.cliUtil.runCommand(command, repoPath);
+      // SECURITY: run from RepoSage's own folder, not inside the cloned repo
+      // (on Windows cmd.exe searches the current folder for executables first).
+      const command = `gitleaks detect --source ${quote(repoPath)} --report-format json --report-path ${quote(reportPath)} --exit-code 0`;
+
+      await this.cliUtil.runCommand(command, process.cwd());
+
+      if (!existsSync(reportPath)) {
+        return [];
+      }
 
       const reportContent = readFileSync(reportPath, 'utf-8');
 
-      return this.parseGitleaksOutput(reportContent.trim() || '[]');
+      return this.parseGitleaksOutput(reportContent.trim() || '[]', repoPath);
     } catch (error: any) {
       this.logger.error('Gitleaks failed', {
         message: error.message,
@@ -46,7 +58,7 @@ export class GitleaksRunner implements AnalysisRunner {
     }
   }
 
-  private parseGitleaksOutput(output: string): AnalysisIssue[] {
+  private parseGitleaksOutput(output: string, repoPath: string): AnalysisIssue[] {
     const parsed = JSON.parse(output);
     const issues: AnalysisIssue[] = [];
 
@@ -61,7 +73,7 @@ export class GitleaksRunner implements AnalysisRunner {
         title: finding.RuleID,
         description: finding.Description,
 
-        filePath: finding.File,
+        filePath: toRepoRelativePath(repoPath, finding.File),
         line: finding.StartLine,
 
         ruleId: finding.RuleID,

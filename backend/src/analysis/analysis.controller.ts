@@ -6,9 +6,15 @@ import {
   NotFoundException,
   Param,
   Post,
+  Request,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AnalysisService } from './analysis.service';
 import { RunAnalysisDto } from './dto/analysis-run.dto';
 import { AnalysisJobResponseDto } from './dto/analysis-job-response.dto';
@@ -18,6 +24,10 @@ import { AiService } from 'src/ai/ai.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { EmbeddingService } from 'src/ai/embedding.service';
 import { PrismaService } from 'src/prisma/prisma.service';
+import {
+  assertReportOwner,
+  assertRepoOwner,
+} from 'src/common/utils/ownership.util';
 
 @ApiTags('Analysis')
 @Controller('analysis')
@@ -67,13 +77,42 @@ export class AnalysisController {
   }
 
   /**
-   * Accepts owner + repo directly
+   * AUTHENTICATED FLOW.
+   * Previously this endpoint had no guard and trusted any repositoryId, so
+   * anyone could write reports into anyone's repository.
+   * Now: must be logged in, must own the repository, and owner/repo are taken
+   * from the database record (not from the request body).
    */
   @Post('run')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Start a background analysis job (authenticated)' })
   @ApiOkResponse({ type: AnalysisJobResponseDto })
-  startAnalysis(@Body() dto: RunAnalysisDto): AnalysisJobResponseDto {
-    const job = this.analysisService.startAnalysis(dto);
+  async startAnalysis(
+    @Body() dto: RunAnalysisDto,
+    @Request() req: any,
+  ): Promise<AnalysisJobResponseDto> {
+    if (!dto.repositoryId) {
+      throw new BadRequestException('repositoryId is required');
+    }
+
+    const repo = await assertRepoOwner(
+      this.prisma,
+      dto.repositoryId,
+      req.user.id,
+    );
+
+    // Trust the DB, not the body. Fall back to the body only if fullName is odd.
+    const [dbOwner, dbRepo] = (repo.fullName ?? '').split('/');
+    const owner = dbOwner && dbRepo ? dbOwner : dto.owner;
+    const repoName = dbOwner && dbRepo ? dbRepo : dto.repo;
+
+    const job = this.analysisService.startAnalysis({
+      owner,
+      repo: repoName,
+      repositoryId: repo.id,
+    });
+
     return {
       jobId: job.id,
       status: job.status,
@@ -83,7 +122,7 @@ export class AnalysisController {
 
   /**
    * POLLING ENDPOINT — used by both guest and authenticated flows.
-   * Call every 3 seconds until status is 'completed' or 'failed'.
+   * Job IDs are random UUIDs, so they can't be guessed.
    */
   @Get('jobs/:jobId')
   @ApiOperation({ summary: 'Poll job status and result' })
@@ -106,21 +145,17 @@ export class AnalysisController {
 
   @Post('summarize/:reportId')
   @UseGuards(JwtAuthGuard)
-  async summarize(@Param('reportId') reportId: string) {
+  @ApiBearerAuth()
+  async summarize(@Param('reportId') reportId: string, @Request() req: any) {
+    // Only the owner of the report's repository may trigger AI summarization
+    const report = await assertReportOwner(this.prisma, reportId, req.user.id);
+
     // Run summarization, then embedding sequentially in background
     this.aiService
       .summarizeAndStore(reportId)
-      .then(async () => {
-        // Fetch repositoryId from the report
-        const report = await this.prisma.analysisReport.findUniqueOrThrow({
-          where: { id: reportId },
-          select: { repositoryId: true },
-        });
-        await this.embeddingService.embedAndStore(
-          reportId,
-          report.repositoryId,
-        );
-      })
+      .then(() =>
+        this.embeddingService.embedAndStore(reportId, report.repositoryId),
+      )
       .catch((err) => console.error('Summarize/embed error:', err));
 
     return { message: 'Summarization started' };
