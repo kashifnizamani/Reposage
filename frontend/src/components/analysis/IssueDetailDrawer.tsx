@@ -15,9 +15,10 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateIssueStatus } from "../../api";
+import { describeApiError } from "../../api/errors";
 import type { RepoIssue } from "../../types";
 
 interface Props {
@@ -76,21 +77,50 @@ export default function IssueDetailDrawer({ issue, onClose, repoId }: Props) {
   const [note, setNote] = useState(issue?.statusNote ?? "");
   const [statusChanged, setStatusChanged] = useState(false);
 
-  // Reset state when issue changes
+  // Keep the form in sync with the issue being shown: a different issue was
+  // opened, or the same issue was refreshed after saving.
+  useEffect(() => {
+    setStatus(issue?.status ?? "open");
+    setNote(issue?.statusNote ?? "");
+    setStatusChanged(false);
+  }, [issue?.id, issue?.status, issue?.statusNote]);
+
   const currentStatus = issue?.status ?? "open";
   const currentNote = issue?.statusNote ?? "";
 
   const mutation = useMutation({
     mutationFn: () => updateIssueStatus(issue!.id, status, note || undefined),
-    onSuccess: () => {
+    onSuccess: (updated: any) => {
       setStatusChanged(false);
+      // Show the new status in the issue table immediately…
+      queryClient.setQueryData(["repo", repoId], (old: any) => {
+        if (!old?.latestReport?.issues) return old;
+        return {
+          ...old,
+          latestReport: {
+            ...old.latestReport,
+            issues: old.latestReport.issues.map((i: RepoIssue) =>
+              i.id === issue!.id
+                ? {
+                    ...i,
+                    status,
+                    statusNote: note || null,
+                    statusUpdatedAt:
+                      updated?.statusUpdatedAt ?? new Date().toISOString(),
+                  }
+                : i,
+            ),
+          },
+        };
+      });
+      // …then reload from the server to be sure everything matches
       queryClient.invalidateQueries({ queryKey: ["repo", repoId] });
       queryClient.invalidateQueries({ queryKey: ["global-issues"] });
     },
   });
 
   const handleStatusChange = (newStatus: string) => {
-    setStatus(newStatus);
+    setStatus(newStatus as RepoIssue["status"]);
     setStatusChanged(newStatus !== currentStatus || note !== currentNote);
   };
 
@@ -277,6 +307,19 @@ export default function IssueDetailDrawer({ issue, onClose, repoId }: Props) {
                 >
                   {mutation.isPending ? "Saving…" : "Save Status"}
                 </Button>
+              )}
+
+              {mutation.isError && (
+                <Typography
+                  sx={{ fontSize: 12, color: "error.main", mt: 1, textAlign: "center" }}
+                >
+                  {
+                    describeApiError(
+                      mutation.error,
+                      "Could not save the status. Please try again.",
+                    ).message
+                  }
+                </Typography>
               )}
 
               {issue.statusUpdatedAt && !statusChanged && (

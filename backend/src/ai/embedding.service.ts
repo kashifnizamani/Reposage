@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenAI } from '@google/genai';
+import { withGeminiRetry } from './gemini-errors.util';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 /** Max issue chunks embedded per report (keeps Gemini usage bounded). */
@@ -86,21 +87,31 @@ QUICK WINS: ${(s.quickWins as string[]).join(', ')}`,
     // PostgreSQL uses vector(768), so request 768-dimensional embeddings.
     const embeddingDimensions = 768;
 
-    // Embed in batches of 20
-    const batchSize = 20;
+    // Embed 5 chunks at a time (bursts of 20 parallel calls hit the free-tier
+    // per-minute limit); each call is retried on temporary Gemini errors.
+    const batchSize = 5;
 
     for (let i = 0; i < chunks.length; i += batchSize) {
       const batch = chunks.slice(i, i + batchSize);
 
       const embedResults = await Promise.all(
         batch.map(async (chunk) => {
-          const result = await this.genAI.models.embedContent({
-            model: embeddingModel,
-            contents: chunk.content,
-            config: {
-              outputDimensionality: embeddingDimensions,
+          const result = await withGeminiRetry(
+            () =>
+              this.genAI.models.embedContent({
+                model: embeddingModel,
+                contents: chunk.content,
+                config: {
+                  outputDimensionality: embeddingDimensions,
+                },
+              }),
+            {
+              label: 'embedding',
+              attempts: 5,
+              maxWaitMs: 60_000,
+              logger: this.logger,
             },
-          });
+          );
 
           const values = result.embeddings?.[0]?.values;
 

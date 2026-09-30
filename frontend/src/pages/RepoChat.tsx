@@ -14,10 +14,13 @@ import SendIcon from "@mui/icons-material/Send";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import PersonIcon from "@mui/icons-material/Person";
 import AddIcon from "@mui/icons-material/Add";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import { useOutletContext } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sendChatMessage, getChatSessions, getSessionMessages } from "../api";
+import { describeApiError, type ApiErrorInfo } from "../api/errors";
 import type { RepoDetail, AnalysisJob } from "../types";
 
 interface OutletContext {
@@ -31,6 +34,53 @@ interface Message {
   role: "user" | "model";
   content: string;
   sources?: any[];
+  /** Set when the question could not be answered. */
+  error?: ApiErrorInfo;
+  /** The question to send again when the user clicks "Try again". */
+  retryText?: string;
+  /** When the error happened (for the retry countdown). */
+  failedAt?: number;
+}
+
+/**
+ * "Try again" button. When the backend says how long to wait (rate limit),
+ * it counts down first so the user doesn't hit the limit again immediately.
+ */
+function RetryButton({
+  error,
+  failedAt,
+  disabled,
+  onRetry,
+}: {
+  error: ApiErrorInfo;
+  failedAt: number;
+  disabled: boolean;
+  onRetry: () => void;
+}) {
+  const waitUntil = failedAt + (error.retryAfterSeconds ?? 0) * 1000;
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    if (Date.now() >= waitUntil) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [waitUntil]);
+
+  const secondsLeft = Math.max(0, Math.ceil((waitUntil - now) / 1000));
+
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      color="error"
+      startIcon={<RefreshIcon sx={{ fontSize: 14 }} />}
+      disabled={disabled || secondsLeft > 0}
+      onClick={onRetry}
+      sx={{ mt: 1, fontSize: 11, py: 0.25 }}
+    >
+      {secondsLeft > 0 ? `Try again in ${secondsLeft}s` : "Try again"}
+    </Button>
+  );
 }
 
 export default function RepoChat() {
@@ -82,12 +132,13 @@ export default function RepoChat() {
     setActiveSessionId(sessionId);
   };
 
-  const handleSend = async () => {
-    if (!input.trim() || !repo || loading) return;
+  const handleSend = async (textOverride?: string) => {
+    const text = (textOverride ?? input).trim();
+    if (!text || !repo || loading) return;
 
-    const userMessage: Message = { role: "user", content: input.trim() };
+    const userMessage: Message = { role: "user", content: text };
     setMessages((prev) => [...prev, userMessage]);
-    setInput("");
+    if (textOverride === undefined) setInput("");
     setLoading(true);
 
     try {
@@ -108,14 +159,40 @@ export default function RepoChat() {
         ...prev,
         { role: "model", content: response.reply, sources: response.sources },
       ]);
-    } catch {
+    } catch (err) {
+      // Show what actually went wrong (e.g. AI rate limit) and offer a retry.
+      // The backend does not keep the unanswered question, so retrying is safe.
+      const error = describeApiError(
+        err,
+        "The assistant could not answer right now. Please try again.",
+      );
       setMessages((prev) => [
         ...prev,
-        { role: "model", content: "Something went wrong. Please try again." },
+        {
+          role: "model",
+          content: error.message,
+          error,
+          retryText: text,
+          failedAt: Date.now(),
+        },
       ]);
     } finally {
       setLoading(false);
     }
+  };
+
+  /** Removes the failed question + error bubble, then asks again. */
+  const handleRetry = (errorIndex: number) => {
+    const failed = messages[errorIndex];
+    if (!failed?.retryText) return;
+    setMessages((prev) =>
+      prev.filter(
+        (_, i) =>
+          i !== errorIndex &&
+          !(i === errorIndex - 1 && prev[i].role === "user"),
+      ),
+    );
+    handleSend(failed.retryText);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -340,6 +417,10 @@ export default function RepoChat() {
                       <PersonIcon
                         sx={{ fontSize: 14, color: "primary.main" }}
                       />
+                    ) : msg.error ? (
+                      <ErrorOutlineIcon
+                        sx={{ fontSize: 14, color: "error.main" }}
+                      />
                     ) : (
                       <AutoAwesomeIcon
                         sx={{ fontSize: 14, color: "#00ff88" }}
@@ -353,10 +434,16 @@ export default function RepoChat() {
                       bgcolor:
                         msg.role === "user"
                           ? "rgba(0,212,255,0.08)"
-                          : "background.paper",
+                          : msg.error
+                            ? "rgba(255,82,82,0.08)"
+                            : "background.paper",
                       border: "1px solid",
                       borderColor:
-                        msg.role === "user" ? "rgba(0,212,255,0.2)" : "divider",
+                        msg.role === "user"
+                          ? "rgba(0,212,255,0.2)"
+                          : msg.error
+                            ? "rgba(255,82,82,0.4)"
+                            : "divider",
                       borderRadius: 2,
                     }}
                   >
@@ -370,6 +457,14 @@ export default function RepoChat() {
                     >
                       {msg.content}
                     </Typography>
+                    {msg.error && msg.retryText && (
+                      <RetryButton
+                        error={msg.error}
+                        failedAt={msg.failedAt ?? 0}
+                        disabled={loading}
+                        onRetry={() => handleRetry(i)}
+                      />
+                    )}
                   </Paper>
                 </Box>
               </motion.div>
@@ -418,7 +513,7 @@ export default function RepoChat() {
             }}
           />
           <IconButton
-            onClick={handleSend}
+            onClick={() => handleSend()}
             disabled={!input.trim() || loading}
             sx={{
               bgcolor: "primary.main",

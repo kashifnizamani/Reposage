@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenAI } from '@google/genai';
+import { withGeminiRetry } from './gemini-errors.util';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
@@ -54,46 +55,64 @@ export class AiService {
         .join('\n\n');
 
       const prompt = `
-You are a code quality analyst. Analyze these repository issues and respond with ONLY a JSON object.
+You are a friendly senior developer mentoring a computer-science student.
+The student just ran an automated analysis on their own GitHub repository and wants to understand the results and learn how to fix them.
+Respond with ONLY a JSON object.
 
-Repository stats:
+Analysis results:
 - Total issues: ${report.totalIssues}
 - Critical: ${report.critical}, High: ${report.high}, Medium: ${report.medium}, Low: ${report.low}
 - Security issues: ${report.securityCount}
 - Code quality issues: ${report.codeQualityCount}
-- Secrets exposed: ${report.secretsCount}
-- Code duplication: ${report.duplicationCount}
+- Exposed secrets (passwords, API keys): ${report.secretsCount}
+- Duplicated code blocks: ${report.duplicationCount}
 
-Top issues by category:
+Most important issues found:
 ${issueLines}
+
+How to write:
+- Write for a student: simple, everyday English, short sentences, encouraging tone.
+- Explain the IDEA behind each problem before the fix. Say what could go wrong in real life
+  (for example: "someone could steal your database password" instead of "credential exposure").
+- If you use a technical term (e.g. XSS, SQL injection, code duplication), explain it in a few plain words the first time.
+- Do NOT just list files or rule names. Mention a file only as an example of where to look.
+- Group similar problems together instead of repeating them one by one.
+- Give fixes as clear steps the student can actually do, in the order they should do them.
+- Be honest about serious problems, but never harsh or discouraging.
+- Plain text only: no markdown, no asterisks, no code blocks.
 
 Respond with exactly this JSON structure:
 {
-  "executiveSummary": "2-3 sentences describing overall health and most critical concerns",
+  "executiveSummary": "3-4 sentences: how healthy the project is overall, the one or two most important things to understand, and an encouraging next step.",
   "topPriorities": [
-    "Specific actionable item 1",
-    "Specific actionable item 2",
-    "Specific actionable item 3"
+    "Priority 1 in 2-3 sentences: what the problem is, why it matters in real life, and how to fix it step by step."
   ],
   "quickWins": [
-    "Easy fix 1",
-    "Easy fix 2"
+    "Quick win 1 in 1-2 sentences: a small, easy change the student can make today and what it improves."
   ]
 }
 
-topPriorities: 3-5 items, most impactful things to fix first.
-quickWins: 2-3 low-effort, high-value fixes the developer can do immediately.
-Be specific — mention actual file names or categories from the data above.
+topPriorities: 3-5 items, most important first. Each item teaches one concept (what, why, how to fix).
+quickWins: 2-3 small tasks that take less than 15 minutes each.
+If there are exposed secrets, the first priority must explain how to remove them and why the secret must also be changed (rotated).
       `.trim();
-
       // Generate structured JSON response
-      const geminiResult = await this.genAI.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
+      const geminiResult = await withGeminiRetry(
+        () =>
+          this.genAI.models.generateContent({
+            model: 'gemini-2.5-flash',
+            contents: prompt,
+            config: {
+              responseMimeType: 'application/json',
+            },
+          }),
+        {
+          label: 'AI summary',
+          attempts: 4,
+          maxWaitMs: 60_000,
+          logger: this.logger,
         },
-      });
+      );
 
       const text = geminiResult.text?.trim() ?? '';
 

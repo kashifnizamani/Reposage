@@ -2,6 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenAI } from '@google/genai';
 import { EmbeddingService } from 'src/ai/embedding.service';
+import {
+  classifyGeminiError,
+  EmptyAiResponseError,
+  toAiHttpException,
+  withGeminiRetry,
+} from 'src/ai/gemini-errors.util';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 export interface ChatMessage {
@@ -93,21 +99,26 @@ export class ChatService {
     const history = await this.getSessionMessages(resolvedSessionId);
 
     // 3. Save user message immediately
-    await this.prisma.chatMessage.create({
+    const userMessage = await this.prisma.chatMessage.create({
       data: {
         sessionId: resolvedSessionId,
         role: 'user',
         content: message,
       },
     });
+    const isNewSession = resolvedSessionId !== sessionId;
 
     try {
-      // 4. Embed user message
-      const embeddingResult = await this.genAI.models.embedContent({
-        model: 'gemini-embedding-001',
-        contents: message,
-        config: { outputDimensionality: 768 },
-      });
+      // 4. Embed user message (retried on temporary Gemini errors)
+      const embeddingResult = await withGeminiRetry(
+        () =>
+          this.genAI.models.embedContent({
+            model: 'gemini-embedding-001',
+            contents: message,
+            config: { outputDimensionality: 768 },
+          }),
+        { label: 'chat embedding', logger: this.logger },
+      );
 
       const queryEmbedding = embeddingResult.embeddings?.[0]?.values;
 
@@ -144,22 +155,27 @@ export class ChatService {
         .map((chunk, index) => `[Source ${index + 1}]\n${chunk.content}`)
         .join('\n\n');
 
-      const systemPrompt = `You are RepoSage, an AI code quality assistant for the repository "${repoName}".
+      const systemPrompt = `You are RepoSage, a friendly coding mentor helping a student improve their repository "${repoName}".
 
-Your job is to answer questions about this repository's code quality, security issues, and analysis results.
+YOUR GOAL
+Teach the student to understand and fix the problems found in their code. Explain like a patient senior developer talking to a junior: simple words, clear reasons, practical steps.
 
-IMPORTANT RULES:
-- Answer ONLY using the repository analysis context provided below.
-- Do not invent issues, files, line numbers, or statistics.
-- Reference actual file names when available.
-- Reference line numbers when available.
-- Mention severity levels when relevant.
-- Mention issue categories when relevant.
-- Give specific and actionable recommendations.
-- Keep answers concise and easy to understand.
+HOW TO ANSWER
+- Start with a direct, one or two sentence answer to the question.
+- Explain the idea behind the problem in plain English and why it matters (what could go wrong in real life).
+- Then give the fix as short numbered steps. When it helps, include a small before/after code example (a few lines only).
+- Explain any technical term the first time you use it.
+- Do not just list files, rule IDs or line numbers. Mention a file and line only to show WHERE to apply the fix.
+- If several issues have the same cause, explain the cause once and say where it appears.
+- Keep answers focused: usually under 200 words, unless the student asks for more detail.
+- End with a short tip or a suggestion of what to fix next, when it is useful.
+- Be encouraging. Never make the student feel bad about mistakes.
+- Format as plain text: use line breaks and numbered steps, but no markdown symbols like **, # or tables.
 
-If the answer cannot be determined from the provided context, respond with exactly:
-"I don't have enough information about that from this repository's analysis."
+FACTS AND ACCURACY
+- Facts about THIS repository (which issues exist, files, lines, severities, counts) must come ONLY from the analysis context below. Never invent issues, files, line numbers or numbers.
+- You may use your general programming knowledge to explain concepts and fixes (for example, what SQL injection is or how to use environment variables).
+- If the context does not contain what the student asked about their repository, say so kindly, explain the concept in general if that helps, and suggest re-running the analysis or asking about a specific issue.
 
 REPOSITORY ANALYSIS CONTEXT:
 ${context}`;
@@ -181,17 +197,21 @@ ${context}`;
         },
       ];
 
-      // 8. Generate response
-      const result = await this.genAI.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents,
-        config: { systemInstruction: systemPrompt },
-      });
+      // 8. Generate response (retried on temporary Gemini errors)
+      const result = await withGeminiRetry(
+        () =>
+          this.genAI.models.generateContent({
+            model: 'gemini-2.5-flash',
+            contents,
+            config: { systemInstruction: systemPrompt },
+          }),
+        { label: 'chat answer', logger: this.logger },
+      );
 
       const reply = result.text?.trim();
 
       if (!reply) {
-        throw new Error('Gemini returned an empty response');
+        throw new EmptyAiResponseError();
       }
 
       // 9. Save model response and update session timestamp
@@ -217,7 +237,29 @@ ${context}`;
         `Chat failed for repo ${repositoryId}: ${error.message}`,
         error.stack,
       );
-      throw error;
+
+      // Don't leave an unanswered question in the conversation: the user can
+      // simply send it again. Remove a session that this request created and
+      // that is now empty.
+      await this.prisma.chatMessage
+        .delete({ where: { id: userMessage.id } })
+        .catch(() => undefined);
+      if (isNewSession) {
+        const remaining = await this.prisma.chatMessage
+          .count({ where: { sessionId: resolvedSessionId } })
+          .catch(() => 1);
+        if (remaining === 0) {
+          await this.prisma.chatSession
+            .delete({ where: { id: resolvedSessionId } })
+            .catch(() => undefined);
+        }
+      }
+
+      // Database and other non-AI errors keep their normal handling
+      if (error?.getStatus) throw error;
+      const info = classifyGeminiError(error);
+      if (info.kind === 'unknown' && info.status === undefined) throw error;
+      throw toAiHttpException(error);
     }
   }
 }

@@ -96,14 +96,23 @@ export class JscpdRunner implements AnalysisRunner {
         title: 'Duplicated Code Block',
         description: duplication.fragment?.slice(0, 200) || 'Duplicate code',
 
-        filePath: toRepoRelativePath(repoPath, duplication.firstFile.name),
+        filePath: this.toRelative(repoPath, duplication.firstFile.name),
         line: duplication.firstFile.start,
         endLine: duplication.firstFile.end,
 
-        relatedFile: toRepoRelativePath(repoPath, duplication.secondFile.name),
+        relatedFile: this.toRelative(repoPath, duplication.secondFile.name),
       });
     }
 
     return issues;
+  }
+
+  /**
+   * jscpd reports paths relative to the folder it RAN in (RepoSage's own
+   * folder), e.g. "../../tmp/reposage-analysis/repo-x/src/a.js". Resolve them
+   * against that folder first, then make them relative to the cloned repo.
+   */
+  private toRelative(repoPath: string, reported: string): string {
+    return toRepoRelativePath(repoPath, path.resolve(process.cwd(), reported));
   }
 }

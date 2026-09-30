@@ -26,7 +26,11 @@ export default function RepoAnalysis() {
   const isRunning =
     job && job.status !== "completed" && job.status !== "failed";
   const report = repo?.latestReport ?? null;
-  const [selectedIssue, setSelectedIssue] = useState<RepoIssue | null>(null);
+  // Store only the id, and always read the issue from the latest data, so the
+  // drawer shows the current status after it is changed.
+  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const selectedIssue: RepoIssue | null =
+    report?.issues.find((i) => i.id === selectedIssueId) ?? null;
 
   // Build summary shape from report for AnalysisSummaryCards
   const summary = report
@@ -179,14 +183,15 @@ export default function RepoAnalysis() {
           </Typography>
           <IssuesTable
             issues={report.issues}
-            onIssueClick={(issue) => setSelectedIssue(issue)}
+            onIssueClick={(issue) => setSelectedIssueId(issue.id)}
           />
         </Box>
 
         {/* Render drawer inside the active report view */}
         <IssueDetailDrawer
           issue={selectedIssue}
-          onClose={() => setSelectedIssue(null)}
+          onClose={() => setSelectedIssueId(null)}
+          repoId={repo?.id ?? ""}
         />
       </motion.div>
     );

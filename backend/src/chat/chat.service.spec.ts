@@ -16,22 +16,36 @@ describe('ChatService (RAG)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockEmbed.mockResolvedValue({ embeddings: [{ values: new Array(768).fill(0.1) }] });
+    mockEmbed.mockResolvedValue({
+      embeddings: [{ values: new Array(768).fill(0.1) }],
+    });
     mockGenerate.mockResolvedValue({ text: 'Fix the eval in src/app.js' });
 
     prisma = {
       chatSession: {
         findFirst: jest.fn().mockResolvedValue({ id: 's1' }),
-        create: jest.fn(),
+        create: jest.fn().mockResolvedValue({ id: 'new-session' }),
+        delete: jest.fn().mockResolvedValue({}),
         update: jest.fn(),
       },
-      chatMessage: { findMany: jest.fn().mockResolvedValue([]), create: jest.fn() },
+      chatMessage: {
+        findMany: jest.fn().mockResolvedValue([]),
+        create: jest.fn().mockResolvedValue({ id: 'msg-1' }),
+        delete: jest.fn().mockResolvedValue({}),
+        count: jest.fn().mockResolvedValue(0),
+      },
     };
     embeddingService = {
       latestEmbeddedReportId: jest.fn().mockResolvedValue('latest-report'),
-      similarChunks: jest.fn().mockResolvedValue([
-        { content: '[HIGH] no-eval in src/app.js', chunkType: 'issue', metadata: {} },
-      ]),
+      similarChunks: jest
+        .fn()
+        .mockResolvedValue([
+          {
+            content: '[HIGH] no-eval in src/app.js',
+            chunkType: 'issue',
+            metadata: {},
+          },
+        ]),
     };
     service = new ChatService(
       { getOrThrow: () => 'test-key' } as any,
@@ -77,5 +91,45 @@ describe('ChatService (RAG)', () => {
     await service.chat('r1', 'repo', 'u1', 'q', 's1');
     const { systemInstruction } = mockGenerate.mock.calls[0][0].config;
     expect(systemInstruction).toContain('[HIGH] no-eval in src/app.js');
+  });
+
+  it('rate limit: answers with 429 + a clear message, and removes the unanswered question', async () => {
+    const rateLimit = Object.assign(new Error('RESOURCE_EXHAUSTED quota'), {
+      status: 429,
+    });
+    mockGenerate.mockRejectedValue(rateLimit);
+
+    jest.useFakeTimers();
+    const pending = service.chat('r1', 'repo', 'u1', 'q', 's1').catch((e) => e);
+    await jest.advanceTimersByTimeAsync(60_000); // skip the automatic retries
+    const error = await pending;
+    jest.useRealTimers();
+
+    expect(mockGenerate).toHaveBeenCalledTimes(3); // 1 try + 2 retries
+
+    expect(error.getStatus()).toBe(429);
+    expect(error.getResponse()).toMatchObject({ code: 'AI_RATE_LIMIT' });
+    expect(prisma.chatMessage.delete).toHaveBeenCalledWith({
+      where: { id: 'msg-1' },
+    });
+    expect(prisma.chatSession.delete).not.toHaveBeenCalled(); // existing session kept
+  });
+
+  it('failure in a brand-new session also removes the empty session', async () => {
+    mockGenerate.mockRejectedValue(
+      Object.assign(new Error('UNAVAILABLE overloaded'), { status: 503 }),
+    );
+    prisma.chatSession.findFirst.mockResolvedValue(null);
+
+    jest.useFakeTimers();
+    const pending = service.chat('r1', 'repo', 'u1', 'q').catch((e) => e);
+    await jest.advanceTimersByTimeAsync(60_000);
+    const error = await pending;
+    jest.useRealTimers();
+
+    expect(error.getStatus()).toBe(503);
+    expect(prisma.chatSession.delete).toHaveBeenCalledWith({
+      where: { id: 'new-session' },
+    });
   });
 });

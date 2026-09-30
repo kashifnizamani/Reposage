@@ -146,6 +146,33 @@ describe('analysis runners', () => {
     });
   });
 
+  // ─── JSCPD path handling (independent of where the backend folder is) ───────
+  describe('JscpdRunner paths', () => {
+    it('converts paths reported relative to the backend folder into repo paths', async () => {
+      const relToCwd = (p: string) => path.relative(process.cwd(), path.join(repo, p));
+      cli.runCommand.mockImplementation(async (command: string) => {
+        const outDir = flagValue(command, '--output');
+        fs.writeFileSync(
+          path.join(outDir, 'jscpd-report.json'),
+          JSON.stringify({
+            duplicates: [
+              {
+                fragment: 'x',
+                firstFile: { name: relToCwd('src/c.js'), start: 1, end: 20 },
+                secondFile: { name: relToCwd('src/d.js'), start: 1, end: 20 },
+              },
+            ],
+          }),
+        );
+        return { stdout: '', stderr: '' };
+      });
+
+      const [issue] = await new JscpdRunner(cli as any).run(repo);
+      expect(issue.filePath).toBe('src/c.js');
+      expect(issue.relatedFile).toBe('src/d.js');
+    });
+  });
+
   // ─── Real tools (installed in node_modules) ─────────────────────────────────
   describe('EslintRunner (real ESLint)', () => {
     it('finds issues and reports repo-relative paths', async () => {
