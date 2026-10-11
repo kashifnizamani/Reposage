@@ -1,5 +1,10 @@
 import { RepositoriesService } from './repositories.service';
-import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { RepoResponseDto } from './dto/repo-response.dto';
 import { UserReposParamDto } from './dto/user-repos-param.dto';
 import { RepoDetailDto } from './dto/repo-detail.dto';
@@ -16,12 +21,17 @@ import {
   ForbiddenException,
   Query,
   Patch,
+  Optional,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { AnalysisService } from 'src/analysis/analysis.service';
 import { parseGithubUrl } from 'src/analysis/utils/github-url-parser.util';
 import { AddExternalRepoDto } from './dto/add-external-repo.dto';
 import { UpdateIssueStatusDto } from './dto/update-issue-status.dto';
+import { FixRequestDto } from './dto/fix-request.dto';
+import { FixSuggestionService } from 'src/ai/fix-suggestion.service';
+import { RequestQuotaGuard } from 'src/common/guards/request-quota.guard';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
   assertIssueOwner,
@@ -42,6 +52,7 @@ export class RepositoriesController {
     private readonly repositoriesService: RepositoriesService,
     private readonly analysisService: AnalysisService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly fixSuggestions?: FixSuggestionService,
   ) {}
 
   @Get('user/:userId')
@@ -76,6 +87,30 @@ export class RepositoriesController {
     );
   }
 
+  /**
+   * "Show me the fix": an AI explanation plus before/after code for one issue.
+   * Saved on the issue, so Gemini is called only once (unless refresh=true).
+   */
+  @Post('issues/:issueId/fix')
+  @UseGuards(RequestQuotaGuard)
+  @ApiOperation({
+    summary: 'AI fix suggestion for an issue (explanation + before/after code)',
+  })
+  async getFixSuggestion(
+    @Param('issueId') issueId: string,
+    @Body() dto: FixRequestDto,
+    @Request() req: any,
+  ) {
+    await assertIssueOwner(this.prisma, issueId, req.user.id);
+    if (!this.fixSuggestions)
+      throw new ServiceUnavailableException(
+        'AI fix suggestions are unavailable',
+      );
+    return this.fixSuggestions.getFix(issueId, {
+      refresh: dto?.refresh === true,
+    });
+  }
+
   @Get('issues/global')
   async getGlobalIssues(
     @Request() req: any,
@@ -96,6 +131,16 @@ export class RepositoriesController {
       page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
       limit: 50,
     });
+  }
+
+  @Get(':repoId/reports/:reportId/export')
+  async exportReport(
+    @Param('repoId') repoId: string,
+    @Param('reportId') reportId: string,
+    @Request() req: any,
+  ) {
+    await assertRepoOwner(this.prisma, repoId, req.user.id);
+    return this.repositoriesService.exportReport(repoId, reportId);
   }
 
   @Get(':repoId/history')
@@ -149,7 +194,7 @@ export class RepositoriesController {
       };
     }
 
-    const job = this.analysisService.startAnalysis({
+    const job = await this.analysisService.startAnalysis({
       owner: parsed.owner,
       repo: parsed.repo,
       repositoryId,

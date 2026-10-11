@@ -35,7 +35,10 @@ export function assignFingerprints(
       const absolute = path.resolve(repoRoot, relativePath);
       // Stay inside the cloned repo
       if (absolute.startsWith(repoRoot + path.sep)) {
-        const stat = fs.statSync(absolute);
+        const realPath = fs.realpathSync(absolute);
+        if (!realPath.startsWith(fs.realpathSync(repoRoot) + path.sep))
+          return null;
+        const stat = fs.lstatSync(absolute);
         if (stat.isFile() && stat.size <= MAX_FILE_BYTES) {
           lines = fs.readFileSync(absolute, 'utf-8').split('\n');
         }

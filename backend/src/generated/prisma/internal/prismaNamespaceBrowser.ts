@@ -60,7 +60,9 @@ export const ModelName = {
   AiSummary: 'AiSummary',
   RepoEmbedding: 'RepoEmbedding',
   ChatSession: 'ChatSession',
-  ChatMessage: 'ChatMessage'
+  ChatMessage: 'ChatMessage',
+  AnalysisJobRecord: 'AnalysisJobRecord',
+  AiGenerationJob: 'AiGenerationJob'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -136,6 +138,20 @@ export const IssueScalarFieldEnum = {
   statusUpdatedAt: 'statusUpdatedAt',
   severityRank: 'severityRank',
   fingerprint: 'fingerprint',
+  snippet: 'snippet',
+  snippetStartLine: 'snippetStartLine',
+  aiVerdict: 'aiVerdict',
+  aiConfidence: 'aiConfidence',
+  aiReason: 'aiReason',
+  aiFix: 'aiFix',
+  aiVerifiedAt: 'aiVerifiedAt',
+  humanLabel: 'humanLabel',
+  humanLabel2: 'humanLabel2',
+  labeledAt: 'labeledAt',
+  evalSample: 'evalSample',
+  evalSampleOrder: 'evalSampleOrder',
+  fixSuggestion: 'fixSuggestion',
+  fixGeneratedAt: 'fixGeneratedAt',
   repositoryId: 'repositoryId',
   reportId: 'reportId'
 } as const
@@ -155,6 +171,22 @@ export const AnalysisReportScalarFieldEnum = {
   codeQualityCount: 'codeQualityCount',
   secretsCount: 'secretsCount',
   duplicationCount: 'duplicationCount',
+  commitSha: 'commitSha',
+  branch: 'branch',
+  linesOfCode: 'linesOfCode',
+  scanMetadata: 'scanMetadata',
+  scoringVersion: 'scoringVersion',
+  embeddingStatus: 'embeddingStatus',
+  impactTotal: 'impactTotal',
+  legacyScore: 'legacyScore',
+  durationMs: 'durationMs',
+  toolDurationsMs: 'toolDurationsMs',
+  triageStatus: 'triageStatus',
+  triageError: 'triageError',
+  triageModel: 'triageModel',
+  triageCalls: 'triageCalls',
+  triageDurationMs: 'triageDurationMs',
+  adjustedScore: 'adjustedScore',
   aiStatus: 'aiStatus',
   repositoryId: 'repositoryId'
 } as const
@@ -222,6 +254,34 @@ export const ChatMessageScalarFieldEnum = {
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
 
 
+export const AnalysisJobRecordScalarFieldEnum = {
+  id: 'id',
+  status: 'status',
+  step: 'step',
+  repositoryId: 'repositoryId',
+  payload: 'payload',
+  result: 'result',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type AnalysisJobRecordScalarFieldEnum = (typeof AnalysisJobRecordScalarFieldEnum)[keyof typeof AnalysisJobRecordScalarFieldEnum]
+
+
+export const AiGenerationJobScalarFieldEnum = {
+  id: 'id',
+  reportId: 'reportId',
+  repositoryId: 'repositoryId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiGenerationJobScalarFieldEnum = (typeof AiGenerationJobScalarFieldEnum)[keyof typeof AiGenerationJobScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -230,19 +290,19 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
-export const JsonNullValueInput = {
-  JsonNull: JsonNull
-} as const
-
-export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
-
-
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

@@ -4,6 +4,7 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { motion } from "framer-motion";
 import type { IssueSeverity, IssueCategory, RepoIssue } from "../../types";
 import SeverityChip from "../common/SeverityChip";
+import { VERDICT_STYLE } from "./TriageCard";
 
 const SEVERITIES: IssueSeverity[] = ["critical", "high", "medium", "low"];
 const CATEGORIES: IssueCategory[] = [
@@ -51,6 +52,48 @@ const COLUMNS: GridColDef[] = [
     headerName: "Severity",
     width: 110,
     renderCell: (p) => <SeverityChip severity={p.value as IssueSeverity} />,
+  },
+  {
+    field: "aiVerdict",
+    headerName: "AI",
+    width: 120,
+    renderCell: (p) => {
+      const verdict = p.value as string | null | undefined;
+      if (!verdict) {
+        return (
+          <Typography
+            sx={{
+              fontFamily: '"Space Mono",monospace',
+              fontSize: 10,
+              color: "text.disabled",
+            }}
+          >
+            —
+          </Typography>
+        );
+      }
+      const style = VERDICT_STYLE[verdict] ?? VERDICT_STYLE.uncertain;
+      const conf = (p.row as RepoIssue).aiConfidence;
+      return (
+        <Chip
+          label={style.label}
+          size="small"
+          title={
+            conf != null
+              ? `AI confidence ${Math.round(conf * 100)}%`
+              : undefined
+          }
+          sx={{
+            fontFamily: '"Space Mono",monospace',
+            fontSize: 9,
+            height: 18,
+            bgcolor: `${style.color}1f`,
+            color: style.color,
+            border: `1px solid ${style.color}55`,
+          }}
+        />
+      );
+    },
   },
   // 2. Add the Status column here
   {
@@ -192,7 +235,7 @@ const COLUMNS: GridColDef[] = [
 
 interface Props {
   issues: RepoIssue[];
-  onIssueClick: (issue: RepoIssue) => void;
+  onIssueClick?: (issue: RepoIssue) => void;
 }
 
 export default function IssuesTable({ issues, onIssueClick }: Props) {
@@ -203,14 +246,21 @@ export default function IssuesTable({ issues, onIssueClick }: Props) {
     null,
   );
 
+  const [hideFalseAlarms, setHideFalseAlarms] = useState(false);
+  const falseAlarmCount = useMemo(
+    () => issues.filter((i) => i.aiVerdict === "false_positive").length,
+    [issues],
+  );
+
   const filtered = useMemo(
     () =>
       issues.filter((i) => {
         if (severityFilter && i.severity !== severityFilter) return false;
         if (categoryFilter && i.category !== categoryFilter) return false;
+        if (hideFalseAlarms && i.aiVerdict === "false_positive") return false;
         return true;
       }),
-    [issues, severityFilter, categoryFilter],
+    [issues, severityFilter, categoryFilter, hideFalseAlarms],
   );
 
   return (
@@ -272,6 +322,27 @@ export default function IssuesTable({ issues, onIssueClick }: Props) {
               }}
             />
           ))}
+          {falseAlarmCount > 0 && (
+            <>
+              <Box sx={{ width: 8 }} />
+              <Chip
+                label={`Hide likely false alarms (${falseAlarmCount})`}
+                size="small"
+                onClick={() => setHideFalseAlarms((v) => !v)}
+                sx={{
+                  bgcolor: hideFalseAlarms
+                    ? "rgba(34,197,94,0.15)"
+                    : "transparent",
+                  color: hideFalseAlarms ? "#22c55e" : "text.secondary",
+                  border: "1px solid",
+                  borderColor: hideFalseAlarms ? "#22c55e" : "divider",
+                  fontFamily: '"Space Mono",monospace',
+                  fontSize: 10,
+                  cursor: "pointer",
+                }}
+              />
+            </>
+          )}
         </Stack>
       </Box>
 
@@ -283,7 +354,7 @@ export default function IssuesTable({ issues, onIssueClick }: Props) {
           initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
           density="compact"
           disableRowSelectionOnClick
-          onRowClick={(params) => onIssueClick(params.row as RepoIssue)}
+          onRowClick={(params) => onIssueClick?.(params.row as RepoIssue)}
           sx={{
             border: "1px solid #1e2d3d",
             borderRadius: 2,

@@ -5,7 +5,7 @@ import { CliUtil } from '../utils/cli.util';
 import { AnalysisRunner } from './base.runner';
 import { AnalysisIssue } from '../dto/analysis-issue.dto';
 import { mapSemgrepSeverity } from '../utils/severity.mapper';
-import { quote, toRepoRelativePath } from '../utils/tool-paths.util';
+import { quote, safeRepoRelativePath } from '../utils/tool-paths.util';
 
 @Injectable()
 export class SemgrepRunner implements AnalysisRunner {
@@ -52,15 +52,47 @@ export class SemgrepRunner implements AnalysisRunner {
         stderr: error.stderr,
         stdout: error.stdout,
       });
-      return [];
+      throw new Error('Semgrep scan failed');
     }
   }
 
   private parseOutput(output: string, repoPath: string): AnalysisIssue[] {
     const parsed = JSON.parse(output);
+    if (!Array.isArray(parsed.results)) {
+      throw new Error('Semgrep returned an invalid report');
+    }
+    const diagnostics = parsed.errors ?? [];
+    if (!Array.isArray(diagnostics)) {
+      throw new Error('Semgrep returned invalid diagnostics');
+    }
+    for (const diagnostic of diagnostics) {
+      const type = Array.isArray(diagnostic.type)
+        ? diagnostic.type[0]
+        : diagnostic.type;
+      // Semgrep reports recoverable per-file problems (parse warnings, per-file
+      // timeouts, files too large) as "warn" diagnostics even when the scan
+      // succeeds. They only reduce coverage of that one file: keep the findings
+      // and log it. Only "error" diagnostics mean the scan itself is broken.
+      if (diagnostic.level === 'warn') {
+        this.logger.warn(
+          `Semgrep warning (${type}): ${diagnostic.path ?? 'unknown file'}: ${diagnostic.message ?? ''}`,
+        );
+        continue;
+      }
+      throw new Error(
+        `Semgrep returned an incomplete scan: ${diagnostic.message ?? type ?? 'unknown scanner error'}`,
+      );
+    }
     const issues: AnalysisIssue[] = [];
 
     for (const result of parsed.results || []) {
+      const filePath = safeRepoRelativePath(repoPath, result.path);
+      if (!filePath) {
+        this.logger.warn(
+          `Skipping Semgrep result outside the repository: ${result.path}`,
+        );
+        continue;
+      }
       issues.push({
         id: randomUUID(),
         tool: 'semgrep',
@@ -68,7 +100,7 @@ export class SemgrepRunner implements AnalysisRunner {
         severity: mapSemgrepSeverity(result.extra?.severity),
         title: result.check_id,
         description: result.extra?.message,
-        filePath: toRepoRelativePath(repoPath, result.path),
+        filePath,
         line: result.start?.line,
         endLine: result.end?.line,
         ruleId: result.check_id,

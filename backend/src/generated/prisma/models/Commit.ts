@@ -165,7 +165,7 @@ export type CommitGroupByOutputType = {
   _max: CommitMaxAggregateOutputType | null
 }
 
-type GetCommitGroupByPayload<T extends CommitGroupByArgs> = Prisma.PrismaPromise<
+export type GetCommitGroupByPayload<T extends CommitGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CommitGroupByOutputType, T['by']> &
       {
@@ -1161,6 +1161,11 @@ export type CommitFindManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Skip the first `n` Commits.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Commits.
+   */
   distinct?: Prisma.CommitScalarFieldEnum | Prisma.CommitScalarFieldEnum[]
 }
 

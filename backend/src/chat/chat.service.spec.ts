@@ -37,15 +37,14 @@ describe('ChatService (RAG)', () => {
     };
     embeddingService = {
       latestEmbeddedReportId: jest.fn().mockResolvedValue('latest-report'),
-      similarChunks: jest
-        .fn()
-        .mockResolvedValue([
-          {
-            content: '[HIGH] no-eval in src/app.js',
-            chunkType: 'issue',
-            metadata: {},
-          },
-        ]),
+      relatedIssues: jest.fn().mockResolvedValue([]),
+      similarChunks: jest.fn().mockResolvedValue([
+        {
+          content: '[HIGH] no-eval in src/app.js',
+          chunkType: 'issue',
+          metadata: {},
+        },
+      ]),
     };
     service = new ChatService(
       { getOrThrow: () => 'test-key' } as any,
@@ -64,6 +63,24 @@ describe('ChatService (RAG)', () => {
     );
   });
 
+  it('does not fall back to older embeddings when the latest report is not ready', async () => {
+    embeddingService.latestEmbeddedReportId.mockResolvedValue(null);
+    const result = await service.chat('r1', 'repo', 'u1', 'hi', 's1');
+    expect(result.sources).toEqual([]);
+    expect(embeddingService.similarChunks).not.toHaveBeenCalled();
+    expect(mockGenerate).not.toHaveBeenCalled();
+  });
+
+  it('returns saved source citations with conversation history', async () => {
+    prisma.chatMessage.findMany.mockResolvedValue([
+      { role: 'model', content: 'answer', sources: [{ chunkType: 'issue' }] },
+    ]);
+    expect((await service.getSessionMessages('s1'))[0]).toHaveProperty(
+      'sources',
+      [{ chunkType: 'issue' }],
+    );
+  });
+
   it('answers without calling Gemini when no analysis data exists', async () => {
     embeddingService.similarChunks.mockResolvedValue([]);
     const res = await service.chat('r1', 'repo', 'u1', 'hi', 's1');
@@ -76,7 +93,7 @@ describe('ChatService (RAG)', () => {
       role: i % 2 === 0 ? 'user' : 'model',
       content: `m${i}`,
     }));
-    prisma.chatMessage.findMany.mockResolvedValue(history);
+    prisma.chatMessage.findMany.mockResolvedValue(history.slice(-20).reverse());
 
     await service.chat('r1', 'repo', 'u1', 'next', 's1');
 

@@ -7,6 +7,7 @@ import { EslintRunner } from './runners/eslint.runner';
 import { SemgrepRunner } from './runners/semgrep.runner';
 import { GitleaksRunner } from './runners/gitleaks.runner';
 import { JscpdRunner } from './runners/jscpd.runner';
+import { RuffRunner } from './runners/ruff.runner';
 import { JobStore } from './jobs/job.store';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { AiModule } from '../ai/ai.module';
@@ -20,6 +21,7 @@ import { AiModule } from '../ai/ai.module';
     SemgrepRunner,
     GitleaksRunner,
     JscpdRunner,
+    RuffRunner,
     JobStore,
   ],
   exports: [
@@ -30,6 +32,7 @@ import { AiModule } from '../ai/ai.module';
     SemgrepRunner,
     GitleaksRunner,
     JscpdRunner,
+    RuffRunner,
     JobStore,
   ],
   controllers: [AnalysisController],

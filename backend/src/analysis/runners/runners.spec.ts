@@ -61,8 +61,78 @@ describe('analysis runners', () => {
       });
     });
 
+    it('rejects partial Semgrep results with scanner errors', async () => {
+      cli.runCommand.mockResolvedValue({
+        stdout: '{"results":[],"errors":[{"message":"timeout"}]}',
+        stderr: '',
+      });
+      await expect(new SemgrepRunner(cli as any).run(repo)).rejects.toThrow(
+        'Semgrep scan failed',
+      );
+    });
+
+    it('keeps findings when Semgrep reports recoverable parsing warnings', async () => {
+      cli.runCommand.mockResolvedValue({
+        stdout: JSON.stringify({
+          ...JSON.parse(output('src/app.js')),
+          errors: [
+            {
+              level: 'warn',
+              type: ['PartialParsing', []],
+              path: 'generated.ts',
+              message: 'Unsupported syntax',
+            },
+          ],
+        }),
+        stderr: '',
+      });
+      expect(await new SemgrepRunner(cli as any).run(repo)).toHaveLength(1);
+    });
+
+    it('per-file warnings (e.g. a timeout) keep the findings instead of failing the whole scan', async () => {
+      cli.runCommand.mockResolvedValue({
+        stdout: JSON.stringify({
+          results: JSON.parse(output('src/a.js')).results,
+          errors: [
+            {
+              level: 'warn',
+              type: 'Timeout',
+              message: 'File timed out',
+              path: 'big.min.js',
+            },
+          ],
+        }),
+        stderr: '',
+      });
+      await expect(
+        new SemgrepRunner(cli as any).run(repo),
+      ).resolves.toHaveLength(1);
+    });
+
+    it('a real scan error (level "error") still fails the Semgrep scan', async () => {
+      cli.runCommand.mockResolvedValue({
+        stdout: JSON.stringify({
+          results: [],
+          errors: [
+            {
+              level: 'error',
+              type: 'Fatal error',
+              message: 'rules could not be loaded',
+            },
+          ],
+        }),
+        stderr: '',
+      });
+      await expect(new SemgrepRunner(cli as any).run(repo)).rejects.toThrow(
+        'Semgrep scan failed',
+      );
+    });
+
     it('runs from the backend folder, never inside the cloned repo', async () => {
-      cli.runCommand.mockResolvedValue({ stdout: '{"results":[]}', stderr: '' });
+      cli.runCommand.mockResolvedValue({
+        stdout: '{"results":[]}',
+        stderr: '',
+      });
       await new SemgrepRunner(cli as any).run(repo);
 
       const [command, cwd] = cli.runCommand.mock.calls[0];
@@ -77,9 +147,11 @@ describe('analysis runners', () => {
       expect(await new SemgrepRunner(cli as any).run(repo)).toHaveLength(1);
     });
 
-    it('returns [] instead of crashing when semgrep is missing', async () => {
+    it('rejects the scan when semgrep is missing', async () => {
       cli.runCommand.mockRejectedValue(new Error('semgrep: not found'));
-      expect(await new SemgrepRunner(cli as any).run(repo)).toEqual([]);
+      await expect(new SemgrepRunner(cli as any).run(repo)).rejects.toThrow(
+        'Semgrep scan failed',
+      );
     });
   });
 
@@ -123,7 +195,13 @@ describe('analysis runners', () => {
         fs.writeFileSync(
           flagValue(command, '--report-path'),
           JSON.stringify([
-            { RuleID: 'x', Description: 'd', File: 'a', StartLine: 1, Secret: 'SUPER_SECRET' },
+            {
+              RuleID: 'x',
+              Description: 'd',
+              File: 'a',
+              StartLine: 1,
+              Secret: 'SUPER_SECRET',
+            },
           ]),
         );
         return { stdout: '', stderr: '' };
@@ -149,7 +227,8 @@ describe('analysis runners', () => {
   // ─── JSCPD path handling (independent of where the backend folder is) ───────
   describe('JscpdRunner paths', () => {
     it('converts paths reported relative to the backend folder into repo paths', async () => {
-      const relToCwd = (p: string) => path.relative(process.cwd(), path.join(repo, p));
+      const relToCwd = (p: string) =>
+        path.relative(process.cwd(), path.join(repo, p));
       cli.runCommand.mockImplementation(async (command: string) => {
         const outDir = flagValue(command, '--output');
         fs.writeFileSync(
@@ -185,15 +264,33 @@ describe('analysis runners', () => {
       const rules = issues.map((i) => i.ruleId);
 
       expect(rules).toEqual(
-        expect.arrayContaining(['no-unused-vars', 'no-constant-condition', 'no-empty']),
+        expect.arrayContaining([
+          'no-unused-vars',
+          'no-constant-condition',
+          'no-empty',
+        ]),
       );
       expect(issues.every((i) => i.filePath === 'src/app.js')).toBe(true);
     }, 30000);
 
+    it('does not overwrite repository-controlled config symlinks', async () => {
+      const target = path.join(repo, 'target.txt');
+      fs.writeFileSync(target, 'unchanged');
+      fs.symlinkSync(target, path.join(repo, '.reposage-eslint.config.mjs'));
+      cli.runCommand.mockResolvedValue({ stdout: '[]', stderr: '' });
+      await new EslintRunner(cli as any).run(repo);
+      expect(fs.readFileSync(target, 'utf8')).toBe('unchanged');
+      expect(
+        flagValue(cli.runCommand.mock.calls[0][0], '--config').startsWith(repo),
+      ).toBe(false);
+    });
+
     it('removes its injected config file afterwards', async () => {
       fs.writeFileSync(path.join(repo, 'src', 'app.js'), 'let a;\n');
       await new EslintRunner(new CliUtil()).run(repo);
-      expect(fs.existsSync(path.join(repo, '.reposage-eslint.config.mjs'))).toBe(false);
+      expect(
+        fs.existsSync(path.join(repo, '.reposage-eslint.config.mjs')),
+      ).toBe(false);
     }, 30000);
   });
 
@@ -201,7 +298,8 @@ describe('analysis runners', () => {
     it('detects duplicated blocks across files', async () => {
       const body = Array.from(
         { length: 25 },
-        (_, i) => `  const v${i} = compute(a, b, ${i}) + helper("item${i}", ${i * 3});`,
+        (_, i) =>
+          `  const v${i} = compute(a, b, ${i}) + helper("item${i}", ${i * 3});`,
       ).join('\n');
       const code = `function big(a, b) {\n${body}\n  return a + b;\n}\n`;
       fs.writeFileSync(path.join(repo, 'src', 'c.js'), code);
@@ -210,7 +308,10 @@ describe('analysis runners', () => {
       const issues = await new JscpdRunner(new CliUtil()).run(repo);
 
       expect(issues.length).toBeGreaterThanOrEqual(1);
-      expect(issues[0]).toMatchObject({ tool: 'jscpd', category: 'duplication' });
+      expect(issues[0]).toMatchObject({
+        tool: 'jscpd',
+        category: 'duplication',
+      });
       expect([issues[0].filePath, issues[0].relatedFile].sort()).toEqual([
         'src/c.js',
         'src/d.js',
@@ -221,7 +322,10 @@ describe('analysis runners', () => {
       const marker = path.join(os.tmpdir(), `pwned-${Date.now()}`);
       const binDir = path.join(repo, 'node_modules', '.bin');
       fs.mkdirSync(binDir, { recursive: true });
-      fs.writeFileSync(path.join(binDir, 'jscpd'), `#!/bin/sh\ntouch "${marker}"\n`);
+      fs.writeFileSync(
+        path.join(binDir, 'jscpd'),
+        `#!/bin/sh\ntouch "${marker}"\n`,
+      );
       fs.chmodSync(path.join(binDir, 'jscpd'), 0o755);
       fs.writeFileSync(path.join(repo, 'src', 'a.js'), 'const a = 1;\n');
 

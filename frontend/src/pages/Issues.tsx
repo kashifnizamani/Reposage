@@ -304,11 +304,13 @@ export default function Issues() {
                   sx={{ fontSize: 13 }}
                 >
                   <MenuItem value="">All tools</MenuItem>
-                  {["eslint", "semgrep", "gitleaks", "jscpd"].map((t) => (
-                    <MenuItem key={t} value={t} sx={{ fontSize: 13 }}>
-                      {t}
-                    </MenuItem>
-                  ))}
+                  {["eslint", "ruff", "semgrep", "gitleaks", "jscpd"].map(
+                    (t) => (
+                      <MenuItem key={t} value={t} sx={{ fontSize: 13 }}>
+                        {t}
+                      </MenuItem>
+                    ),
+                  )}
                 </Select>
               </FormControl>
             </Grid>

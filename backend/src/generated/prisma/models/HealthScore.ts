@@ -199,7 +199,7 @@ export type HealthScoreGroupByOutputType = {
   _max: HealthScoreMaxAggregateOutputType | null
 }
 
-type GetHealthScoreGroupByPayload<T extends HealthScoreGroupByArgs> = Prisma.PrismaPromise<
+export type GetHealthScoreGroupByPayload<T extends HealthScoreGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<HealthScoreGroupByOutputType, T['by']> &
       {
@@ -1304,6 +1304,11 @@ export type HealthScoreFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` HealthScores.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of HealthScores.
+   */
   distinct?: Prisma.HealthScoreScalarFieldEnum | Prisma.HealthScoreScalarFieldEnum[]
 }
 

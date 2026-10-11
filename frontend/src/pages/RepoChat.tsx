@@ -93,7 +93,7 @@ export default function RepoChat() {
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const hasEmbeddings = repo?.latestReport?.aiStatus === "ready";
+  const hasEmbeddings = repo?.latestReport?.embeddingStatus === "ready";
 
   // Fetch existing sessions
   const { data: sessions = [] } = useQuery({
@@ -108,15 +108,30 @@ export default function RepoChat() {
       setMessages([]);
       return;
     }
-    getSessionMessages(activeSessionId).then((msgs) => {
-      setMessages(
-        msgs.map((m: any) => ({
-          role: m.role,
-          content: m.content,
-          sources: m.sources,
-        })),
-      );
-    });
+    let cancelled = false;
+    getSessionMessages(activeSessionId)
+      .then((msgs) => {
+        if (cancelled) return;
+        setMessages(
+          msgs.map((m: any) => ({
+            role: m.role,
+            content: m.content,
+            sources: m.sources,
+          })),
+        );
+      })
+      .catch(() => {
+        if (!cancelled)
+          setMessages([
+            {
+              role: "model",
+              content: "Could not load this conversation. Please try again.",
+            },
+          ]);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [activeSessionId]);
 
   useEffect(() => {
@@ -457,6 +472,22 @@ export default function RepoChat() {
                     >
                       {msg.content}
                     </Typography>
+                    {msg.sources?.length ? (
+                      <Box sx={{ mt: 1 }}>
+                        {msg.sources.map((source, index) => (
+                          <Button
+                            key={index}
+                            size="small"
+                            href={source.metadata?.sourceUrl || undefined}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Source {index + 1}:{" "}
+                            {source.metadata?.filePath || source.chunkType}
+                          </Button>
+                        ))}
+                      </Box>
+                    ) : null}
                     {msg.error && msg.retryText && (
                       <RetryButton
                         error={msg.error}

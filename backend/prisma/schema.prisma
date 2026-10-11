@@ -20,7 +20,7 @@ model User {
 
 model Repository {
   id           String        @id @default(uuid())
-  githubRepoId String        @unique
+  githubRepoId String
   name         String
   fullName     String
   language     String
@@ -31,6 +31,8 @@ model Repository {
 
   ownerId String
   owner   User @relation(fields: [ownerId], references: [id])
+
+  @@unique([githubRepoId, ownerId])
 
   commits Commit[]
   issues  Issue[]
@@ -74,6 +76,28 @@ model Issue {
   // Stable identity of an issue across analyses (rule + file + normalized code line)
   fingerprint  String?
 
+  // ── Batch 4: code context + AI triage + research labels ──
+  // Source lines around the issue (secrets are masked before storing)
+  snippet          String?
+  snippetStartLine Int?
+  // Gemini verdict: "true_positive" | "false_positive" | "uncertain"
+  aiVerdict    String?
+  aiConfidence Float?
+  aiReason     String?
+  aiFix        String?
+  aiVerifiedAt DateTime?
+  // Human ground-truth labels for the evaluation: "true_positive" | "false_positive" | "unsure"
+  humanLabel  String?
+  humanLabel2 String?   // second rater (inter-rater agreement)
+  labeledAt   DateTime?
+  // Part of the evaluation sample, in a fixed shuffled order
+  evalSample      Boolean @default(false)
+  evalSampleOrder Int?
+
+  // AI fix suggestion (generated on demand, saved so Gemini is called once per issue)
+  fixSuggestion   Json?
+  fixGeneratedAt  DateTime?
+
   repositoryId String
   repository   Repository @relation(fields: [repositoryId], references: [id])
 
@@ -82,6 +106,7 @@ model Issue {
 
   @@index([repositoryId, severityRank])
   @@index([reportId])
+  @@index([evalSample, evalSampleOrder])
 }
 
 model AnalysisReport {
@@ -98,6 +123,27 @@ model AnalysisReport {
   secretsCount     Int
   duplicationCount Int
 
+  commitSha String?
+  branch String?
+  linesOfCode Int?
+  scanMetadata Json?
+  scoringVersion String?
+  embeddingStatus String @default("none")
+
+  // ── Batch 4: scoring inputs + performance (for research) ──
+  impactTotal     Float?   // Σ severityWeight × categoryWeight over ALL issues
+  legacyScore     Float?   // old (average-based) formula, kept for comparison
+  durationMs      Int?
+  toolDurationsMs Json?
+
+  // ── Batch 4: AI triage ──
+  triageStatus     String  @default("none")   // "none" | "running" | "completed" | "failed"
+  triageError      String?
+  triageModel      String?
+  triageCalls      Int?
+  triageDurationMs Int?
+  adjustedScore    Float?  // health score without likely false positives
+
   aiStatus  String @default("none")   // "none" | "pending" | "ready" | "failed"
   repositoryId String
   repository   Repository @relation(fields: [repositoryId], references: [id])
@@ -105,6 +151,7 @@ model AnalysisReport {
   issues Issue[]
   aiSummary AiSummary?
   healthScore HealthScore?
+  @@index([repositoryId, createdAt(sort: Desc)])
 }
 
 model HealthScore {
@@ -166,4 +213,27 @@ model ChatMessage {
   sources   Json?
   sessionId String
   session   ChatSession @relation(fields: [sessionId], references: [id])
+}
+model AnalysisJobRecord {
+  id String @id
+  status String @default("pending")
+  step String
+  repositoryId String?
+  payload Json
+  result Json?
+  error String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  completedAt DateTime?
+  @@index([status, createdAt])
+}
+
+model AiGenerationJob {
+  id String @id @default(uuid())
+  reportId String @unique
+  repositoryId String
+  status String @default("pending")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, createdAt])
 }

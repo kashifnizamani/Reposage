@@ -9,12 +9,15 @@ import {
 import * as analysisTypes from '../types/analysis.types';
 
 export class AnalysisIssue {
+  @ApiPropertyOptional() sourceUrl?: string | null;
   @ApiProperty({ description: 'Unique identifier for the issue' })
   @IsString()
   @IsNotEmpty()
   id: string;
 
-  @ApiProperty({ enum: ['eslint', 'semgrep', 'gitleaks', 'jscpd'] })
+  @ApiProperty({
+    enum: ['eslint', 'ruff', 'semgrep', 'gitleaks', 'jscpd'],
+  })
   @IsString()
   // Note: If you convert your types to actual Enums, use @IsEnum(AnalysisTool)
   tool: analysisTypes.AnalysisTool;

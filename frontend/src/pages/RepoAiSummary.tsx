@@ -1,4 +1,4 @@
-import { Box, Typography, Chip, Skeleton, Button } from "@mui/material";
+import { Box, Typography, Chip, Skeleton, Button, Alert } from "@mui/material";
 import { useOutletContext, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
@@ -18,6 +18,7 @@ interface OutletContext {
 export default function RepoAiSummary() {
   const { repo, handleAnalyze } = useOutletContext<OutletContext>();
   const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const latestReport = repo?.latestReport;
   const aiStatus = latestReport?.aiStatus;
@@ -28,9 +29,15 @@ export default function RepoAiSummary() {
   const handleGenerate = async () => {
     if (!latestReport) return;
     setGenerating(true);
-    await generateSummary(latestReport.id);
-    await queryClient.invalidateQueries({ queryKey: ["repo", repoId] });
-    setGenerating(false);
+    setError(null);
+    try {
+      await generateSummary(latestReport.id);
+      await queryClient.invalidateQueries({ queryKey: ["repo", repoId] });
+    } catch {
+      setError("Summary could not be started. Please try again.");
+    } finally {
+      setGenerating(false);
+    }
   };
 
   // No report at all
@@ -83,6 +90,11 @@ export default function RepoAiSummary() {
           borderRadius: 2,
         }}
       >
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
         <AutoAwesomeIcon sx={{ fontSize: 32, color: "primary.main", mb: 2 }} />
         <Typography
           sx={{
@@ -186,6 +198,32 @@ export default function RepoAiSummary() {
         )}
 
         {/* Ready */}
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+        {latestReport.embeddingStatus === "pending" && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            Preparing chat sources. The summary is available while indexing
+            finishes.
+          </Alert>
+        )}
+        {aiStatus === "ready" &&
+          ["none", "failed"].includes(latestReport.embeddingStatus) && (
+            <Alert
+              severity="warning"
+              sx={{ mb: 2 }}
+              action={
+                <Button disabled={generating} onClick={handleGenerate}>
+                  Retry
+                </Button>
+              }
+            >
+              Chat sources are not ready. Regenerate the summary and index to
+              enable chat.
+            </Alert>
+          )}
         {aiStatus === "ready" && aiSummary && (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {/* Executive Summary */}

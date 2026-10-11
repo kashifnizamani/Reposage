@@ -19,9 +19,33 @@ class IssueDto {
   @ApiProperty({ nullable: true }) endLine: number | null;
   @ApiProperty({ nullable: true }) relatedFile: string | null;
   @ApiProperty({ nullable: true }) ruleId: string | null;
+  @ApiProperty({ nullable: true }) snippet?: string | null;
+  @ApiProperty({ nullable: true }) snippetStartLine?: number | null;
+  @ApiProperty({
+    nullable: true,
+    enum: ['true_positive', 'false_positive', 'uncertain'],
+  })
+  aiVerdict?: string | null;
+  @ApiProperty({ nullable: true }) aiConfidence?: number | null;
+  @ApiProperty({ nullable: true }) aiReason?: string | null;
+  @ApiProperty({ nullable: true }) aiFix?: string | null;
 }
 
 class LatestReportDto {
+  @ApiProperty() embeddingStatus: string;
+  @ApiProperty({ enum: ['none', 'running', 'completed', 'failed'] })
+  triageStatus: string;
+  @ApiProperty({ nullable: true }) triageError: string | null;
+  @ApiProperty({
+    nullable: true,
+    description: 'Health score without likely false positives',
+  })
+  adjustedScore: number | null;
+  @ApiProperty({ nullable: true }) commitSha: string | null;
+  @ApiProperty({ nullable: true }) branch: string | null;
+  @ApiProperty({ nullable: true }) linesOfCode: number | null;
+  @ApiProperty({ nullable: true }) scanMetadata: unknown;
+  @ApiProperty({ nullable: true }) scoringVersion: string | null;
   @ApiProperty() id: string;
   @ApiProperty() createdAt: Date;
   @ApiProperty() totalIssues: number;

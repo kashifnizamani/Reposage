@@ -20,14 +20,44 @@ describe('RepoSage API (e2e)', () => {
   let app: INestApplication;
   let token: string;
 
-  const prismaMock = {
+  // Tables used by the background workers (durable analysis jobs, AI queue):
+  // empty, so the workers start and find nothing to do.
+  const queueTable = () => ({
+    count: jest.fn().mockResolvedValue(0),
+    findMany: jest.fn().mockResolvedValue([]),
+    findFirst: jest.fn().mockResolvedValue(null),
+    findUnique: jest.fn().mockResolvedValue(null),
+    create: jest.fn().mockResolvedValue({}),
+    update: jest.fn().mockResolvedValue({}),
+    updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+    deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+    upsert: jest.fn().mockResolvedValue({}),
+  });
+
+  const prismaMock: any = {
+    analysisJobRecord: queueTable(),
+    aiGenerationJob: queueTable(),
+    $executeRaw: jest.fn().mockResolvedValue(0),
+    // Interactive transactions run the callback against the same mock
+    $transaction: jest.fn((arg: any) =>
+      typeof arg === 'function' ? arg(prismaMock) : Promise.all(arg),
+    ),
     $queryRaw: jest.fn().mockResolvedValue([{ ok: 1 }]),
     repository: {
-      findUnique: jest.fn().mockResolvedValue({ id: 'r1', ownerId: 'someone-else', fullName: 'a/b' }),
+      findUnique: jest.fn().mockResolvedValue({
+        id: 'r1',
+        ownerId: 'someone-else',
+        fullName: 'a/b',
+      }),
       findMany: jest.fn().mockResolvedValue([]),
     },
     user: {
-      findUnique: jest.fn().mockResolvedValue({ id: 'u1', username: 'ahmed', githubId: '1', avatarUrl: null }),
+      findUnique: jest.fn().mockResolvedValue({
+        id: 'u1',
+        username: 'ahmed',
+        githubId: '1',
+        avatarUrl: null,
+      }),
     },
   };
 
@@ -40,7 +70,11 @@ describe('RepoSage API (e2e)', () => {
     app = moduleRef.createNestApplication();
     // Same pipe as main.ts
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
 
@@ -57,7 +91,9 @@ describe('RepoSage API (e2e)', () => {
     request(app.getHttpServer())
       .get('/health')
       .expect(200)
-      .expect((res) => expect(res.body).toMatchObject({ status: 'ok', database: 'up' })));
+      .expect((res) =>
+        expect(res.body).toMatchObject({ status: 'ok', database: 'up' }),
+      ));
 
   describe('authentication is required', () => {
     it.each([
@@ -66,18 +102,23 @@ describe('RepoSage API (e2e)', () => {
       ['get', '/repositories/issues/global'],
       ['post', '/analysis/run'],
       ['get', '/chat/r1/sessions'],
+      ['post', '/repositories/issues/i1/fix'],
     ])('%s %s -> 401 without a token', (method, url) =>
-      (request(app.getHttpServer()) as any)[method](url).expect(401));
+      (request(app.getHttpServer()) as any)[method](url).expect(401),
+    );
   });
 
   it('GET /users returns only the current user, without the token', async () => {
-    const res = await request(app.getHttpServer()).get('/users').set(auth()).expect(200);
+    const res = await request(app.getHttpServer())
+      .get('/users')
+      .set(auth())
+      .expect(200);
     expect(res.body).toHaveLength(1);
     expect(res.body[0].id).toBe('u1');
     expect(res.body[0].accessToken).toBeUndefined();
   });
 
-  it("GET /users/:id of someone else -> 403", () =>
+  it('GET /users/:id of someone else -> 403', () =>
     request(app.getHttpServer()).get('/users/other').set(auth()).expect(403));
 
   it("GET /repositories/:id of someone else's repo -> 403", () =>
@@ -104,4 +145,30 @@ describe('RepoSage API (e2e)', () => {
       .set(auth())
       .send({ status: 'deleted' })
       .expect(400));
+
+  describe('research mode (Labelling page)', () => {
+    afterEach(() => delete process.env.RESEARCH_MODE);
+
+    it('is hidden by default: status says disabled, labelling API returns 404', async () => {
+      const status = await request(app.getHttpServer())
+        .get('/research/status')
+        .set(auth())
+        .expect(200);
+      expect(status.body).toEqual({ enabled: false });
+
+      await request(app.getHttpServer())
+        .get('/research/labelling/queue')
+        .set(auth())
+        .expect(404);
+    });
+
+    it('can be switched on with RESEARCH_MODE=true', async () => {
+      process.env.RESEARCH_MODE = 'true';
+      const status = await request(app.getHttpServer())
+        .get('/research/status')
+        .set(auth())
+        .expect(200);
+      expect(status.body).toEqual({ enabled: true });
+    });
+  });
 });

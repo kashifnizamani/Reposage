@@ -157,7 +157,7 @@ export type AiSummaryGroupByOutputType = {
   _max: AiSummaryMaxAggregateOutputType | null
 }
 
-type GetAiSummaryGroupByPayload<T extends AiSummaryGroupByArgs> = Prisma.PrismaPromise<
+export type GetAiSummaryGroupByPayload<T extends AiSummaryGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AiSummaryGroupByOutputType, T['by']> &
       {
@@ -1092,6 +1092,11 @@ export type AiSummaryFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Skip the first `n` AiSummaries.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AiSummaries.
+   */
   distinct?: Prisma.AiSummaryScalarFieldEnum | Prisma.AiSummaryScalarFieldEnum[]
 }
 

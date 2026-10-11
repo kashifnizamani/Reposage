@@ -10,7 +10,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { GithubOAuthGuard } from './guards/github-oauth.guard';
 import { GithubService } from 'src/github/github.service';
 import { UsersService } from 'src/users/users.service';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -34,11 +34,11 @@ export class AuthController {
 
   @Get('github')
   @ApiOperation({ summary: 'Redirects to GitHub for authentication' })
-  @UseGuards(AuthGuard('github'))
+  @UseGuards(GithubOAuthGuard)
   async githubLogin() {}
 
   @Get('github/callback')
-  @UseGuards(AuthGuard('github'))
+  @UseGuards(GithubOAuthGuard)
   async githubCallback(
     @Req() req: express.Request,
     @Res() res: express.Response,
@@ -68,9 +68,7 @@ export class AuthController {
     const code = this.authCodeStore.issue(jwt);
 
     // Set FRONTEND_URL in .env for deployment; defaults to the Vite dev server.
-    const frontendUrl = (
-      process.env.FRONTEND_URL ?? 'http://localhost:5173'
-    )
+    const frontendUrl = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
       .split(',')[0]
       .trim()
       .replace(/\/+$/, '');

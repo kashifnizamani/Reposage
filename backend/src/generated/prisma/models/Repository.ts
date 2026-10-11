@@ -235,7 +235,7 @@ export type RepositoryGroupByOutputType = {
   _max: RepositoryMaxAggregateOutputType | null
 }
 
-type GetRepositoryGroupByPayload<T extends RepositoryGroupByArgs> = Prisma.PrismaPromise<
+export type GetRepositoryGroupByPayload<T extends RepositoryGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<RepositoryGroupByOutputType, T['by']> &
       {
@@ -295,10 +295,11 @@ export type RepositoryOrderByWithRelationInput = {
 
 export type RepositoryWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  githubRepoId?: string
+  githubRepoId_ownerId?: Prisma.RepositoryGithubRepoIdOwnerIdCompoundUniqueInput
   AND?: Prisma.RepositoryWhereInput | Prisma.RepositoryWhereInput[]
   OR?: Prisma.RepositoryWhereInput[]
   NOT?: Prisma.RepositoryWhereInput | Prisma.RepositoryWhereInput[]
+  githubRepoId?: Prisma.StringFilter<"Repository"> | string
   name?: Prisma.StringFilter<"Repository"> | string
   fullName?: Prisma.StringFilter<"Repository"> | string
   language?: Prisma.StringFilter<"Repository"> | string
@@ -314,7 +315,7 @@ export type RepositoryWhereUniqueInput = Prisma.AtLeast<{
   scores?: Prisma.HealthScoreListRelationFilter
   embeddings?: Prisma.RepoEmbeddingListRelationFilter
   chatSessions?: Prisma.ChatSessionListRelationFilter
-}, "id" | "githubRepoId">
+}, "id" | "githubRepoId_ownerId">
 
 export type RepositoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -472,6 +473,11 @@ export type RepositoryListRelationFilter = {
 
 export type RepositoryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type RepositoryGithubRepoIdOwnerIdCompoundUniqueInput = {
+  githubRepoId: string
+  ownerId: string
 }
 
 export type RepositoryCountOrderByAggregateInput = {
@@ -2148,6 +2154,11 @@ export type RepositoryFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Skip the first `n` Repositories.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Repositories.
+   */
   distinct?: Prisma.RepositoryScalarFieldEnum | Prisma.RepositoryScalarFieldEnum[]
 }
 

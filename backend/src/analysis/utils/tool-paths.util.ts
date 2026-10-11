@@ -45,7 +45,7 @@ export function nodeCommand(entryFile: string): string {
 
 /** Wraps a path in double quotes so paths containing spaces work on all OSes. */
 export function quote(value: string): string {
-  return `"${value.replace(/"/g, '\\"')}"`;
+  return `"${value.replace(process.platform === 'win32' ? /"/g : /[\\"$`]/g, '\\$&')}"`;
 }
 
 /**
@@ -60,5 +60,28 @@ export function toRepoRelativePath(repoPath: string, filePath: string): string {
   if (!filePath) return filePath;
   const absolute = path.resolve(repoPath, filePath);
   const relative = path.relative(repoPath, absolute);
+  if (
+    relative === '..' ||
+    relative.startsWith('..' + path.sep) ||
+    path.isAbsolute(relative)
+  ) {
+    throw new Error('Scanner reported a path outside the repository');
+  }
   return relative.split(path.sep).join('/');
+}
+
+/**
+ * Like toRepoRelativePath, but returns null instead of throwing for paths
+ * outside the repository, so one odd finding is skipped (and logged by the
+ * runner) without discarding the tool's other results.
+ */
+export function safeRepoRelativePath(
+  repoPath: string,
+  filePath: string,
+): string | null {
+  try {
+    return toRepoRelativePath(repoPath, filePath);
+  } catch {
+    return null;
+  }
 }

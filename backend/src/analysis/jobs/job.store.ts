@@ -1,5 +1,14 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  Optional,
+} from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
 import { AnalysisResponse } from '../dto/analysis-response.dto';
+import { RunAnalysisDto } from '../dto/analysis-run.dto';
 
 export type JobStatus =
   | 'pending'
@@ -7,9 +16,9 @@ export type JobStatus =
   | 'running'
   | 'completed'
   | 'failed';
-
 export interface AnalysisJob {
   id: string;
+  repositoryId?: string;
   status: JobStatus;
   step: string;
   result?: AnalysisResponse;
@@ -17,81 +26,230 @@ export interface AnalysisJob {
   createdAt: Date;
   completedAt?: Date;
 }
+const ACTIVE = ['pending', 'cloning', 'running'];
+const HOUR = 60 * 60 * 1000;
 
-const PURGE_INTERVAL_MS = 10 * 60 * 1000; // run cleanup every 10 minutes
-const FINISHED_JOB_TTL_MS = 60 * 60 * 1000; // keep finished jobs for 1 hour
-const STUCK_JOB_TTL_MS = 3 * 60 * 60 * 1000; // drop never-finished jobs after 3 hours
-
+/** PostgreSQL is the durable job store. Unit tests may use the in-memory adapter. */
 @Injectable()
 export class JobStore implements OnModuleDestroy {
   private readonly logger = new Logger(JobStore.name);
   private readonly jobs = new Map<string, AnalysisJob>();
+  private readonly payloads = new Map<string, RunAnalysisDto>();
   private readonly purgeTimer: NodeJS.Timeout;
-
-  constructor() {
-    // Previously purgeOld() existed but was never called -> memory leak.
-    this.purgeTimer = setInterval(() => this.purgeOld(), PURGE_INTERVAL_MS);
-    // Don't keep the Node process alive just for this timer
+  constructor(@Optional() private readonly prisma?: PrismaService) {
+    this.purgeTimer = setInterval(
+      () => {
+        void this.purgeOld().catch((error) => this.logger.error(error.message));
+      },
+      10 * 60 * 1000,
+    );
     this.purgeTimer.unref?.();
   }
-
-  onModuleDestroy(): void {
+  onModuleDestroy() {
     clearInterval(this.purgeTimer);
   }
 
-  create(id: string): AnalysisJob {
+  async create(
+    id: string,
+    dto: RunAnalysisDto = { owner: '', repo: '' },
+    maxConcurrent = 3,
+  ): Promise<AnalysisJob> {
     const job: AnalysisJob = {
       id,
+      repositoryId: dto.repositoryId,
       status: 'pending',
       step: 'Queued',
       createdAt: new Date(),
     };
-    this.jobs.set(id, job);
+    if (this.prisma) {
+      await this.prisma.$transaction(async (tx) => {
+        // All server instances share admission limits and repository locks.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(7265831)`;
+        if (
+          (await tx.analysisJobRecord.count({
+            where: { status: { in: ACTIVE } },
+          })) >= maxConcurrent
+        ) {
+          throw new HttpException(
+            'The analyzer is busy. Please try again shortly.',
+            HttpStatus.TOO_MANY_REQUESTS,
+          );
+        }
+        if (
+          dto.repositoryId &&
+          (await tx.analysisJobRecord.count({
+            where: { repositoryId: dto.repositoryId, status: { in: ACTIVE } },
+          }))
+        ) {
+          throw new HttpException(
+            'This repository already has an analysis running',
+            HttpStatus.CONFLICT,
+          );
+        }
+        await tx.analysisJobRecord.create({
+          data: {
+            id,
+            repositoryId: dto.repositoryId,
+            status: 'pending',
+            step: 'Queued',
+            payload: { ...dto },
+          },
+        });
+      });
+    } else {
+      if (
+        [...this.jobs.values()].filter((entry) => ACTIVE.includes(entry.status))
+          .length >= maxConcurrent
+      ) {
+        throw new HttpException(
+          'The analyzer is busy',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+      if (
+        dto.repositoryId &&
+        [...this.jobs.values()].some(
+          (entry) =>
+            entry.repositoryId === dto.repositoryId &&
+            ACTIVE.includes(entry.status),
+        )
+      ) {
+        throw new HttpException(
+          'This repository already has an analysis running',
+          HttpStatus.CONFLICT,
+        );
+      }
+      this.jobs.set(id, job);
+      this.payloads.set(id, dto);
+    }
     return job;
   }
-
-  update(id: string, patch: Partial<AnalysisJob>): void {
-    const job = this.jobs.get(id);
-    if (job) Object.assign(job, patch);
-  }
-
-  get(id: string): AnalysisJob | undefined {
-    return this.jobs.get(id);
-  }
-
-  /** Number of jobs that are still queued / cloning / running. */
-  countActive(): number {
-    let count = 0;
-    for (const job of this.jobs.values()) {
-      if (job.status !== 'completed' && job.status !== 'failed') count++;
+  async update(id: string, patch: Partial<AnalysisJob>): Promise<void> {
+    if (this.prisma) {
+      const { result, ...fields } = patch;
+      await this.prisma.analysisJobRecord.update({
+        where: { id },
+        data: {
+          ...fields,
+          ...(result ? { result: JSON.parse(JSON.stringify(result)) } : {}),
+        },
+      });
+    } else {
+      const job = this.jobs.get(id);
+      if (job) Object.assign(job, patch);
     }
-    return count;
   }
-
-  /**
-   * Removes finished jobs older than 1 hour, and jobs that never finished
-   * after 3 hours. Running jobs are never removed early, so a user who is
-   * polling a job won't suddenly get a 404.
-   */
-  purgeOld(): void {
+  async get(id: string): Promise<AnalysisJob | undefined> {
+    if (!this.prisma) return this.jobs.get(id);
+    const row = await this.prisma.analysisJobRecord.findUnique({
+      where: { id },
+    });
+    if (!row) return undefined;
+    return {
+      ...row,
+      repositoryId: row.repositoryId ?? undefined,
+      status: row.status as JobStatus,
+      result: (row.result as unknown as AnalysisResponse) ?? undefined,
+      error: row.error ?? undefined,
+      completedAt: row.completedAt ?? undefined,
+    };
+  }
+  async latestActive(repositoryId: string): Promise<AnalysisJob | undefined> {
+    if (!this.prisma)
+      return [...this.jobs.values()]
+        .reverse()
+        .find(
+          (job) =>
+            job.repositoryId === repositoryId && ACTIVE.includes(job.status),
+        );
+    const row = await this.prisma.analysisJobRecord.findFirst({
+      where: { repositoryId, status: { in: ACTIVE } },
+      orderBy: { createdAt: 'desc' },
+    });
+    return row ? this.get(row.id) : undefined;
+  }
+  async claim(id: string): Promise<boolean> {
+    if (this.prisma) {
+      const claim = await this.prisma.analysisJobRecord.updateMany({
+        where: { id, status: 'pending' },
+        data: { status: 'cloning', step: 'Cloning repository…' },
+      });
+      return claim.count === 1;
+    }
+    const job = this.jobs.get(id);
+    if (job?.status !== 'pending') return false;
+    job.status = 'cloning';
+    return true;
+  }
+  async pending(): Promise<{ id: string; payload: RunAnalysisDto }[]> {
+    if (!this.prisma) return [];
+    const rows = await this.prisma.analysisJobRecord.findMany({
+      where: { status: 'pending' },
+      orderBy: { createdAt: 'asc' },
+      take: 100,
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      payload: row.payload as unknown as RunAnalysisDto,
+    }));
+  }
+  async heartbeat(id: string) {
+    if (this.prisma)
+      await this.prisma.analysisJobRecord.updateMany({
+        where: { id, status: { in: ACTIVE } },
+        data: { updatedAt: new Date() },
+      });
+  }
+  async hasActiveRepository(repositoryId: string) {
+    if (this.prisma)
+      return !!(await this.prisma.analysisJobRecord.count({
+        where: { repositoryId, status: { in: ACTIVE } },
+      }));
+    return [...this.jobs.values()].some(
+      (job) => job.repositoryId === repositoryId && ACTIVE.includes(job.status),
+    );
+  }
+  async countActive() {
+    if (this.prisma)
+      return this.prisma.analysisJobRecord.count({
+        where: { status: { in: ACTIVE } },
+      });
+    return [...this.jobs.values()].filter((job) => ACTIVE.includes(job.status))
+      .length;
+  }
+  async purgeOld() {
     const now = Date.now();
-    let removed = 0;
-
-    for (const [id, job] of this.jobs.entries()) {
-      const finished = job.status === 'completed' || job.status === 'failed';
-      const finishedAt = (job.completedAt ?? job.createdAt).getTime();
-
+    if (this.prisma) {
+      await this.prisma.analysisJobRecord.updateMany({
+        where: {
+          status: { in: ['cloning', 'running'] },
+          updatedAt: { lt: new Date(now - 15 * 60 * 1000) },
+        },
+        data: {
+          status: 'failed',
+          step: 'Analysis interrupted',
+          error: 'Worker stopped responding. Please run analysis again.',
+          completedAt: new Date(),
+        },
+      });
+      await this.prisma.analysisJobRecord.deleteMany({
+        where: {
+          status: { in: ['completed', 'failed'] },
+          completedAt: { lt: new Date(now - HOUR) },
+        },
+      });
+      return;
+    }
+    for (const [id, job] of this.jobs) {
+      const finished = !ACTIVE.includes(job.status);
       if (
-        (finished && now - finishedAt > FINISHED_JOB_TTL_MS) ||
-        (!finished && now - job.createdAt.getTime() > STUCK_JOB_TTL_MS)
+        (finished &&
+          now - (job.completedAt ?? job.createdAt).getTime() > HOUR) ||
+        (!finished && now - job.createdAt.getTime() > 3 * HOUR)
       ) {
         this.jobs.delete(id);
-        removed++;
+        this.payloads.delete(id);
       }
-    }
-
-    if (removed > 0) {
-      this.logger.log(`Purged ${removed} old analysis job(s)`);
     }
   }
 }

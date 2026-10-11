@@ -9,6 +9,7 @@ import { AnalysisModule } from './analysis/analysis.module';
 import { AuthModule } from './auth/auth.module';
 import { GithubModule } from './github/github.module';
 import { ChatModule } from './chat/chat.module';
+import { ResearchModule } from './research/research.module';
 
 /**
  * Removed in cleanup:
@@ -27,6 +28,7 @@ import { ChatModule } from './chat/chat.module';
     GithubModule,
     AnalysisModule,
     ChatModule,
+    ResearchModule,
   ],
   controllers: [AppController],
   providers: [AppService],

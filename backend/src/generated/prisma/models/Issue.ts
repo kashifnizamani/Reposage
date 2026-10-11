@@ -31,6 +31,9 @@ export type IssueAvgAggregateOutputType = {
   column: number | null
   endLine: number | null
   severityRank: number | null
+  snippetStartLine: number | null
+  aiConfidence: number | null
+  evalSampleOrder: number | null
 }
 
 export type IssueSumAggregateOutputType = {
@@ -38,6 +41,9 @@ export type IssueSumAggregateOutputType = {
   column: number | null
   endLine: number | null
   severityRank: number | null
+  snippetStartLine: number | null
+  aiConfidence: number | null
+  evalSampleOrder: number | null
 }
 
 export type IssueMinAggregateOutputType = {
@@ -58,6 +64,19 @@ export type IssueMinAggregateOutputType = {
   statusUpdatedAt: Date | null
   severityRank: number | null
   fingerprint: string | null
+  snippet: string | null
+  snippetStartLine: number | null
+  aiVerdict: string | null
+  aiConfidence: number | null
+  aiReason: string | null
+  aiFix: string | null
+  aiVerifiedAt: Date | null
+  humanLabel: string | null
+  humanLabel2: string | null
+  labeledAt: Date | null
+  evalSample: boolean | null
+  evalSampleOrder: number | null
+  fixGeneratedAt: Date | null
   repositoryId: string | null
   reportId: string | null
 }
@@ -80,6 +99,19 @@ export type IssueMaxAggregateOutputType = {
   statusUpdatedAt: Date | null
   severityRank: number | null
   fingerprint: string | null
+  snippet: string | null
+  snippetStartLine: number | null
+  aiVerdict: string | null
+  aiConfidence: number | null
+  aiReason: string | null
+  aiFix: string | null
+  aiVerifiedAt: Date | null
+  humanLabel: string | null
+  humanLabel2: string | null
+  labeledAt: Date | null
+  evalSample: boolean | null
+  evalSampleOrder: number | null
+  fixGeneratedAt: Date | null
   repositoryId: string | null
   reportId: string | null
 }
@@ -102,6 +134,20 @@ export type IssueCountAggregateOutputType = {
   statusUpdatedAt: number
   severityRank: number
   fingerprint: number
+  snippet: number
+  snippetStartLine: number
+  aiVerdict: number
+  aiConfidence: number
+  aiReason: number
+  aiFix: number
+  aiVerifiedAt: number
+  humanLabel: number
+  humanLabel2: number
+  labeledAt: number
+  evalSample: number
+  evalSampleOrder: number
+  fixSuggestion: number
+  fixGeneratedAt: number
   repositoryId: number
   reportId: number
   _all: number
@@ -113,6 +159,9 @@ export type IssueAvgAggregateInputType = {
   column?: true
   endLine?: true
   severityRank?: true
+  snippetStartLine?: true
+  aiConfidence?: true
+  evalSampleOrder?: true
 }
 
 export type IssueSumAggregateInputType = {
@@ -120,6 +169,9 @@ export type IssueSumAggregateInputType = {
   column?: true
   endLine?: true
   severityRank?: true
+  snippetStartLine?: true
+  aiConfidence?: true
+  evalSampleOrder?: true
 }
 
 export type IssueMinAggregateInputType = {
@@ -140,6 +192,19 @@ export type IssueMinAggregateInputType = {
   statusUpdatedAt?: true
   severityRank?: true
   fingerprint?: true
+  snippet?: true
+  snippetStartLine?: true
+  aiVerdict?: true
+  aiConfidence?: true
+  aiReason?: true
+  aiFix?: true
+  aiVerifiedAt?: true
+  humanLabel?: true
+  humanLabel2?: true
+  labeledAt?: true
+  evalSample?: true
+  evalSampleOrder?: true
+  fixGeneratedAt?: true
   repositoryId?: true
   reportId?: true
 }
@@ -162,6 +227,19 @@ export type IssueMaxAggregateInputType = {
   statusUpdatedAt?: true
   severityRank?: true
   fingerprint?: true
+  snippet?: true
+  snippetStartLine?: true
+  aiVerdict?: true
+  aiConfidence?: true
+  aiReason?: true
+  aiFix?: true
+  aiVerifiedAt?: true
+  humanLabel?: true
+  humanLabel2?: true
+  labeledAt?: true
+  evalSample?: true
+  evalSampleOrder?: true
+  fixGeneratedAt?: true
   repositoryId?: true
   reportId?: true
 }
@@ -184,6 +262,20 @@ export type IssueCountAggregateInputType = {
   statusUpdatedAt?: true
   severityRank?: true
   fingerprint?: true
+  snippet?: true
+  snippetStartLine?: true
+  aiVerdict?: true
+  aiConfidence?: true
+  aiReason?: true
+  aiFix?: true
+  aiVerifiedAt?: true
+  humanLabel?: true
+  humanLabel2?: true
+  labeledAt?: true
+  evalSample?: true
+  evalSampleOrder?: true
+  fixSuggestion?: true
+  fixGeneratedAt?: true
   repositoryId?: true
   reportId?: true
   _all?: true
@@ -293,6 +385,20 @@ export type IssueGroupByOutputType = {
   statusUpdatedAt: Date | null
   severityRank: number
   fingerprint: string | null
+  snippet: string | null
+  snippetStartLine: number | null
+  aiVerdict: string | null
+  aiConfidence: number | null
+  aiReason: string | null
+  aiFix: string | null
+  aiVerifiedAt: Date | null
+  humanLabel: string | null
+  humanLabel2: string | null
+  labeledAt: Date | null
+  evalSample: boolean
+  evalSampleOrder: number | null
+  fixSuggestion: runtime.JsonValue | null
+  fixGeneratedAt: Date | null
   repositoryId: string
   reportId: string
   _count: IssueCountAggregateOutputType | null
@@ -302,7 +408,7 @@ export type IssueGroupByOutputType = {
   _max: IssueMaxAggregateOutputType | null
 }
 
-type GetIssueGroupByPayload<T extends IssueGroupByArgs> = Prisma.PrismaPromise<
+export type GetIssueGroupByPayload<T extends IssueGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<IssueGroupByOutputType, T['by']> &
       {
@@ -338,6 +444,20 @@ export type IssueWhereInput = {
   statusUpdatedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   severityRank?: Prisma.IntFilter<"Issue"> | number
   fingerprint?: Prisma.StringNullableFilter<"Issue"> | string | null
+  snippet?: Prisma.StringNullableFilter<"Issue"> | string | null
+  snippetStartLine?: Prisma.IntNullableFilter<"Issue"> | number | null
+  aiVerdict?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiConfidence?: Prisma.FloatNullableFilter<"Issue"> | number | null
+  aiReason?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiFix?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiVerifiedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
+  humanLabel?: Prisma.StringNullableFilter<"Issue"> | string | null
+  humanLabel2?: Prisma.StringNullableFilter<"Issue"> | string | null
+  labeledAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
+  evalSample?: Prisma.BoolFilter<"Issue"> | boolean
+  evalSampleOrder?: Prisma.IntNullableFilter<"Issue"> | number | null
+  fixSuggestion?: Prisma.JsonNullableFilter<"Issue">
+  fixGeneratedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
   reportId?: Prisma.StringFilter<"Issue"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
@@ -362,6 +482,20 @@ export type IssueOrderByWithRelationInput = {
   statusUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   severityRank?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
+  snippet?: Prisma.SortOrderInput | Prisma.SortOrder
+  snippetStartLine?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiVerdict?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiConfidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiFix?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  humanLabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  humanLabel2?: Prisma.SortOrderInput | Prisma.SortOrder
+  labeledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  evalSample?: Prisma.SortOrder
+  evalSampleOrder?: Prisma.SortOrderInput | Prisma.SortOrder
+  fixSuggestion?: Prisma.SortOrderInput | Prisma.SortOrder
+  fixGeneratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
   repository?: Prisma.RepositoryOrderByWithRelationInput
@@ -389,6 +523,20 @@ export type IssueWhereUniqueInput = Prisma.AtLeast<{
   statusUpdatedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   severityRank?: Prisma.IntFilter<"Issue"> | number
   fingerprint?: Prisma.StringNullableFilter<"Issue"> | string | null
+  snippet?: Prisma.StringNullableFilter<"Issue"> | string | null
+  snippetStartLine?: Prisma.IntNullableFilter<"Issue"> | number | null
+  aiVerdict?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiConfidence?: Prisma.FloatNullableFilter<"Issue"> | number | null
+  aiReason?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiFix?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiVerifiedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
+  humanLabel?: Prisma.StringNullableFilter<"Issue"> | string | null
+  humanLabel2?: Prisma.StringNullableFilter<"Issue"> | string | null
+  labeledAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
+  evalSample?: Prisma.BoolFilter<"Issue"> | boolean
+  evalSampleOrder?: Prisma.IntNullableFilter<"Issue"> | number | null
+  fixSuggestion?: Prisma.JsonNullableFilter<"Issue">
+  fixGeneratedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
   reportId?: Prisma.StringFilter<"Issue"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
@@ -413,6 +561,20 @@ export type IssueOrderByWithAggregationInput = {
   statusUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   severityRank?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
+  snippet?: Prisma.SortOrderInput | Prisma.SortOrder
+  snippetStartLine?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiVerdict?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiConfidence?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiFix?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  humanLabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  humanLabel2?: Prisma.SortOrderInput | Prisma.SortOrder
+  labeledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  evalSample?: Prisma.SortOrder
+  evalSampleOrder?: Prisma.SortOrderInput | Prisma.SortOrder
+  fixSuggestion?: Prisma.SortOrderInput | Prisma.SortOrder
+  fixGeneratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
   _count?: Prisma.IssueCountOrderByAggregateInput
@@ -443,6 +605,20 @@ export type IssueScalarWhereWithAggregatesInput = {
   statusUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Issue"> | Date | string | null
   severityRank?: Prisma.IntWithAggregatesFilter<"Issue"> | number
   fingerprint?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  snippet?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  snippetStartLine?: Prisma.IntNullableWithAggregatesFilter<"Issue"> | number | null
+  aiVerdict?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  aiConfidence?: Prisma.FloatNullableWithAggregatesFilter<"Issue"> | number | null
+  aiReason?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  aiFix?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  aiVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Issue"> | Date | string | null
+  humanLabel?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  humanLabel2?: Prisma.StringNullableWithAggregatesFilter<"Issue"> | string | null
+  labeledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Issue"> | Date | string | null
+  evalSample?: Prisma.BoolWithAggregatesFilter<"Issue"> | boolean
+  evalSampleOrder?: Prisma.IntNullableWithAggregatesFilter<"Issue"> | number | null
+  fixSuggestion?: Prisma.JsonNullableWithAggregatesFilter<"Issue">
+  fixGeneratedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Issue"> | Date | string | null
   repositoryId?: Prisma.StringWithAggregatesFilter<"Issue"> | string
   reportId?: Prisma.StringWithAggregatesFilter<"Issue"> | string
 }
@@ -465,6 +641,20 @@ export type IssueCreateInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   repository: Prisma.RepositoryCreateNestedOneWithoutIssuesInput
   report: Prisma.AnalysisReportCreateNestedOneWithoutIssuesInput
 }
@@ -487,6 +677,20 @@ export type IssueUncheckedCreateInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   repositoryId: string
   reportId: string
 }
@@ -509,6 +713,20 @@ export type IssueUpdateInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutIssuesNestedInput
   report?: Prisma.AnalysisReportUpdateOneRequiredWithoutIssuesNestedInput
 }
@@ -531,6 +749,20 @@ export type IssueUncheckedUpdateInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -553,6 +785,20 @@ export type IssueCreateManyInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   repositoryId: string
   reportId: string
 }
@@ -575,6 +821,20 @@ export type IssueUpdateManyMutationInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type IssueUncheckedUpdateManyInput = {
@@ -595,6 +855,20 @@ export type IssueUncheckedUpdateManyInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -627,6 +901,20 @@ export type IssueCountOrderByAggregateInput = {
   statusUpdatedAt?: Prisma.SortOrder
   severityRank?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrder
+  snippet?: Prisma.SortOrder
+  snippetStartLine?: Prisma.SortOrder
+  aiVerdict?: Prisma.SortOrder
+  aiConfidence?: Prisma.SortOrder
+  aiReason?: Prisma.SortOrder
+  aiFix?: Prisma.SortOrder
+  aiVerifiedAt?: Prisma.SortOrder
+  humanLabel?: Prisma.SortOrder
+  humanLabel2?: Prisma.SortOrder
+  labeledAt?: Prisma.SortOrder
+  evalSample?: Prisma.SortOrder
+  evalSampleOrder?: Prisma.SortOrder
+  fixSuggestion?: Prisma.SortOrder
+  fixGeneratedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
 }
@@ -636,6 +924,9 @@ export type IssueAvgOrderByAggregateInput = {
   column?: Prisma.SortOrder
   endLine?: Prisma.SortOrder
   severityRank?: Prisma.SortOrder
+  snippetStartLine?: Prisma.SortOrder
+  aiConfidence?: Prisma.SortOrder
+  evalSampleOrder?: Prisma.SortOrder
 }
 
 export type IssueMaxOrderByAggregateInput = {
@@ -656,6 +947,19 @@ export type IssueMaxOrderByAggregateInput = {
   statusUpdatedAt?: Prisma.SortOrder
   severityRank?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrder
+  snippet?: Prisma.SortOrder
+  snippetStartLine?: Prisma.SortOrder
+  aiVerdict?: Prisma.SortOrder
+  aiConfidence?: Prisma.SortOrder
+  aiReason?: Prisma.SortOrder
+  aiFix?: Prisma.SortOrder
+  aiVerifiedAt?: Prisma.SortOrder
+  humanLabel?: Prisma.SortOrder
+  humanLabel2?: Prisma.SortOrder
+  labeledAt?: Prisma.SortOrder
+  evalSample?: Prisma.SortOrder
+  evalSampleOrder?: Prisma.SortOrder
+  fixGeneratedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
 }
@@ -678,6 +982,19 @@ export type IssueMinOrderByAggregateInput = {
   statusUpdatedAt?: Prisma.SortOrder
   severityRank?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrder
+  snippet?: Prisma.SortOrder
+  snippetStartLine?: Prisma.SortOrder
+  aiVerdict?: Prisma.SortOrder
+  aiConfidence?: Prisma.SortOrder
+  aiReason?: Prisma.SortOrder
+  aiFix?: Prisma.SortOrder
+  aiVerifiedAt?: Prisma.SortOrder
+  humanLabel?: Prisma.SortOrder
+  humanLabel2?: Prisma.SortOrder
+  labeledAt?: Prisma.SortOrder
+  evalSample?: Prisma.SortOrder
+  evalSampleOrder?: Prisma.SortOrder
+  fixGeneratedAt?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
 }
@@ -687,6 +1004,9 @@ export type IssueSumOrderByAggregateInput = {
   column?: Prisma.SortOrder
   endLine?: Prisma.SortOrder
   severityRank?: Prisma.SortOrder
+  snippetStartLine?: Prisma.SortOrder
+  aiConfidence?: Prisma.SortOrder
+  evalSampleOrder?: Prisma.SortOrder
 }
 
 export type IssueCreateNestedManyWithoutRepositoryInput = {
@@ -741,6 +1061,14 @@ export type NullableIntFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type IssueCreateNestedManyWithoutReportInput = {
@@ -803,6 +1131,20 @@ export type IssueCreateWithoutRepositoryInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   report: Prisma.AnalysisReportCreateNestedOneWithoutIssuesInput
 }
 
@@ -824,6 +1166,20 @@ export type IssueUncheckedCreateWithoutRepositoryInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   reportId: string
 }
 
@@ -874,6 +1230,20 @@ export type IssueScalarWhereInput = {
   statusUpdatedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   severityRank?: Prisma.IntFilter<"Issue"> | number
   fingerprint?: Prisma.StringNullableFilter<"Issue"> | string | null
+  snippet?: Prisma.StringNullableFilter<"Issue"> | string | null
+  snippetStartLine?: Prisma.IntNullableFilter<"Issue"> | number | null
+  aiVerdict?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiConfidence?: Prisma.FloatNullableFilter<"Issue"> | number | null
+  aiReason?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiFix?: Prisma.StringNullableFilter<"Issue"> | string | null
+  aiVerifiedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
+  humanLabel?: Prisma.StringNullableFilter<"Issue"> | string | null
+  humanLabel2?: Prisma.StringNullableFilter<"Issue"> | string | null
+  labeledAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
+  evalSample?: Prisma.BoolFilter<"Issue"> | boolean
+  evalSampleOrder?: Prisma.IntNullableFilter<"Issue"> | number | null
+  fixSuggestion?: Prisma.JsonNullableFilter<"Issue">
+  fixGeneratedAt?: Prisma.DateTimeNullableFilter<"Issue"> | Date | string | null
   repositoryId?: Prisma.StringFilter<"Issue"> | string
   reportId?: Prisma.StringFilter<"Issue"> | string
 }
@@ -896,6 +1266,20 @@ export type IssueCreateWithoutReportInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   repository: Prisma.RepositoryCreateNestedOneWithoutIssuesInput
 }
 
@@ -917,6 +1301,20 @@ export type IssueUncheckedCreateWithoutReportInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   repositoryId: string
 }
 
@@ -964,6 +1362,20 @@ export type IssueCreateManyRepositoryInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   reportId: string
 }
 
@@ -985,6 +1397,20 @@ export type IssueUpdateWithoutRepositoryInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   report?: Prisma.AnalysisReportUpdateOneRequiredWithoutIssuesNestedInput
 }
 
@@ -1006,6 +1432,20 @@ export type IssueUncheckedUpdateWithoutRepositoryInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -1027,6 +1467,20 @@ export type IssueUncheckedUpdateManyWithoutRepositoryInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -1048,6 +1502,20 @@ export type IssueCreateManyReportInput = {
   statusUpdatedAt?: Date | string | null
   severityRank?: number
   fingerprint?: string | null
+  snippet?: string | null
+  snippetStartLine?: number | null
+  aiVerdict?: string | null
+  aiConfidence?: number | null
+  aiReason?: string | null
+  aiFix?: string | null
+  aiVerifiedAt?: Date | string | null
+  humanLabel?: string | null
+  humanLabel2?: string | null
+  labeledAt?: Date | string | null
+  evalSample?: boolean
+  evalSampleOrder?: number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Date | string | null
   repositoryId: string
 }
 
@@ -1069,6 +1537,20 @@ export type IssueUpdateWithoutReportInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutIssuesNestedInput
 }
 
@@ -1090,6 +1572,20 @@ export type IssueUncheckedUpdateWithoutReportInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -1111,6 +1607,20 @@ export type IssueUncheckedUpdateManyWithoutReportInput = {
   statusUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   severityRank?: Prisma.IntFieldUpdateOperationsInput | number
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  snippetStartLine?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiVerdict?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiFix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  humanLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanLabel2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labeledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  evalSample?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evalSampleOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fixSuggestion?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fixGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -1134,6 +1644,20 @@ export type IssueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   statusUpdatedAt?: boolean
   severityRank?: boolean
   fingerprint?: boolean
+  snippet?: boolean
+  snippetStartLine?: boolean
+  aiVerdict?: boolean
+  aiConfidence?: boolean
+  aiReason?: boolean
+  aiFix?: boolean
+  aiVerifiedAt?: boolean
+  humanLabel?: boolean
+  humanLabel2?: boolean
+  labeledAt?: boolean
+  evalSample?: boolean
+  evalSampleOrder?: boolean
+  fixSuggestion?: boolean
+  fixGeneratedAt?: boolean
   repositoryId?: boolean
   reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -1158,6 +1682,20 @@ export type IssueSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   statusUpdatedAt?: boolean
   severityRank?: boolean
   fingerprint?: boolean
+  snippet?: boolean
+  snippetStartLine?: boolean
+  aiVerdict?: boolean
+  aiConfidence?: boolean
+  aiReason?: boolean
+  aiFix?: boolean
+  aiVerifiedAt?: boolean
+  humanLabel?: boolean
+  humanLabel2?: boolean
+  labeledAt?: boolean
+  evalSample?: boolean
+  evalSampleOrder?: boolean
+  fixSuggestion?: boolean
+  fixGeneratedAt?: boolean
   repositoryId?: boolean
   reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -1182,6 +1720,20 @@ export type IssueSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   statusUpdatedAt?: boolean
   severityRank?: boolean
   fingerprint?: boolean
+  snippet?: boolean
+  snippetStartLine?: boolean
+  aiVerdict?: boolean
+  aiConfidence?: boolean
+  aiReason?: boolean
+  aiFix?: boolean
+  aiVerifiedAt?: boolean
+  humanLabel?: boolean
+  humanLabel2?: boolean
+  labeledAt?: boolean
+  evalSample?: boolean
+  evalSampleOrder?: boolean
+  fixSuggestion?: boolean
+  fixGeneratedAt?: boolean
   repositoryId?: boolean
   reportId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -1206,11 +1758,25 @@ export type IssueSelectScalar = {
   statusUpdatedAt?: boolean
   severityRank?: boolean
   fingerprint?: boolean
+  snippet?: boolean
+  snippetStartLine?: boolean
+  aiVerdict?: boolean
+  aiConfidence?: boolean
+  aiReason?: boolean
+  aiFix?: boolean
+  aiVerifiedAt?: boolean
+  humanLabel?: boolean
+  humanLabel2?: boolean
+  labeledAt?: boolean
+  evalSample?: boolean
+  evalSampleOrder?: boolean
+  fixSuggestion?: boolean
+  fixGeneratedAt?: boolean
   repositoryId?: boolean
   reportId?: boolean
 }
 
-export type IssueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tool" | "category" | "severity" | "title" | "description" | "filePath" | "line" | "column" | "endLine" | "relatedFile" | "ruleId" | "status" | "statusNote" | "statusUpdatedAt" | "severityRank" | "fingerprint" | "repositoryId" | "reportId", ExtArgs["result"]["issue"]>
+export type IssueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tool" | "category" | "severity" | "title" | "description" | "filePath" | "line" | "column" | "endLine" | "relatedFile" | "ruleId" | "status" | "statusNote" | "statusUpdatedAt" | "severityRank" | "fingerprint" | "snippet" | "snippetStartLine" | "aiVerdict" | "aiConfidence" | "aiReason" | "aiFix" | "aiVerifiedAt" | "humanLabel" | "humanLabel2" | "labeledAt" | "evalSample" | "evalSampleOrder" | "fixSuggestion" | "fixGeneratedAt" | "repositoryId" | "reportId", ExtArgs["result"]["issue"]>
 export type IssueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
   report?: boolean | Prisma.AnalysisReportDefaultArgs<ExtArgs>
@@ -1248,6 +1814,20 @@ export type $IssuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     statusUpdatedAt: Date | null
     severityRank: number
     fingerprint: string | null
+    snippet: string | null
+    snippetStartLine: number | null
+    aiVerdict: string | null
+    aiConfidence: number | null
+    aiReason: string | null
+    aiFix: string | null
+    aiVerifiedAt: Date | null
+    humanLabel: string | null
+    humanLabel2: string | null
+    labeledAt: Date | null
+    evalSample: boolean
+    evalSampleOrder: number | null
+    fixSuggestion: runtime.JsonValue | null
+    fixGeneratedAt: Date | null
     repositoryId: string
     reportId: string
   }, ExtArgs["result"]["issue"]>
@@ -1692,6 +2272,20 @@ export interface IssueFieldRefs {
   readonly statusUpdatedAt: Prisma.FieldRef<"Issue", 'DateTime'>
   readonly severityRank: Prisma.FieldRef<"Issue", 'Int'>
   readonly fingerprint: Prisma.FieldRef<"Issue", 'String'>
+  readonly snippet: Prisma.FieldRef<"Issue", 'String'>
+  readonly snippetStartLine: Prisma.FieldRef<"Issue", 'Int'>
+  readonly aiVerdict: Prisma.FieldRef<"Issue", 'String'>
+  readonly aiConfidence: Prisma.FieldRef<"Issue", 'Float'>
+  readonly aiReason: Prisma.FieldRef<"Issue", 'String'>
+  readonly aiFix: Prisma.FieldRef<"Issue", 'String'>
+  readonly aiVerifiedAt: Prisma.FieldRef<"Issue", 'DateTime'>
+  readonly humanLabel: Prisma.FieldRef<"Issue", 'String'>
+  readonly humanLabel2: Prisma.FieldRef<"Issue", 'String'>
+  readonly labeledAt: Prisma.FieldRef<"Issue", 'DateTime'>
+  readonly evalSample: Prisma.FieldRef<"Issue", 'Boolean'>
+  readonly evalSampleOrder: Prisma.FieldRef<"Issue", 'Int'>
+  readonly fixSuggestion: Prisma.FieldRef<"Issue", 'Json'>
+  readonly fixGeneratedAt: Prisma.FieldRef<"Issue", 'DateTime'>
   readonly repositoryId: Prisma.FieldRef<"Issue", 'String'>
   readonly reportId: Prisma.FieldRef<"Issue", 'String'>
 }
@@ -1890,6 +2484,11 @@ export type IssueFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Skip the first `n` Issues.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Issues.
+   */
   distinct?: Prisma.IssueScalarFieldEnum | Prisma.IssueScalarFieldEnum[]
 }
 

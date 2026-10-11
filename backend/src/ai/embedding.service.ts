@@ -1,3 +1,4 @@
+import { sourceUrl } from '../analysis/utils/source-url.util';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenAI } from '@google/genai';
@@ -25,18 +26,14 @@ export class EmbeddingService {
     const report = await this.prisma.analysisReport.findUniqueOrThrow({
       where: { id: reportId },
       include: {
-        // Embed the most important issues only (one Gemini call per chunk)
+        // Index the most important issues; structured retrieval covers all findings.
         issues: {
           orderBy: [{ severityRank: 'asc' }, { filePath: 'asc' }],
           take: MAX_EMBEDDED_ISSUES,
         },
         aiSummary: true,
+        repository: { select: { fullName: true } },
       },
-    });
-
-    // Delete old embeddings for this report
-    await this.prisma.repoEmbedding.deleteMany({
-      where: { reportId },
     });
 
     const chunks: {
@@ -48,8 +45,12 @@ export class EmbeddingService {
     // 1. Stats chunk
     chunks.push({
       type: 'stats',
-      content: `REPOSITORY STATS: ${report.totalIssues} total issues. Critical: ${report.critical}, High: ${report.high}, Medium: ${report.medium}, Low: ${report.low}. Security: ${report.securityCount}, Code Quality: ${report.codeQualityCount}, Secrets: ${report.secretsCount}, Duplication: ${report.duplicationCount}.`,
-      metadata: {},
+      content: `REPOSITORY STATS: ${report.totalIssues} total issues. Critical: ${report.critical}, High: ${report.high}, Medium: ${report.medium}, Low: ${report.low}. Security: ${report.securityCount}, Code Quality: ${report.codeQualityCount}, Secrets: ${report.secretsCount}, Duplication: ${report.duplicationCount}. Indexed issue details: ${report.issues.length} of ${report.totalIssues}; counts cover all findings.`,
+      metadata: {
+        reportId,
+        commitSha: report.commitSha,
+        analyzedAt: report.createdAt,
+      },
     });
 
     // 2. AI summary chunk
@@ -61,7 +62,11 @@ export class EmbeddingService {
         content: `EXECUTIVE SUMMARY: ${s.executiveSummary}
 TOP PRIORITIES: ${(s.topPriorities as string[]).join(', ')}
 QUICK WINS: ${(s.quickWins as string[]).join(', ')}`,
-        metadata: {},
+        metadata: {
+          reportId,
+          commitSha: report.commitSha,
+          analyzedAt: report.createdAt,
+        },
       });
     }
 
@@ -77,6 +82,14 @@ QUICK WINS: ${(s.quickWins as string[]).join(', ')}`,
           filePath: issue.filePath,
           line: issue.line,
           tool: issue.tool,
+          reportId,
+          commitSha: report.commitSha,
+          sourceUrl: sourceUrl(
+            report.repository.fullName,
+            report.commitSha,
+            issue.filePath,
+            issue.line,
+          ),
         },
       });
     }
@@ -87,95 +100,150 @@ QUICK WINS: ${(s.quickWins as string[]).join(', ')}`,
     // PostgreSQL uses vector(768), so request 768-dimensional embeddings.
     const embeddingDimensions = 768;
 
-    // Embed 5 chunks at a time (bursts of 20 parallel calls hit the free-tier
-    // per-minute limit); each call is retried on temporary Gemini errors.
-    const batchSize = 5;
+    const vectors: number[][] = [];
+
+    // One request embeds multiple independent texts, rather than issuing a
+    // separate request per chunk. Keep batches sequential to avoid bursts.
+    const batchSize = 20;
 
     for (let i = 0; i < chunks.length; i += batchSize) {
       const batch = chunks.slice(i, i + batchSize);
-
-      const embedResults = await Promise.all(
-        batch.map(async (chunk) => {
-          const result = await withGeminiRetry(
-            () =>
-              this.genAI.models.embedContent({
-                model: embeddingModel,
-                contents: chunk.content,
-                config: {
-                  outputDimensionality: embeddingDimensions,
-                },
-              }),
-            {
-              label: 'embedding',
-              attempts: 5,
-              maxWaitMs: 60_000,
-              logger: this.logger,
-            },
-          );
-
-          const values = result.embeddings?.[0]?.values;
-
-          if (!values || values.length !== embeddingDimensions) {
-            throw new Error(
-              `Invalid embedding dimensions. Expected ${embeddingDimensions}, got ${values?.length ?? 0}`,
-            );
-          }
-
-          return values;
-        }),
+      const result = await withGeminiRetry(
+        () =>
+          this.genAI.models.embedContent({
+            model: embeddingModel,
+            contents: batch.map((chunk) => chunk.content),
+            config: { outputDimensionality: embeddingDimensions },
+          }),
+        {
+          label: 'embedding batch',
+          attempts: 5,
+          maxWaitMs: 60_000,
+          logger: this.logger,
+        },
       );
-
-      // Store embeddings
-      for (let j = 0; j < batch.length; j++) {
-        const chunk = batch[j];
-        const vector = `[${embedResults[j].join(',')}]`;
-
-        await this.prisma.$executeRaw`
-          INSERT INTO "RepoEmbedding" (
-            id,
-            "createdAt",
-            "repositoryId",
-            "reportId",
-            "chunkType",
-            content,
-            metadata,
-            embedding
-          )
-          VALUES (
-            gen_random_uuid(),
-            now(),
-            ${repositoryId},
-            ${reportId},
-            ${chunk.type},
-            ${chunk.content},
-            ${JSON.stringify(chunk.metadata)}::jsonb,
-            ${vector}::vector
-          )
-        `;
+      if (result.embeddings?.length !== batch.length) {
+        throw new Error(
+          `Invalid embedding count. Expected ${batch.length}, got ${result.embeddings?.length ?? 0}`,
+        );
       }
+      const embedResults = result.embeddings.map((embedding) => {
+        const values = embedding.values;
+        if (
+          !values ||
+          values.length !== embeddingDimensions ||
+          !values.every(Number.isFinite)
+        ) {
+          throw new Error(
+            `Invalid embedding dimensions or values. Expected ${embeddingDimensions} finite values`,
+          );
+        }
+        return values;
+      });
+
+      vectors.push(...embedResults);
 
       this.logger.log(
         `Embedded batch ${Math.floor(i / batchSize) + 1} (${batch.length} chunks)`,
       );
     }
 
+    // Publish the complete set atomically. API failures never delete a working set.
+    await this.prisma.$transaction(
+      async (tx) => {
+        await tx.repoEmbedding.deleteMany({ where: { reportId } });
+        for (let i = 0; i < chunks.length; i++) {
+          const chunk = chunks[i];
+          const vector = `[${vectors[i].join(',')}]`;
+          await tx.$executeRaw`
+          INSERT INTO "RepoEmbedding" (id, "createdAt", "repositoryId", "reportId", "chunkType", content, metadata, embedding)
+          VALUES (gen_random_uuid(), now(), ${repositoryId}, ${reportId}, ${chunk.type}, ${chunk.content}, ${JSON.stringify(chunk.metadata)}::jsonb, ${vector}::vector)
+        `;
+        }
+        await tx.analysisReport.update({
+          where: { id: reportId },
+          data: { embeddingStatus: 'ready' },
+        });
+      },
+      { timeout: 30_000 },
+    );
+
     this.logger.log(`Embedded ${chunks.length} chunks for report ${reportId}`);
   }
 
   /**
-   * Latest report of this repository that has embeddings.
-   * Chat answers only from this report, so old analyses don't mix in.
+   * The latest report is usable only once its complete index is published.
+   * Never fall back to a previously embedded analysis.
    */
   async latestEmbeddedReportId(repositoryId: string): Promise<string | null> {
-    const rows = await this.prisma.$queryRaw<{ reportId: string }[]>`
-      SELECT e."reportId"
-      FROM "RepoEmbedding" e
-      JOIN "AnalysisReport" r ON r."id" = e."reportId"
-      WHERE e."repositoryId" = ${repositoryId}
-      ORDER BY r."createdAt" DESC
-      LIMIT 1
-    `;
-    return rows[0]?.reportId ?? null;
+    const report = await this.prisma.analysisReport.findFirst({
+      where: { repositoryId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true, embeddingStatus: true },
+    });
+    return report?.embeddingStatus === 'ready' ? report.id : null;
+  }
+
+  async relatedIssues(
+    repositoryId: string,
+    reportId: string,
+    question: string,
+  ) {
+    const files =
+      question.match(
+        /\b[\w./-]+\.(?:tsx?|jsx?|py|java|go|rb|php|cs|rs|json)\b/g,
+      ) ?? [];
+    const severity = /\b(critical|high|medium|low)\b/i
+      .exec(question)?.[1]
+      ?.toLowerCase();
+    const category = /\bsecurity\b/i.test(question)
+      ? 'security'
+      : /\bsecrets?\b/i.test(question)
+        ? 'secrets'
+        : /\bduplicat/i.test(question)
+          ? 'duplication'
+          : /\bquality\b/i.test(question)
+            ? 'code_quality'
+            : undefined;
+    if (!files.length && !severity && !category) return [];
+    const report = await this.prisma.analysisReport.findUniqueOrThrow({
+      where: { id: reportId },
+      include: { repository: { select: { fullName: true } } },
+    });
+    const issues = await this.prisma.issue.findMany({
+      where: {
+        repositoryId,
+        reportId,
+        ...(files.length
+          ? {
+              OR: files
+                .slice(0, 5)
+                .map((filePath) => ({ filePath: { contains: filePath } })),
+            }
+          : {}),
+        ...(severity ? { severity } : {}),
+        ...(category ? { category } : {}),
+      },
+      orderBy: [{ severityRank: 'asc' }, { filePath: 'asc' }],
+      take: 10,
+    });
+    return issues.map((issue) => ({
+      chunkType: 'issue',
+      content: `[${issue.severity}] [${issue.category}] ${issue.title} in ${issue.filePath}${issue.line ? ` line ${issue.line}` : ''}. ${issue.description}`,
+      metadata: {
+        issueId: issue.id,
+        filePath: issue.filePath,
+        line: issue.line,
+        reportId,
+        commitSha: report.commitSha,
+        sourceUrl: sourceUrl(
+          report.repository.fullName,
+          report.commitSha,
+          issue.filePath,
+          issue.line,
+        ),
+      },
+    }));
   }
 
   async similarChunks(
@@ -193,29 +261,13 @@ QUICK WINS: ${(s.quickWins as string[]).join(', ')}`,
 
     const vector = `[${queryEmbedding.join(',')}]`;
 
-    // When reportId is given, search only that report's chunks
-    if (reportId) {
-      return this.prisma.$queryRaw<any[]>`
-        SELECT
-          content,
-          metadata,
-          "chunkType"
-        FROM "RepoEmbedding"
-        WHERE "repositoryId" = ${repositoryId}
-          AND "reportId" = ${reportId}
-        ORDER BY embedding <=> ${vector}::vector
-        LIMIT ${limit}
-      `;
-    }
+    if (!reportId) return [];
 
     return this.prisma.$queryRaw<any[]>`
-      SELECT
-        content,
-        metadata,
-        "chunkType"
+      SELECT content, metadata, "chunkType"
       FROM "RepoEmbedding"
-      WHERE "repositoryId" = ${repositoryId}
-      ORDER BY embedding <=> ${vector}::vector
+      WHERE "repositoryId" = ${repositoryId} AND "reportId" = ${reportId}
+      ORDER BY CASE WHEN "chunkType" = 'stats' THEN 0 ELSE 1 END, embedding <=> ${vector}::vector
       LIMIT ${limit}
     `;
   }

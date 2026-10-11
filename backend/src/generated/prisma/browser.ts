@@ -67,3 +67,13 @@ export type ChatSession = Prisma.ChatSessionModel
  * 
  */
 export type ChatMessage = Prisma.ChatMessageModel
+/**
+ * Model AnalysisJobRecord
+ * 
+ */
+export type AnalysisJobRecord = Prisma.AnalysisJobRecordModel
+/**
+ * Model AiGenerationJob
+ * 
+ */
+export type AiGenerationJob = Prisma.AiGenerationJobModel

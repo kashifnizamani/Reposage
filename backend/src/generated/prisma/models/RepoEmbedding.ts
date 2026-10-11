@@ -168,7 +168,7 @@ export type RepoEmbeddingGroupByOutputType = {
   _max: RepoEmbeddingMaxAggregateOutputType | null
 }
 
-type GetRepoEmbeddingGroupByPayload<T extends RepoEmbeddingGroupByArgs> = Prisma.PrismaPromise<
+export type GetRepoEmbeddingGroupByPayload<T extends RepoEmbeddingGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<RepoEmbeddingGroupByOutputType, T['by']> &
       {
@@ -1186,6 +1186,11 @@ export type RepoEmbeddingFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Skip the first `n` RepoEmbeddings.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of RepoEmbeddings.
+   */
   distinct?: Prisma.RepoEmbeddingScalarFieldEnum | Prisma.RepoEmbeddingScalarFieldEnum[]
 }
 

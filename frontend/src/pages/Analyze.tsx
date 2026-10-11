@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   Typography,
@@ -65,10 +65,11 @@ export default function Analyze() {
     },
   });
 
-  if (job?.status === "completed" && repositoryId) {
-    queryClient.invalidateQueries({ queryKey: ["repos"] });
+  useEffect(() => {
+    if (job?.status !== "completed" || !repositoryId) return;
+    void queryClient.invalidateQueries({ queryKey: ["repos"] });
     navigate(`/repositories/${repositoryId}/analysis`);
-  }
+  }, [job?.status, repositoryId, queryClient, navigate]);
 
   const isRunning =
     !!jobId && job?.status !== "completed" && job?.status !== "failed";

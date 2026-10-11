@@ -6,6 +6,10 @@ import { AnalysisIssue } from './analysis-issue.dto';
 import { HealthInfoDto } from './healthinfo.dto';
 
 export class AnalysisResponse {
+  @ApiProperty() commitSha?: string;
+  @ApiProperty() linesOfCode?: number;
+  @ApiProperty() scoringVersion?: string;
+  @ApiProperty() scanMetadata?: Record<string, any>;
   @ApiProperty({ example: 'my-repo' })
   @IsString()
   repository: string;

@@ -8,7 +8,10 @@ import type { RepoDetail, AnalysisJob } from "../types";
 import { useState } from "react";
 import IssueDetailDrawer from "../components/analysis/IssueDetailDrawer";
 import type { RepoIssue } from "../types";
+import ScanEvidence from "../components/analysis/ScanEvidence";
+import { downloadReport } from "../api";
 import DiffCard from "../components/analysis/DiffCard";
+import TriageCard from "../components/analysis/TriageCard";
 import { getAnalysisDiff } from "../api/index.ts";
 import { useQuery } from "@tanstack/react-query";
 
@@ -65,6 +68,22 @@ export default function RepoAnalysis() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
+        <ScanEvidence
+          fullName={repo!.fullName}
+          commitSha={report.commitSha}
+          linesOfCode={report.linesOfCode}
+          metadata={report.scanMetadata}
+        />
+        <Button
+          onClick={() =>
+            downloadReport(repo!.id, report.id).catch(() =>
+              window.alert("Report download failed. Please retry."),
+            )
+          }
+          sx={{ mb: 2 }}
+        >
+          Download report (JSON)
+        </Button>
         {diff && <DiffCard diff={diff} />}
         {/* Result summary banner */}
         <Box
@@ -149,6 +168,14 @@ export default function RepoAnalysis() {
           <Box sx={{ mb: 4 }}>
             <AnalysisSummaryCards summary={summary} />
           </Box>
+        )}
+
+        {repo && (
+          <TriageCard
+            report={report}
+            repoId={repo.id}
+            healthScore={repo.healthScore}
+          />
         )}
 
         <Box

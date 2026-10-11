@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.4.0
- * Query Engine version: ab56fe763f921d033a6c195e7ddeb3e255bdbb57
+ * Prisma Client JS version: 7.10.0
+ * Query Engine version: 0edf323efd1d98336f3f0a68684b56f689b900d3
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.4.0",
-  engine: "ab56fe763f921d033a6c195e7ddeb3e255bdbb57"
+  client: "7.10.0",
+  engine: "0edf323efd1d98336f3f0a68684b56f689b900d3"
 }
 
 /**
@@ -156,6 +156,19 @@ export type Subset<T, U> = {
 };
 
 /**
+ * Resolved type of the argument passed to the `PrismaClient` constructor.
+ *
+ * When called without a narrower options type (the common case), this resolves
+ * to `PrismaClientOptions` directly, which produces a clear TypeScript error
+ * message (`not assignable to parameter of type 'PrismaClientOptions'`) when
+ * the argument is missing or incomplete. When the user supplies a narrower
+ * options type (e.g. via a literal), it falls back to `Subset` to keep
+ * filtering out unknown properties.
+ */
+export type PrismaClientConstructorArgs<Options extends PrismaClientOptions> =
+  [PrismaClientOptions] extends [Options] ? PrismaClientOptions : Subset<Options, PrismaClientOptions>;
+
+/**
  * SelectSubset
  * @desc From `T` pick properties that exist in `U`. Simple version of Intersection.
  * Additionally, it validates, if both select and include are present. If the case, it errors.
@@ -187,7 +200,7 @@ type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never };
 export type XOR<T, U> =
   T extends object ?
   U extends object ?
-    (Without<T, U> & U) | (Without<U, T> & T)
+    ((Without<T, U> & U) | (Without<U, T> & T)) & object
   : U : T
 
 
@@ -393,7 +406,9 @@ export const ModelName = {
   AiSummary: 'AiSummary',
   RepoEmbedding: 'RepoEmbedding',
   ChatSession: 'ChatSession',
-  ChatMessage: 'ChatMessage'
+  ChatMessage: 'ChatMessage',
+  AnalysisJobRecord: 'AnalysisJobRecord',
+  AiGenerationJob: 'AiGenerationJob'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -409,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "repository" | "commit" | "issue" | "analysisReport" | "healthScore" | "aiSummary" | "repoEmbedding" | "chatSession" | "chatMessage"
+    modelProps: "user" | "repository" | "commit" | "issue" | "analysisReport" | "healthScore" | "aiSummary" | "repoEmbedding" | "chatSession" | "chatMessage" | "analysisJobRecord" | "aiGenerationJob"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1153,6 +1168,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AnalysisJobRecord: {
+      payload: Prisma.$AnalysisJobRecordPayload<ExtArgs>
+      fields: Prisma.AnalysisJobRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AnalysisJobRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AnalysisJobRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.AnalysisJobRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AnalysisJobRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>
+        }
+        findMany: {
+          args: Prisma.AnalysisJobRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>[]
+        }
+        create: {
+          args: Prisma.AnalysisJobRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>
+        }
+        createMany: {
+          args: Prisma.AnalysisJobRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AnalysisJobRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.AnalysisJobRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>
+        }
+        update: {
+          args: Prisma.AnalysisJobRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.AnalysisJobRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AnalysisJobRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AnalysisJobRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.AnalysisJobRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisJobRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.AnalysisJobRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAnalysisJobRecord>
+        }
+        groupBy: {
+          args: Prisma.AnalysisJobRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnalysisJobRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AnalysisJobRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnalysisJobRecordCountAggregateOutputType> | number
+        }
+      }
+    }
+    AiGenerationJob: {
+      payload: Prisma.$AiGenerationJobPayload<ExtArgs>
+      fields: Prisma.AiGenerationJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiGenerationJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiGenerationJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>
+        }
+        findFirst: {
+          args: Prisma.AiGenerationJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiGenerationJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>
+        }
+        findMany: {
+          args: Prisma.AiGenerationJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>[]
+        }
+        create: {
+          args: Prisma.AiGenerationJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>
+        }
+        createMany: {
+          args: Prisma.AiGenerationJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiGenerationJobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>[]
+        }
+        delete: {
+          args: Prisma.AiGenerationJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>
+        }
+        update: {
+          args: Prisma.AiGenerationJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiGenerationJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiGenerationJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiGenerationJobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiGenerationJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiGenerationJobPayload>
+        }
+        aggregate: {
+          args: Prisma.AiGenerationJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiGenerationJob>
+        }
+        groupBy: {
+          args: Prisma.AiGenerationJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiGenerationJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiGenerationJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiGenerationJobCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1249,6 +1412,20 @@ export const IssueScalarFieldEnum = {
   statusUpdatedAt: 'statusUpdatedAt',
   severityRank: 'severityRank',
   fingerprint: 'fingerprint',
+  snippet: 'snippet',
+  snippetStartLine: 'snippetStartLine',
+  aiVerdict: 'aiVerdict',
+  aiConfidence: 'aiConfidence',
+  aiReason: 'aiReason',
+  aiFix: 'aiFix',
+  aiVerifiedAt: 'aiVerifiedAt',
+  humanLabel: 'humanLabel',
+  humanLabel2: 'humanLabel2',
+  labeledAt: 'labeledAt',
+  evalSample: 'evalSample',
+  evalSampleOrder: 'evalSampleOrder',
+  fixSuggestion: 'fixSuggestion',
+  fixGeneratedAt: 'fixGeneratedAt',
   repositoryId: 'repositoryId',
   reportId: 'reportId'
 } as const
@@ -1268,6 +1445,22 @@ export const AnalysisReportScalarFieldEnum = {
   codeQualityCount: 'codeQualityCount',
   secretsCount: 'secretsCount',
   duplicationCount: 'duplicationCount',
+  commitSha: 'commitSha',
+  branch: 'branch',
+  linesOfCode: 'linesOfCode',
+  scanMetadata: 'scanMetadata',
+  scoringVersion: 'scoringVersion',
+  embeddingStatus: 'embeddingStatus',
+  impactTotal: 'impactTotal',
+  legacyScore: 'legacyScore',
+  durationMs: 'durationMs',
+  toolDurationsMs: 'toolDurationsMs',
+  triageStatus: 'triageStatus',
+  triageError: 'triageError',
+  triageModel: 'triageModel',
+  triageCalls: 'triageCalls',
+  triageDurationMs: 'triageDurationMs',
+  adjustedScore: 'adjustedScore',
   aiStatus: 'aiStatus',
   repositoryId: 'repositoryId'
 } as const
@@ -1335,6 +1528,34 @@ export const ChatMessageScalarFieldEnum = {
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
 
 
+export const AnalysisJobRecordScalarFieldEnum = {
+  id: 'id',
+  status: 'status',
+  step: 'step',
+  repositoryId: 'repositoryId',
+  payload: 'payload',
+  result: 'result',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type AnalysisJobRecordScalarFieldEnum = (typeof AnalysisJobRecordScalarFieldEnum)[keyof typeof AnalysisJobRecordScalarFieldEnum]
+
+
+export const AiGenerationJobScalarFieldEnum = {
+  id: 'id',
+  reportId: 'reportId',
+  repositoryId: 'repositoryId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiGenerationJobScalarFieldEnum = (typeof AiGenerationJobScalarFieldEnum)[keyof typeof AiGenerationJobScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1343,19 +1564,19 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
-export const JsonNullValueInput = {
-  JsonNull: JsonNull
-} as const
-
-export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
-
-
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1475,19 +1696,10 @@ export type BatchPayload = {
 export const defineExtension = runtime.Extensions.defineExtension as unknown as runtime.Types.Extensions.ExtendsHook<"define", TypeMapCb, runtime.Types.Extensions.DefaultArgs>
 export type DefaultPrismaClient = PrismaClient
 export type ErrorFormat = 'pretty' | 'colorless' | 'minimal'
-export type PrismaClientOptions = ({
-  /**
-   * Instance of a Driver Adapter, e.g., like one provided by `@prisma/adapter-pg`.
-   */
-  adapter: runtime.SqlDriverAdapterFactory
-  accelerateUrl?: never
-} | {
-  /**
-   * Prisma Accelerate URL allowing the client to connect through Accelerate instead of a direct database.
-   */
-  accelerateUrl: string
-  adapter?: never
-}) & {
+/**
+ * Options common to all variants of `PrismaClientOptions`, regardless of whether you connect to your database through a driver adapter or through Prisma Accelerate.
+ */
+export interface PrismaClientBaseOptions {
   /**
    * @default "colorless"
    */
@@ -1558,7 +1770,72 @@ export type PrismaClientOptions = ({
    * ```
    */
   comments?: runtime.SqlCommenterPlugin[]
+  /**
+   * Optional maximum size for the query plan cache. If not provided, a default size will be used.
+   * A value of `0` can be used to disable the cache entirely. A higher cache size can improve
+   * performance for applications that execute a large number of unique queries, while a smaller
+   * cache size can reduce memory usage.
+   * 
+   * @example
+   * ```
+   * const prisma = new PrismaClient({
+   *   adapter,
+   *   queryPlanCacheMaxSize: 100,
+   * })
+   * ```
+   */
+  queryPlanCacheMaxSize?: number
 }
+
+/**
+ * `PrismaClient` options for connecting to your database through Prisma Accelerate instead of a driver adapter.
+ * 
+ * Learn more: https://pris.ly/d/accelerate
+ */
+export interface PrismaClientOptionsWithAccelerateUrl extends PrismaClientBaseOptions {
+  /**
+   * The Prisma Accelerate connection URL. Use this option to connect to your database through Prisma Accelerate instead of using a driver adapter to connect directly.
+   * 
+   * Learn more: https://pris.ly/d/accelerate
+   */
+  accelerateUrl: string
+  adapter?: never
+}
+
+/**
+ * `PrismaClient` options for connecting to your database through a driver adapter. This is the common case in Prisma 7.
+ * 
+ * Learn more: https://pris.ly/d/driver-adapters
+ */
+export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions {
+  /**
+   * A driver adapter that PrismaClient uses to connect to your database, such as the ones provided by `@prisma/adapter-pg`, `@prisma/adapter-libsql`, `@prisma/adapter-planetscale`, etc.
+   * 
+   * A driver adapter is **required** unless you connect to your database through Prisma Accelerate (in which case use `accelerateUrl` instead).
+   * 
+   * Learn more: https://pris.ly/d/driver-adapters
+   * 
+   * @example
+   * ```ts
+   * import { PrismaPg } from '@prisma/adapter-pg'
+   * import { PrismaClient } from './generated/prisma/client'
+   * 
+   * const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+   * const prisma = new PrismaClient({ adapter })
+   * ```
+   */
+  adapter: runtime.SqlDriverAdapterFactory
+  accelerateUrl?: never
+}
+
+/**
+ * Options passed to the `PrismaClient` constructor.
+ * 
+ * A driver adapter (or, alternatively, a Prisma Accelerate URL) is **required**. See {@link PrismaClientOptionsWithAdapter} and {@link PrismaClientOptionsWithAccelerateUrl} for the two variants. All other properties live in {@link PrismaClientBaseOptions} and are optional.
+ * 
+ * Learn more about driver adapters: https://pris.ly/d/driver-adapters
+ */
+export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   repository?: Prisma.RepositoryOmit
@@ -1570,6 +1847,8 @@ export type GlobalOmitConfig = {
   repoEmbedding?: Prisma.RepoEmbeddingOmit
   chatSession?: Prisma.ChatSessionOmit
   chatMessage?: Prisma.ChatMessageOmit
+  analysisJobRecord?: Prisma.AnalysisJobRecordOmit
+  aiGenerationJob?: Prisma.AiGenerationJobOmit
 }
 
 /* Types for Logging */

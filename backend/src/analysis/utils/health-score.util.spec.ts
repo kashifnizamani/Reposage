@@ -23,7 +23,10 @@ describe('calculateHealthScore', () => {
 
   it('penalises MORE issues more (old formula ignored issue count)', () => {
     const few = calculateHealthScore(issues(10, 'low', 'code_quality'), 20000);
-    const many = calculateHealthScore(issues(500, 'low', 'code_quality'), 20000);
+    const many = calculateHealthScore(
+      issues(500, 'low', 'code_quality'),
+      20000,
+    );
     expect(many).toBeLessThan(few);
   });
 
@@ -35,7 +38,10 @@ describe('calculateHealthScore', () => {
   });
 
   it('caps any repo with a critical issue at grade D (<= 59)', () => {
-    const score = calculateHealthScore(issues(1, 'critical', 'security'), 500000);
+    const score = calculateHealthScore(
+      issues(1, 'critical', 'security'),
+      500000,
+    );
     expect(score).toBeLessThanOrEqual(59);
     expect(getHealthGrade(score)).toBe('D');
   });
@@ -52,14 +58,20 @@ describe('calculateHealthScore', () => {
   });
 
   it('always stays within 0–100', () => {
-    const score = calculateHealthScore(issues(5000, 'critical', 'security'), 1000);
+    const score = calculateHealthScore(
+      issues(5000, 'critical', 'security'),
+      1000,
+    );
     expect(score).toBeGreaterThanOrEqual(0);
     expect(score).toBeLessThanOrEqual(100);
   });
 
   it('weights security above code quality at equal severity', () => {
     const sec = calculateHealthScore(issues(20, 'high', 'security'), 10000);
-    const lint = calculateHealthScore(issues(20, 'high', 'code_quality'), 10000);
+    const lint = calculateHealthScore(
+      issues(20, 'high', 'code_quality'),
+      10000,
+    );
     expect(sec).toBeLessThan(lint);
   });
 });

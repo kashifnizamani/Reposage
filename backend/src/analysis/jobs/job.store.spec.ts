@@ -13,35 +13,41 @@ describe('JobStore', () => {
     jest.useRealTimers();
   });
 
-  it('creates, updates and reads jobs', () => {
-    store.create('j1');
-    store.update('j1', { status: 'running', step: 'Scanning' });
-    expect(store.get('j1')).toMatchObject({ status: 'running', step: 'Scanning' });
+  it('creates, updates and reads jobs', async () => {
+    await store.create('j1');
+    await store.update('j1', { status: 'running', step: 'Scanning' });
+    expect(await store.get('j1')).toMatchObject({
+      status: 'running',
+      step: 'Scanning',
+    });
   });
 
-  it('counts only unfinished jobs as active', () => {
-    store.create('a');
-    store.create('b');
-    store.create('c');
-    store.update('c', { status: 'completed', completedAt: new Date() });
-    expect(store.countActive()).toBe(2);
+  it('counts only unfinished jobs as active', async () => {
+    await store.create('a');
+    await store.create('b');
+    await store.create('c');
+    await store.update('c', { status: 'completed', completedAt: new Date() });
+    expect(await store.countActive()).toBe(2);
   });
 
-  it('purges finished jobs after 1 hour but keeps running ones', () => {
-    store.create('done');
-    store.update('done', { status: 'completed', completedAt: new Date() });
-    store.create('running');
-    store.update('running', { status: 'running' });
+  it('purges finished jobs after 1 hour but keeps running ones', async () => {
+    await store.create('done');
+    await store.update('done', {
+      status: 'completed',
+      completedAt: new Date(),
+    });
+    await store.create('running');
+    await store.update('running', { status: 'running' });
 
     jest.advanceTimersByTime(71 * 60 * 1000); // > 1h old, and the 10-min purge timer has fired since
 
-    expect(store.get('done')).toBeUndefined();
-    expect(store.get('running')).toBeDefined();
+    expect(await store.get('done')).toBeUndefined();
+    expect(await store.get('running')).toBeDefined();
   });
 
-  it('drops stuck (never-finished) jobs after 3 hours', () => {
-    store.create('stuck');
+  it('drops stuck (never-finished) jobs after 3 hours', async () => {
+    await store.create('stuck');
     jest.advanceTimersByTime(3 * 60 * 60 * 1000 + 11 * 60 * 1000);
-    expect(store.get('stuck')).toBeUndefined();
+    expect(await store.get('stuck')).toBeUndefined();
   });
 });

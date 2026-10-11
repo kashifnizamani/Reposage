@@ -1,3 +1,4 @@
+import { sourceUrl } from '../analysis/utils/source-url.util';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { RepoResponseDto } from './dto/repo-response.dto';
@@ -80,6 +81,15 @@ export class RepositoriesService {
             secretsCount: latestReport.secretsCount,
             duplicationCount: latestReport.duplicationCount,
             aiStatus: latestReport.aiStatus,
+            embeddingStatus: latestReport.embeddingStatus,
+            triageStatus: latestReport.triageStatus,
+            triageError: latestReport.triageError,
+            adjustedScore: latestReport.adjustedScore,
+            commitSha: latestReport.commitSha,
+            branch: latestReport.branch,
+            linesOfCode: latestReport.linesOfCode,
+            scanMetadata: latestReport.scanMetadata,
+            scoringVersion: latestReport.scoringVersion,
             aiSummary: latestReport.aiSummary
               ? {
                   executiveSummary: latestReport.aiSummary.executiveSummary,
@@ -88,7 +98,15 @@ export class RepositoriesService {
                   quickWins: latestReport.aiSummary.quickWins as string[],
                 }
               : null,
-            issues: latestReport.issues,
+            issues: latestReport.issues.map((issue) => ({
+              ...issue,
+              sourceUrl: sourceUrl(
+                repo.fullName,
+                latestReport.commitSha,
+                issue.filePath,
+                issue.line,
+              ),
+            })),
           }
         : null,
     };
@@ -119,7 +137,7 @@ export class RepositoriesService {
     try {
       const res = await axios.get(
         `https://api.github.com/repos/${owner}/${repo}`,
-        { headers: { Accept: 'application/vnd.github+json' } },
+        { headers: { Accept: 'application/vnd.github+json' }, timeout: 15_000 },
       );
       repoMeta = res.data;
     } catch {
@@ -128,11 +146,11 @@ export class RepositoriesService {
       );
     }
 
-    const githubRepoId = `${repoMeta.id}-${userId}`;
+    const githubRepoId = String(repoMeta.id);
 
     // Check by the actual githubRepoId that will be used
     const existing = await this.prisma.repository.findUnique({
-      where: { githubRepoId },
+      where: { githubRepoId_ownerId: { githubRepoId, ownerId: userId } },
     });
 
     if (existing) {
@@ -265,6 +283,32 @@ export class RepositoriesService {
     };
   }
 
+  async exportReport(repoId: string, reportId: string) {
+    const report = await this.prisma.analysisReport.findFirst({
+      where: { id: reportId, repositoryId: repoId },
+      include: {
+        repository: { select: { fullName: true } },
+        healthScore: true,
+        aiSummary: true,
+        issues: { orderBy: [{ severityRank: 'asc' }, { filePath: 'asc' }] },
+      },
+    });
+    if (!report) throw new NotFoundException('Report not found');
+    return {
+      ...report,
+      exportedAt: new Date(),
+      issues: report.issues.map((issue) => ({
+        ...issue,
+        sourceUrl: sourceUrl(
+          report.repository.fullName,
+          report.commitSha,
+          issue.filePath,
+          issue.line,
+        ),
+      })),
+    };
+  }
+
   async getRepoHistory(repoId: string): Promise<any[]> {
     const reports = await this.prisma.analysisReport.findMany({
       where: { repositoryId: repoId },
@@ -297,6 +341,9 @@ export class RepositoriesService {
         secretsCount: report.secretsCount,
         duplicationCount: report.duplicationCount,
         aiStatus: report.aiStatus,
+        commitSha: report.commitSha,
+        branch: report.branch,
+        linesOfCode: report.linesOfCode,
         healthScore: score?.score ?? null,
         grade: score?.grade ?? null,
       };
@@ -323,8 +370,18 @@ export class RepositoriesService {
     const limit = filters.limit ?? 50;
     const skip = (page - 1) * limit;
 
+    const latestReports = await this.prisma.analysisReport.findMany({
+      where: {
+        repository: { ownerId: userId },
+        ...(filters.repoId ? { repositoryId: filters.repoId } : {}),
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      distinct: ['repositoryId'],
+      select: { id: true },
+    });
     const where: any = {
       repository: { ownerId: userId },
+      reportId: { in: latestReports.map((report) => report.id) },
     };
 
     if (filters.repoId) where.repositoryId = filters.repoId;
@@ -420,6 +477,13 @@ export class RepositoriesService {
     if (reports.length < 2) return null;
 
     const [latest, previous] = reports;
+    // Legacy reports may have silently truncated their stored findings.
+    if (
+      latest.issues.length !== latest.totalIssues ||
+      previous.issues.length !== previous.totalIssues
+    ) {
+      return null;
+    }
 
     // Scores: use the linked score; fall back to the old "latest two scores" logic
     let latestScore = latest.healthScore?.score ?? null;

@@ -36,6 +36,13 @@ export type AnalysisReportAvgAggregateOutputType = {
   codeQualityCount: number | null
   secretsCount: number | null
   duplicationCount: number | null
+  linesOfCode: number | null
+  impactTotal: number | null
+  legacyScore: number | null
+  durationMs: number | null
+  triageCalls: number | null
+  triageDurationMs: number | null
+  adjustedScore: number | null
 }
 
 export type AnalysisReportSumAggregateOutputType = {
@@ -48,6 +55,13 @@ export type AnalysisReportSumAggregateOutputType = {
   codeQualityCount: number | null
   secretsCount: number | null
   duplicationCount: number | null
+  linesOfCode: number | null
+  impactTotal: number | null
+  legacyScore: number | null
+  durationMs: number | null
+  triageCalls: number | null
+  triageDurationMs: number | null
+  adjustedScore: number | null
 }
 
 export type AnalysisReportMinAggregateOutputType = {
@@ -62,6 +76,20 @@ export type AnalysisReportMinAggregateOutputType = {
   codeQualityCount: number | null
   secretsCount: number | null
   duplicationCount: number | null
+  commitSha: string | null
+  branch: string | null
+  linesOfCode: number | null
+  scoringVersion: string | null
+  embeddingStatus: string | null
+  impactTotal: number | null
+  legacyScore: number | null
+  durationMs: number | null
+  triageStatus: string | null
+  triageError: string | null
+  triageModel: string | null
+  triageCalls: number | null
+  triageDurationMs: number | null
+  adjustedScore: number | null
   aiStatus: string | null
   repositoryId: string | null
 }
@@ -78,6 +106,20 @@ export type AnalysisReportMaxAggregateOutputType = {
   codeQualityCount: number | null
   secretsCount: number | null
   duplicationCount: number | null
+  commitSha: string | null
+  branch: string | null
+  linesOfCode: number | null
+  scoringVersion: string | null
+  embeddingStatus: string | null
+  impactTotal: number | null
+  legacyScore: number | null
+  durationMs: number | null
+  triageStatus: string | null
+  triageError: string | null
+  triageModel: string | null
+  triageCalls: number | null
+  triageDurationMs: number | null
+  adjustedScore: number | null
   aiStatus: string | null
   repositoryId: string | null
 }
@@ -94,6 +136,22 @@ export type AnalysisReportCountAggregateOutputType = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha: number
+  branch: number
+  linesOfCode: number
+  scanMetadata: number
+  scoringVersion: number
+  embeddingStatus: number
+  impactTotal: number
+  legacyScore: number
+  durationMs: number
+  toolDurationsMs: number
+  triageStatus: number
+  triageError: number
+  triageModel: number
+  triageCalls: number
+  triageDurationMs: number
+  adjustedScore: number
   aiStatus: number
   repositoryId: number
   _all: number
@@ -110,6 +168,13 @@ export type AnalysisReportAvgAggregateInputType = {
   codeQualityCount?: true
   secretsCount?: true
   duplicationCount?: true
+  linesOfCode?: true
+  impactTotal?: true
+  legacyScore?: true
+  durationMs?: true
+  triageCalls?: true
+  triageDurationMs?: true
+  adjustedScore?: true
 }
 
 export type AnalysisReportSumAggregateInputType = {
@@ -122,6 +187,13 @@ export type AnalysisReportSumAggregateInputType = {
   codeQualityCount?: true
   secretsCount?: true
   duplicationCount?: true
+  linesOfCode?: true
+  impactTotal?: true
+  legacyScore?: true
+  durationMs?: true
+  triageCalls?: true
+  triageDurationMs?: true
+  adjustedScore?: true
 }
 
 export type AnalysisReportMinAggregateInputType = {
@@ -136,6 +208,20 @@ export type AnalysisReportMinAggregateInputType = {
   codeQualityCount?: true
   secretsCount?: true
   duplicationCount?: true
+  commitSha?: true
+  branch?: true
+  linesOfCode?: true
+  scoringVersion?: true
+  embeddingStatus?: true
+  impactTotal?: true
+  legacyScore?: true
+  durationMs?: true
+  triageStatus?: true
+  triageError?: true
+  triageModel?: true
+  triageCalls?: true
+  triageDurationMs?: true
+  adjustedScore?: true
   aiStatus?: true
   repositoryId?: true
 }
@@ -152,6 +238,20 @@ export type AnalysisReportMaxAggregateInputType = {
   codeQualityCount?: true
   secretsCount?: true
   duplicationCount?: true
+  commitSha?: true
+  branch?: true
+  linesOfCode?: true
+  scoringVersion?: true
+  embeddingStatus?: true
+  impactTotal?: true
+  legacyScore?: true
+  durationMs?: true
+  triageStatus?: true
+  triageError?: true
+  triageModel?: true
+  triageCalls?: true
+  triageDurationMs?: true
+  adjustedScore?: true
   aiStatus?: true
   repositoryId?: true
 }
@@ -168,6 +268,22 @@ export type AnalysisReportCountAggregateInputType = {
   codeQualityCount?: true
   secretsCount?: true
   duplicationCount?: true
+  commitSha?: true
+  branch?: true
+  linesOfCode?: true
+  scanMetadata?: true
+  scoringVersion?: true
+  embeddingStatus?: true
+  impactTotal?: true
+  legacyScore?: true
+  durationMs?: true
+  toolDurationsMs?: true
+  triageStatus?: true
+  triageError?: true
+  triageModel?: true
+  triageCalls?: true
+  triageDurationMs?: true
+  adjustedScore?: true
   aiStatus?: true
   repositoryId?: true
   _all?: true
@@ -271,6 +387,22 @@ export type AnalysisReportGroupByOutputType = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha: string | null
+  branch: string | null
+  linesOfCode: number | null
+  scanMetadata: runtime.JsonValue | null
+  scoringVersion: string | null
+  embeddingStatus: string
+  impactTotal: number | null
+  legacyScore: number | null
+  durationMs: number | null
+  toolDurationsMs: runtime.JsonValue | null
+  triageStatus: string
+  triageError: string | null
+  triageModel: string | null
+  triageCalls: number | null
+  triageDurationMs: number | null
+  adjustedScore: number | null
   aiStatus: string
   repositoryId: string
   _count: AnalysisReportCountAggregateOutputType | null
@@ -280,7 +412,7 @@ export type AnalysisReportGroupByOutputType = {
   _max: AnalysisReportMaxAggregateOutputType | null
 }
 
-type GetAnalysisReportGroupByPayload<T extends AnalysisReportGroupByArgs> = Prisma.PrismaPromise<
+export type GetAnalysisReportGroupByPayload<T extends AnalysisReportGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AnalysisReportGroupByOutputType, T['by']> &
       {
@@ -310,6 +442,22 @@ export type AnalysisReportWhereInput = {
   codeQualityCount?: Prisma.IntFilter<"AnalysisReport"> | number
   secretsCount?: Prisma.IntFilter<"AnalysisReport"> | number
   duplicationCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  commitSha?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  branch?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  linesOfCode?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  scanMetadata?: Prisma.JsonNullableFilter<"AnalysisReport">
+  scoringVersion?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  embeddingStatus?: Prisma.StringFilter<"AnalysisReport"> | string
+  impactTotal?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
+  legacyScore?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
+  durationMs?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  toolDurationsMs?: Prisma.JsonNullableFilter<"AnalysisReport">
+  triageStatus?: Prisma.StringFilter<"AnalysisReport"> | string
+  triageError?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  triageModel?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  triageCalls?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  triageDurationMs?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  adjustedScore?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
   aiStatus?: Prisma.StringFilter<"AnalysisReport"> | string
   repositoryId?: Prisma.StringFilter<"AnalysisReport"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
@@ -330,6 +478,22 @@ export type AnalysisReportOrderByWithRelationInput = {
   codeQualityCount?: Prisma.SortOrder
   secretsCount?: Prisma.SortOrder
   duplicationCount?: Prisma.SortOrder
+  commitSha?: Prisma.SortOrderInput | Prisma.SortOrder
+  branch?: Prisma.SortOrderInput | Prisma.SortOrder
+  linesOfCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  scanMetadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  scoringVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  embeddingStatus?: Prisma.SortOrder
+  impactTotal?: Prisma.SortOrderInput | Prisma.SortOrder
+  legacyScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  toolDurationsMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageStatus?: Prisma.SortOrder
+  triageError?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageModel?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageCalls?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageDurationMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  adjustedScore?: Prisma.SortOrderInput | Prisma.SortOrder
   aiStatus?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   repository?: Prisma.RepositoryOrderByWithRelationInput
@@ -353,6 +517,22 @@ export type AnalysisReportWhereUniqueInput = Prisma.AtLeast<{
   codeQualityCount?: Prisma.IntFilter<"AnalysisReport"> | number
   secretsCount?: Prisma.IntFilter<"AnalysisReport"> | number
   duplicationCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  commitSha?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  branch?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  linesOfCode?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  scanMetadata?: Prisma.JsonNullableFilter<"AnalysisReport">
+  scoringVersion?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  embeddingStatus?: Prisma.StringFilter<"AnalysisReport"> | string
+  impactTotal?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
+  legacyScore?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
+  durationMs?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  toolDurationsMs?: Prisma.JsonNullableFilter<"AnalysisReport">
+  triageStatus?: Prisma.StringFilter<"AnalysisReport"> | string
+  triageError?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  triageModel?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  triageCalls?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  triageDurationMs?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  adjustedScore?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
   aiStatus?: Prisma.StringFilter<"AnalysisReport"> | string
   repositoryId?: Prisma.StringFilter<"AnalysisReport"> | string
   repository?: Prisma.XOR<Prisma.RepositoryScalarRelationFilter, Prisma.RepositoryWhereInput>
@@ -373,6 +553,22 @@ export type AnalysisReportOrderByWithAggregationInput = {
   codeQualityCount?: Prisma.SortOrder
   secretsCount?: Prisma.SortOrder
   duplicationCount?: Prisma.SortOrder
+  commitSha?: Prisma.SortOrderInput | Prisma.SortOrder
+  branch?: Prisma.SortOrderInput | Prisma.SortOrder
+  linesOfCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  scanMetadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  scoringVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  embeddingStatus?: Prisma.SortOrder
+  impactTotal?: Prisma.SortOrderInput | Prisma.SortOrder
+  legacyScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  toolDurationsMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageStatus?: Prisma.SortOrder
+  triageError?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageModel?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageCalls?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageDurationMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  adjustedScore?: Prisma.SortOrderInput | Prisma.SortOrder
   aiStatus?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
   _count?: Prisma.AnalysisReportCountOrderByAggregateInput
@@ -397,6 +593,22 @@ export type AnalysisReportScalarWhereWithAggregatesInput = {
   codeQualityCount?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
   secretsCount?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
   duplicationCount?: Prisma.IntWithAggregatesFilter<"AnalysisReport"> | number
+  commitSha?: Prisma.StringNullableWithAggregatesFilter<"AnalysisReport"> | string | null
+  branch?: Prisma.StringNullableWithAggregatesFilter<"AnalysisReport"> | string | null
+  linesOfCode?: Prisma.IntNullableWithAggregatesFilter<"AnalysisReport"> | number | null
+  scanMetadata?: Prisma.JsonNullableWithAggregatesFilter<"AnalysisReport">
+  scoringVersion?: Prisma.StringNullableWithAggregatesFilter<"AnalysisReport"> | string | null
+  embeddingStatus?: Prisma.StringWithAggregatesFilter<"AnalysisReport"> | string
+  impactTotal?: Prisma.FloatNullableWithAggregatesFilter<"AnalysisReport"> | number | null
+  legacyScore?: Prisma.FloatNullableWithAggregatesFilter<"AnalysisReport"> | number | null
+  durationMs?: Prisma.IntNullableWithAggregatesFilter<"AnalysisReport"> | number | null
+  toolDurationsMs?: Prisma.JsonNullableWithAggregatesFilter<"AnalysisReport">
+  triageStatus?: Prisma.StringWithAggregatesFilter<"AnalysisReport"> | string
+  triageError?: Prisma.StringNullableWithAggregatesFilter<"AnalysisReport"> | string | null
+  triageModel?: Prisma.StringNullableWithAggregatesFilter<"AnalysisReport"> | string | null
+  triageCalls?: Prisma.IntNullableWithAggregatesFilter<"AnalysisReport"> | number | null
+  triageDurationMs?: Prisma.IntNullableWithAggregatesFilter<"AnalysisReport"> | number | null
+  adjustedScore?: Prisma.FloatNullableWithAggregatesFilter<"AnalysisReport"> | number | null
   aiStatus?: Prisma.StringWithAggregatesFilter<"AnalysisReport"> | string
   repositoryId?: Prisma.StringWithAggregatesFilter<"AnalysisReport"> | string
 }
@@ -413,6 +625,22 @@ export type AnalysisReportCreateInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
   issues?: Prisma.IssueCreateNestedManyWithoutReportInput
@@ -432,6 +660,22 @@ export type AnalysisReportUncheckedCreateInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repositoryId: string
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
@@ -451,6 +695,22 @@ export type AnalysisReportUpdateInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
   issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
@@ -470,6 +730,22 @@ export type AnalysisReportUncheckedUpdateInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
@@ -489,6 +765,22 @@ export type AnalysisReportCreateManyInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repositoryId: string
 }
@@ -505,6 +797,22 @@ export type AnalysisReportUpdateManyMutationInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -520,6 +828,22 @@ export type AnalysisReportUncheckedUpdateManyInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -551,6 +875,22 @@ export type AnalysisReportCountOrderByAggregateInput = {
   codeQualityCount?: Prisma.SortOrder
   secretsCount?: Prisma.SortOrder
   duplicationCount?: Prisma.SortOrder
+  commitSha?: Prisma.SortOrder
+  branch?: Prisma.SortOrder
+  linesOfCode?: Prisma.SortOrder
+  scanMetadata?: Prisma.SortOrder
+  scoringVersion?: Prisma.SortOrder
+  embeddingStatus?: Prisma.SortOrder
+  impactTotal?: Prisma.SortOrder
+  legacyScore?: Prisma.SortOrder
+  durationMs?: Prisma.SortOrder
+  toolDurationsMs?: Prisma.SortOrder
+  triageStatus?: Prisma.SortOrder
+  triageError?: Prisma.SortOrder
+  triageModel?: Prisma.SortOrder
+  triageCalls?: Prisma.SortOrder
+  triageDurationMs?: Prisma.SortOrder
+  adjustedScore?: Prisma.SortOrder
   aiStatus?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
@@ -565,6 +905,13 @@ export type AnalysisReportAvgOrderByAggregateInput = {
   codeQualityCount?: Prisma.SortOrder
   secretsCount?: Prisma.SortOrder
   duplicationCount?: Prisma.SortOrder
+  linesOfCode?: Prisma.SortOrder
+  impactTotal?: Prisma.SortOrder
+  legacyScore?: Prisma.SortOrder
+  durationMs?: Prisma.SortOrder
+  triageCalls?: Prisma.SortOrder
+  triageDurationMs?: Prisma.SortOrder
+  adjustedScore?: Prisma.SortOrder
 }
 
 export type AnalysisReportMaxOrderByAggregateInput = {
@@ -579,6 +926,20 @@ export type AnalysisReportMaxOrderByAggregateInput = {
   codeQualityCount?: Prisma.SortOrder
   secretsCount?: Prisma.SortOrder
   duplicationCount?: Prisma.SortOrder
+  commitSha?: Prisma.SortOrder
+  branch?: Prisma.SortOrder
+  linesOfCode?: Prisma.SortOrder
+  scoringVersion?: Prisma.SortOrder
+  embeddingStatus?: Prisma.SortOrder
+  impactTotal?: Prisma.SortOrder
+  legacyScore?: Prisma.SortOrder
+  durationMs?: Prisma.SortOrder
+  triageStatus?: Prisma.SortOrder
+  triageError?: Prisma.SortOrder
+  triageModel?: Prisma.SortOrder
+  triageCalls?: Prisma.SortOrder
+  triageDurationMs?: Prisma.SortOrder
+  adjustedScore?: Prisma.SortOrder
   aiStatus?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
@@ -595,6 +956,20 @@ export type AnalysisReportMinOrderByAggregateInput = {
   codeQualityCount?: Prisma.SortOrder
   secretsCount?: Prisma.SortOrder
   duplicationCount?: Prisma.SortOrder
+  commitSha?: Prisma.SortOrder
+  branch?: Prisma.SortOrder
+  linesOfCode?: Prisma.SortOrder
+  scoringVersion?: Prisma.SortOrder
+  embeddingStatus?: Prisma.SortOrder
+  impactTotal?: Prisma.SortOrder
+  legacyScore?: Prisma.SortOrder
+  durationMs?: Prisma.SortOrder
+  triageStatus?: Prisma.SortOrder
+  triageError?: Prisma.SortOrder
+  triageModel?: Prisma.SortOrder
+  triageCalls?: Prisma.SortOrder
+  triageDurationMs?: Prisma.SortOrder
+  adjustedScore?: Prisma.SortOrder
   aiStatus?: Prisma.SortOrder
   repositoryId?: Prisma.SortOrder
 }
@@ -609,6 +984,13 @@ export type AnalysisReportSumOrderByAggregateInput = {
   codeQualityCount?: Prisma.SortOrder
   secretsCount?: Prisma.SortOrder
   duplicationCount?: Prisma.SortOrder
+  linesOfCode?: Prisma.SortOrder
+  impactTotal?: Prisma.SortOrder
+  legacyScore?: Prisma.SortOrder
+  durationMs?: Prisma.SortOrder
+  triageCalls?: Prisma.SortOrder
+  triageDurationMs?: Prisma.SortOrder
+  adjustedScore?: Prisma.SortOrder
 }
 
 export type AnalysisReportNullableScalarRelationFilter = {
@@ -714,6 +1096,22 @@ export type AnalysisReportCreateWithoutRepositoryInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   issues?: Prisma.IssueCreateNestedManyWithoutReportInput
   aiSummary?: Prisma.AiSummaryCreateNestedOneWithoutReportInput
@@ -732,6 +1130,22 @@ export type AnalysisReportUncheckedCreateWithoutRepositoryInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
   aiSummary?: Prisma.AiSummaryUncheckedCreateNestedOneWithoutReportInput
@@ -779,6 +1193,22 @@ export type AnalysisReportScalarWhereInput = {
   codeQualityCount?: Prisma.IntFilter<"AnalysisReport"> | number
   secretsCount?: Prisma.IntFilter<"AnalysisReport"> | number
   duplicationCount?: Prisma.IntFilter<"AnalysisReport"> | number
+  commitSha?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  branch?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  linesOfCode?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  scanMetadata?: Prisma.JsonNullableFilter<"AnalysisReport">
+  scoringVersion?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  embeddingStatus?: Prisma.StringFilter<"AnalysisReport"> | string
+  impactTotal?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
+  legacyScore?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
+  durationMs?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  toolDurationsMs?: Prisma.JsonNullableFilter<"AnalysisReport">
+  triageStatus?: Prisma.StringFilter<"AnalysisReport"> | string
+  triageError?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  triageModel?: Prisma.StringNullableFilter<"AnalysisReport"> | string | null
+  triageCalls?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  triageDurationMs?: Prisma.IntNullableFilter<"AnalysisReport"> | number | null
+  adjustedScore?: Prisma.FloatNullableFilter<"AnalysisReport"> | number | null
   aiStatus?: Prisma.StringFilter<"AnalysisReport"> | string
   repositoryId?: Prisma.StringFilter<"AnalysisReport"> | string
 }
@@ -795,6 +1225,22 @@ export type AnalysisReportCreateWithoutIssuesInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
   aiSummary?: Prisma.AiSummaryCreateNestedOneWithoutReportInput
@@ -813,6 +1259,22 @@ export type AnalysisReportUncheckedCreateWithoutIssuesInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repositoryId: string
   aiSummary?: Prisma.AiSummaryUncheckedCreateNestedOneWithoutReportInput
@@ -847,6 +1309,22 @@ export type AnalysisReportUpdateWithoutIssuesInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
   aiSummary?: Prisma.AiSummaryUpdateOneWithoutReportNestedInput
@@ -865,6 +1343,22 @@ export type AnalysisReportUncheckedUpdateWithoutIssuesInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   aiSummary?: Prisma.AiSummaryUncheckedUpdateOneWithoutReportNestedInput
@@ -883,6 +1377,22 @@ export type AnalysisReportCreateWithoutHealthScoreInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
   issues?: Prisma.IssueCreateNestedManyWithoutReportInput
@@ -901,6 +1411,22 @@ export type AnalysisReportUncheckedCreateWithoutHealthScoreInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repositoryId: string
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
@@ -935,6 +1461,22 @@ export type AnalysisReportUpdateWithoutHealthScoreInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
   issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
@@ -953,6 +1495,22 @@ export type AnalysisReportUncheckedUpdateWithoutHealthScoreInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
@@ -971,6 +1529,22 @@ export type AnalysisReportCreateWithoutAiSummaryInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repository: Prisma.RepositoryCreateNestedOneWithoutReportsInput
   issues?: Prisma.IssueCreateNestedManyWithoutReportInput
@@ -989,6 +1563,22 @@ export type AnalysisReportUncheckedCreateWithoutAiSummaryInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
   repositoryId: string
   issues?: Prisma.IssueUncheckedCreateNestedManyWithoutReportInput
@@ -1023,6 +1613,22 @@ export type AnalysisReportUpdateWithoutAiSummaryInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repository?: Prisma.RepositoryUpdateOneRequiredWithoutReportsNestedInput
   issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
@@ -1041,6 +1647,22 @@ export type AnalysisReportUncheckedUpdateWithoutAiSummaryInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   repositoryId?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
@@ -1059,6 +1681,22 @@ export type AnalysisReportCreateManyRepositoryInput = {
   codeQualityCount: number
   secretsCount: number
   duplicationCount: number
+  commitSha?: string | null
+  branch?: string | null
+  linesOfCode?: number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: string | null
+  embeddingStatus?: string
+  impactTotal?: number | null
+  legacyScore?: number | null
+  durationMs?: number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: string
+  triageError?: string | null
+  triageModel?: string | null
+  triageCalls?: number | null
+  triageDurationMs?: number | null
+  adjustedScore?: number | null
   aiStatus?: string
 }
 
@@ -1074,6 +1712,22 @@ export type AnalysisReportUpdateWithoutRepositoryInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUpdateManyWithoutReportNestedInput
   aiSummary?: Prisma.AiSummaryUpdateOneWithoutReportNestedInput
@@ -1092,6 +1746,22 @@ export type AnalysisReportUncheckedUpdateWithoutRepositoryInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
   issues?: Prisma.IssueUncheckedUpdateManyWithoutReportNestedInput
   aiSummary?: Prisma.AiSummaryUncheckedUpdateOneWithoutReportNestedInput
@@ -1110,6 +1780,22 @@ export type AnalysisReportUncheckedUpdateManyWithoutRepositoryInput = {
   codeQualityCount?: Prisma.IntFieldUpdateOperationsInput | number
   secretsCount?: Prisma.IntFieldUpdateOperationsInput | number
   duplicationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commitSha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linesOfCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scanMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scoringVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  embeddingStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  impactTotal?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  legacyScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolDurationsMs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  triageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  triageError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageCalls?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  triageDurationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  adjustedScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aiStatus?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -1156,6 +1842,22 @@ export type AnalysisReportSelect<ExtArgs extends runtime.Types.Extensions.Intern
   codeQualityCount?: boolean
   secretsCount?: boolean
   duplicationCount?: boolean
+  commitSha?: boolean
+  branch?: boolean
+  linesOfCode?: boolean
+  scanMetadata?: boolean
+  scoringVersion?: boolean
+  embeddingStatus?: boolean
+  impactTotal?: boolean
+  legacyScore?: boolean
+  durationMs?: boolean
+  toolDurationsMs?: boolean
+  triageStatus?: boolean
+  triageError?: boolean
+  triageModel?: boolean
+  triageCalls?: boolean
+  triageDurationMs?: boolean
+  adjustedScore?: boolean
   aiStatus?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -1177,6 +1879,22 @@ export type AnalysisReportSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   codeQualityCount?: boolean
   secretsCount?: boolean
   duplicationCount?: boolean
+  commitSha?: boolean
+  branch?: boolean
+  linesOfCode?: boolean
+  scanMetadata?: boolean
+  scoringVersion?: boolean
+  embeddingStatus?: boolean
+  impactTotal?: boolean
+  legacyScore?: boolean
+  durationMs?: boolean
+  toolDurationsMs?: boolean
+  triageStatus?: boolean
+  triageError?: boolean
+  triageModel?: boolean
+  triageCalls?: boolean
+  triageDurationMs?: boolean
+  adjustedScore?: boolean
   aiStatus?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -1194,6 +1912,22 @@ export type AnalysisReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   codeQualityCount?: boolean
   secretsCount?: boolean
   duplicationCount?: boolean
+  commitSha?: boolean
+  branch?: boolean
+  linesOfCode?: boolean
+  scanMetadata?: boolean
+  scoringVersion?: boolean
+  embeddingStatus?: boolean
+  impactTotal?: boolean
+  legacyScore?: boolean
+  durationMs?: boolean
+  toolDurationsMs?: boolean
+  triageStatus?: boolean
+  triageError?: boolean
+  triageModel?: boolean
+  triageCalls?: boolean
+  triageDurationMs?: boolean
+  adjustedScore?: boolean
   aiStatus?: boolean
   repositoryId?: boolean
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
@@ -1211,11 +1945,27 @@ export type AnalysisReportSelectScalar = {
   codeQualityCount?: boolean
   secretsCount?: boolean
   duplicationCount?: boolean
+  commitSha?: boolean
+  branch?: boolean
+  linesOfCode?: boolean
+  scanMetadata?: boolean
+  scoringVersion?: boolean
+  embeddingStatus?: boolean
+  impactTotal?: boolean
+  legacyScore?: boolean
+  durationMs?: boolean
+  toolDurationsMs?: boolean
+  triageStatus?: boolean
+  triageError?: boolean
+  triageModel?: boolean
+  triageCalls?: boolean
+  triageDurationMs?: boolean
+  adjustedScore?: boolean
   aiStatus?: boolean
   repositoryId?: boolean
 }
 
-export type AnalysisReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "totalIssues" | "critical" | "high" | "medium" | "low" | "securityCount" | "codeQualityCount" | "secretsCount" | "duplicationCount" | "aiStatus" | "repositoryId", ExtArgs["result"]["analysisReport"]>
+export type AnalysisReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "totalIssues" | "critical" | "high" | "medium" | "low" | "securityCount" | "codeQualityCount" | "secretsCount" | "duplicationCount" | "commitSha" | "branch" | "linesOfCode" | "scanMetadata" | "scoringVersion" | "embeddingStatus" | "impactTotal" | "legacyScore" | "durationMs" | "toolDurationsMs" | "triageStatus" | "triageError" | "triageModel" | "triageCalls" | "triageDurationMs" | "adjustedScore" | "aiStatus" | "repositoryId", ExtArgs["result"]["analysisReport"]>
 export type AnalysisReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   repository?: boolean | Prisma.RepositoryDefaultArgs<ExtArgs>
   issues?: boolean | Prisma.AnalysisReport$issuesArgs<ExtArgs>
@@ -1250,6 +2000,22 @@ export type $AnalysisReportPayload<ExtArgs extends runtime.Types.Extensions.Inte
     codeQualityCount: number
     secretsCount: number
     duplicationCount: number
+    commitSha: string | null
+    branch: string | null
+    linesOfCode: number | null
+    scanMetadata: runtime.JsonValue | null
+    scoringVersion: string | null
+    embeddingStatus: string
+    impactTotal: number | null
+    legacyScore: number | null
+    durationMs: number | null
+    toolDurationsMs: runtime.JsonValue | null
+    triageStatus: string
+    triageError: string | null
+    triageModel: string | null
+    triageCalls: number | null
+    triageDurationMs: number | null
+    adjustedScore: number | null
     aiStatus: string
     repositoryId: string
   }, ExtArgs["result"]["analysisReport"]>
@@ -1690,6 +2456,22 @@ export interface AnalysisReportFieldRefs {
   readonly codeQualityCount: Prisma.FieldRef<"AnalysisReport", 'Int'>
   readonly secretsCount: Prisma.FieldRef<"AnalysisReport", 'Int'>
   readonly duplicationCount: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly commitSha: Prisma.FieldRef<"AnalysisReport", 'String'>
+  readonly branch: Prisma.FieldRef<"AnalysisReport", 'String'>
+  readonly linesOfCode: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly scanMetadata: Prisma.FieldRef<"AnalysisReport", 'Json'>
+  readonly scoringVersion: Prisma.FieldRef<"AnalysisReport", 'String'>
+  readonly embeddingStatus: Prisma.FieldRef<"AnalysisReport", 'String'>
+  readonly impactTotal: Prisma.FieldRef<"AnalysisReport", 'Float'>
+  readonly legacyScore: Prisma.FieldRef<"AnalysisReport", 'Float'>
+  readonly durationMs: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly toolDurationsMs: Prisma.FieldRef<"AnalysisReport", 'Json'>
+  readonly triageStatus: Prisma.FieldRef<"AnalysisReport", 'String'>
+  readonly triageError: Prisma.FieldRef<"AnalysisReport", 'String'>
+  readonly triageModel: Prisma.FieldRef<"AnalysisReport", 'String'>
+  readonly triageCalls: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly triageDurationMs: Prisma.FieldRef<"AnalysisReport", 'Int'>
+  readonly adjustedScore: Prisma.FieldRef<"AnalysisReport", 'Float'>
   readonly aiStatus: Prisma.FieldRef<"AnalysisReport", 'String'>
   readonly repositoryId: Prisma.FieldRef<"AnalysisReport", 'String'>
 }
@@ -1888,6 +2670,11 @@ export type AnalysisReportFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` AnalysisReports.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AnalysisReports.
+   */
   distinct?: Prisma.AnalysisReportScalarFieldEnum | Prisma.AnalysisReportScalarFieldEnum[]
 }
 

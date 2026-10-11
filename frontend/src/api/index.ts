@@ -1,5 +1,12 @@
 import api from "./axios";
-import type { Repo, RepoDetail, AnalysisJob } from "../types";
+import type {
+  Repo,
+  RepoDetail,
+  AnalysisJob,
+  HumanLabel,
+  LabellingQueue,
+  FixSuggestion,
+} from "../types";
 
 // ── Repositories ──────────────────────────────────────────────────────────────
 export const getUserRepos = (userId: string): Promise<Repo[]> =>
@@ -79,4 +86,58 @@ export const sendChatMessage = (
 ): Promise<{ reply: string; sessionId: string; sources: any[] }> =>
   api
     .post(`/chat/${repositoryId}`, { message, repoName, sessionId })
+    .then((r) => r.data);
+
+export async function downloadReport(repoId: string, reportId: string) {
+  const { data } = await api.get(
+    `/repositories/${repoId}/reports/${reportId}/export`,
+  );
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `reposage-${reportId}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+export const getActiveJob = (repoId: string): Promise<AnalysisJob | null> =>
+  api.get(`/analysis/active/${repoId}`).then((response) => response.data);
+
+// ── AI triage (Batch 4) ───────────────────────────────────────────────────────
+export const triageReport = (
+  reportId: string,
+): Promise<{ message: string; status: string }> =>
+  api.post(`/analysis/triage/${reportId}`).then((r) => r.data);
+
+// ── Research: labelling (Batch 4) ─────────────────────────────────────────────
+export const getLabellingQueue = (labeler: 1 | 2): Promise<LabellingQueue> =>
+  api
+    .get("/research/labelling/queue", { params: { labeler } })
+    .then((r) => r.data);
+
+export const labelIssue = (
+  issueId: string,
+  label: HumanLabel,
+  labeler: 1 | 2,
+): Promise<void> =>
+  api
+    .patch(`/research/issues/${issueId}/label`, { label, labeler })
+    .then((r) => r.data);
+
+/** Research mode (Labelling page) is switched on with RESEARCH_MODE=true in the backend .env. */
+export const getResearchStatus = (): Promise<{ enabled: boolean }> =>
+  api.get("/research/status").then((r) => r.data);
+
+/** "Show me the fix": saved AI suggestion, or a new one when refresh = true. */
+export const getFixSuggestion = (
+  issueId: string,
+  refresh = false,
+): Promise<FixSuggestion> =>
+  api
+    .post(
+      `/repositories/issues/${issueId}/fix`,
+      refresh ? { refresh: true } : {},
+    )
     .then((r) => r.data);

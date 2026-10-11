@@ -2,6 +2,7 @@
 # RepoSage backend: NestJS API + the analysis tools it shells out to
 #   git       -> clone repositories
 #   semgrep   -> security scan (Python)
+#   ruff      -> Python code quality
 #   gitleaks  -> secret scan (Go binary)
 #   eslint / jscpd -> installed from package.json (node_modules)
 # ──────────────────────────────────────────────────────────────────────────────
@@ -14,8 +15,8 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends git ca-certificates curl python3 python3-pip \
  && rm -rf /var/lib/apt/lists/*
 
-# Semgrep
-RUN pip3 install --no-cache-dir --break-system-packages semgrep
+# Semgrep (security) + Ruff (Python code quality)
+RUN pip3 install --no-cache-dir --break-system-packages semgrep ruff
 
 # Gitleaks (x64 or arm64)
 RUN case "${TARGETARCH:-amd64}" in \

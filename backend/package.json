@@ -18,7 +18,13 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "test:ci": "jest --ci --coverage --runInBand"
+    "test:ci": "jest --ci --coverage --runInBand",
+    "test:integration": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-integration.json --runInBand",
+    "research:benchmark": "nest build && node dist/research/cli/benchmark.js",
+    "research:sample": "nest build && node dist/research/cli/sample.js",
+    "research:triage-sample": "nest build && node dist/research/cli/triage-sample.js",
+    "research:sonar": "nest build && node dist/research/cli/sonar.js",
+    "research:evaluate": "nest build && node dist/research/cli/evaluate.js"
   },
   "dependencies": {
     "@google/genai": "^2.17.1",
@@ -35,14 +41,14 @@
     "axios": "^1.13.5",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
-    "jscpd": "^4.0.8",
+    "jscpd": "^5.4.0",
     "passport": "^0.7.0",
     "passport-github2": "^0.1.12",
     "passport-jwt": "^4.0.1",
     "prisma": "^7.4.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "simple-git": "^3.32.3",
+    "simple-git": "^4.0.2",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
@@ -99,5 +105,11 @@
     "setupFilesAfterEnv": [
       "<rootDir>/../test/jest.setup.ts"
     ]
+  },
+  "overrides": {
+    "brace-expansion@<1.1.21": "1.1.21",
+    "deepmerge-ts": "8.0.2",
+    "js-yaml": "5.4.3",
+    "mysql2": "3.24.5"
   }
 }

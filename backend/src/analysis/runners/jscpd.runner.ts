@@ -12,7 +12,7 @@ import {
   nodeCommand,
   quote,
   resolveLocalNodeBin,
-  toRepoRelativePath,
+  safeRepoRelativePath,
 } from '../utils/tool-paths.util';
 
 // Preferred: jscpd from RepoSage's own node_modules, run with our own Node.
@@ -40,13 +40,16 @@ export class JscpdRunner implements AnalysisRunner {
       // could pick up a fake jscpd committed by that repo (remote code
       // execution). Now the command always runs from RepoSage's own folder
       // and the repo is only passed as a path to scan.
-      const executable = JSCPD_ENTRY ? nodeCommand(JSCPD_ENTRY) : 'npx jscpd';
+      if (!JSCPD_ENTRY) throw new Error('Local JSCPD installation is missing');
+      const executable = nodeCommand(JSCPD_ENTRY);
 
-      const command = `${executable} ${quote(repoPath)} --reporters json --output ${quote(reportDir)} --silent`;
+      const command = `${executable} ${quote(repoPath)} --ignore "**/node_modules/**,**/.git/**,**/dist/**,**/build/**,**/vendor/**,**/*.svg,**/*.min.js,**/*.min.css,**/*.map,**/*.lock,**/package-lock.json" --min-lines 5 --min-tokens 50 --reporters json --output ${quote(reportDir)} --silent`;
 
       await this.cliUtil.runCommand(command, process.cwd());
 
       if (!existsSync(reportFile)) {
+        // JSCPD exits successfully without writing a report when no file is
+        // large enough to compare (min-lines): that simply means no duplicates.
         return [];
       }
 
@@ -56,7 +59,10 @@ export class JscpdRunner implements AnalysisRunner {
       // jscpd may exit non-zero but still write a report
       if (existsSync(reportFile)) {
         try {
-          return this.parseJscpdOutput(readFileSync(reportFile, 'utf-8'), repoPath);
+          return this.parseJscpdOutput(
+            readFileSync(reportFile, 'utf-8'),
+            repoPath,
+          );
         } catch {
           // fall through to logging
         }
@@ -68,7 +74,7 @@ export class JscpdRunner implements AnalysisRunner {
         stderr: error.stderr,
         stdout: error.stdout,
       });
-      return [];
+      throw new Error('JSCPD scan failed');
     } finally {
       // cleanup report directory
       if (existsSync(reportDir)) {
@@ -86,6 +92,15 @@ export class JscpdRunner implements AnalysisRunner {
     const issues: AnalysisIssue[] = [];
 
     for (const duplication of parsed.duplicates || []) {
+      const filePath = this.toRelative(repoPath, duplication.firstFile.name);
+      const relatedFile = this.toRelative(
+        repoPath,
+        duplication.secondFile.name,
+      );
+      if (!filePath || !relatedFile) {
+        this.logger.warn('Skipping JSCPD duplicate outside the repository');
+        continue;
+      }
       issues.push({
         id: randomUUID(),
 
@@ -94,13 +109,17 @@ export class JscpdRunner implements AnalysisRunner {
         severity: mapDuplicationSeverity(),
 
         title: 'Duplicated Code Block',
-        description: duplication.fragment?.slice(0, 200) || 'Duplicate code',
+        description:
+          `Duplicated code block (${duplication.lines ?? 'unknown'} lines). Compare the two locations to extract shared logic.` +
+          (duplication.fragment
+            ? `\n\n${String(duplication.fragment).slice(0, 300)}`
+            : ''),
 
-        filePath: this.toRelative(repoPath, duplication.firstFile.name),
+        filePath,
         line: duplication.firstFile.start,
         endLine: duplication.firstFile.end,
 
-        relatedFile: this.toRelative(repoPath, duplication.secondFile.name),
+        relatedFile,
       });
     }
 
@@ -112,7 +131,13 @@ export class JscpdRunner implements AnalysisRunner {
    * folder), e.g. "../../tmp/reposage-analysis/repo-x/src/a.js". Resolve them
    * against that folder first, then make them relative to the cloned repo.
    */
-  private toRelative(repoPath: string, reported: string): string {
-    return toRepoRelativePath(repoPath, path.resolve(process.cwd(), reported));
+  private toRelative(repoPath: string, reported: string): string | null {
+    // JSCPD 5 reports relative to the scan root; version 4 used the tool cwd.
+    const absolute = path.isAbsolute(reported)
+      ? reported
+      : reported.startsWith('..')
+        ? path.resolve(process.cwd(), reported)
+        : path.resolve(repoPath, reported);
+    return safeRepoRelativePath(repoPath, absolute);
   }
 }

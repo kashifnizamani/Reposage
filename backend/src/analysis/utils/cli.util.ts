@@ -1,3 +1,4 @@
+import { toolEnvironment } from './tool-environment.util';
 import { exec } from 'child_process';
 import { Injectable, Logger } from '@nestjs/common';
 import { promisify } from 'util';
@@ -30,6 +31,7 @@ export class CliUtil {
         maxBuffer: 1024 * 1024 * 20,
         timeout: timeoutMs,
         windowsHide: true,
+        env: toolEnvironment(),
       });
 
       return { stdout, stderr };

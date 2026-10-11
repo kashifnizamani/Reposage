@@ -20,6 +20,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateIssueStatus } from "../../api";
 import { describeApiError } from "../../api/errors";
 import type { RepoIssue } from "../../types";
+import CodeSnippet from "../common/CodeSnippet";
+import FixSuggestionPanel from "./FixSuggestionPanel";
+import { VERDICT_STYLE } from "./TriageCard";
 
 interface Props {
   issue: RepoIssue | null;
@@ -234,107 +237,113 @@ export default function IssueDetailDrawer({ issue, onClose, repoId }: Props) {
           {/* Body */}
           <Box sx={{ flex: 1, overflowY: "auto", p: 3 }}>
             {/* Status control */}
-            <Box
-              sx={{
-                bgcolor: "rgba(0,0,0,0.2)",
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: 2,
-                p: 2.5,
-                mb: 3,
-              }}
-            >
-              <Typography
+            {repoId && (
+              <Box
                 sx={{
-                  fontFamily: '"Space Mono",monospace',
-                  fontSize: 10,
-                  color: "text.disabled",
-                  letterSpacing: ".08em",
-                  textTransform: "uppercase",
-                  mb: 2,
+                  bgcolor: "rgba(0,0,0,0.2)",
+                  border: "1px solid",
+                  borderColor: "divider",
+                  borderRadius: 2,
+                  p: 2.5,
+                  mb: 3,
                 }}
               >
-                Status
-              </Typography>
-
-              <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-                <Select
-                  value={status}
-                  onChange={(e) => handleStatusChange(e.target.value)}
-                  sx={{ fontSize: 13 }}
-                >
-                  {Object.entries(statusConfig).map(([val, cfg]) => (
-                    <MenuItem key={val} value={val}>
-                      <Box
-                        sx={{ display: "flex", alignItems: "center", gap: 1 }}
-                      >
-                        <Box
-                          sx={{
-                            width: 8,
-                            height: 8,
-                            borderRadius: "50%",
-                            bgcolor: cfg.color,
-                          }}
-                        />
-                        <Typography sx={{ fontSize: 13 }}>
-                          {cfg.label}
-                        </Typography>
-                      </Box>
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <TextField
-                fullWidth
-                size="small"
-                multiline
-                rows={2}
-                placeholder="Add a note (optional)…"
-                value={note}
-                onChange={(e) => handleNoteChange(e.target.value)}
-                sx={{ mb: 2, "& .MuiOutlinedInput-root": { fontSize: 13 } }}
-              />
-
-              {statusChanged && (
-                <Button
-                  fullWidth
-                  variant="contained"
-                  size="small"
-                  onClick={() => mutation.mutate()}
-                  disabled={mutation.isPending}
-                  sx={{ fontSize: 12 }}
-                >
-                  {mutation.isPending ? "Saving…" : "Save Status"}
-                </Button>
-              )}
-
-              {mutation.isError && (
-                <Typography
-                  sx={{ fontSize: 12, color: "error.main", mt: 1, textAlign: "center" }}
-                >
-                  {
-                    describeApiError(
-                      mutation.error,
-                      "Could not save the status. Please try again.",
-                    ).message
-                  }
-                </Typography>
-              )}
-
-              {issue.statusUpdatedAt && !statusChanged && (
                 <Typography
                   sx={{
-                    fontSize: 11,
+                    fontFamily: '"Space Mono",monospace',
+                    fontSize: 10,
                     color: "text.disabled",
-                    textAlign: "center",
+                    letterSpacing: ".08em",
+                    textTransform: "uppercase",
+                    mb: 2,
                   }}
                 >
-                  Updated {new Date(issue.statusUpdatedAt).toLocaleString()}
+                  Status
                 </Typography>
-              )}
-            </Box>
 
+                <FormControl fullWidth size="small" sx={{ mb: 2 }}>
+                  <Select
+                    value={status}
+                    onChange={(e) => handleStatusChange(e.target.value)}
+                    sx={{ fontSize: 13 }}
+                  >
+                    {Object.entries(statusConfig).map(([val, cfg]) => (
+                      <MenuItem key={val} value={val}>
+                        <Box
+                          sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                        >
+                          <Box
+                            sx={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: "50%",
+                              bgcolor: cfg.color,
+                            }}
+                          />
+                          <Typography sx={{ fontSize: 13 }}>
+                            {cfg.label}
+                          </Typography>
+                        </Box>
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <TextField
+                  fullWidth
+                  size="small"
+                  multiline
+                  rows={2}
+                  placeholder="Add a note (optional)…"
+                  value={note}
+                  onChange={(e) => handleNoteChange(e.target.value)}
+                  sx={{ mb: 2, "& .MuiOutlinedInput-root": { fontSize: 13 } }}
+                />
+
+                {statusChanged && (
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    size="small"
+                    onClick={() => mutation.mutate()}
+                    disabled={mutation.isPending}
+                    sx={{ fontSize: 12 }}
+                  >
+                    {mutation.isPending ? "Saving…" : "Save Status"}
+                  </Button>
+                )}
+
+                {mutation.isError && (
+                  <Typography
+                    sx={{
+                      fontSize: 12,
+                      color: "error.main",
+                      mt: 1,
+                      textAlign: "center",
+                    }}
+                  >
+                    {
+                      describeApiError(
+                        mutation.error,
+                        "Could not save the status. Please try again.",
+                      ).message
+                    }
+                  </Typography>
+                )}
+
+                {issue.statusUpdatedAt && !statusChanged && (
+                  <Typography
+                    sx={{
+                      fontSize: 11,
+                      color: "text.disabled",
+                      textAlign: "center",
+                    }}
+                  >
+                    Updated {new Date(issue.statusUpdatedAt).toLocaleString()}
+                  </Typography>
+                )}
+              </Box>
+            )}
             {/* Description */}
             <Box sx={{ mb: 3 }}>
               <Typography
@@ -362,6 +371,134 @@ export default function IssueDetailDrawer({ issue, onClose, repoId }: Props) {
             </Box>
 
             <Divider sx={{ mb: 3 }} />
+
+            {issue.sourceUrl && (
+              <Button
+                href={issue.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{ mb: 2 }}
+              >
+                View analyzed code on GitHub
+              </Button>
+            )}
+            {/* Code (Batch 4) */}
+            {issue.snippet && (
+              <>
+                <Box sx={{ mb: 3 }}>
+                  <Typography
+                    sx={{
+                      fontFamily: '"Space Mono",monospace',
+                      fontSize: 10,
+                      color: "text.disabled",
+                      letterSpacing: ".08em",
+                      textTransform: "uppercase",
+                      mb: 1,
+                    }}
+                  >
+                    Code
+                  </Typography>
+                  <CodeSnippet
+                    snippet={issue.snippet}
+                    startLine={issue.snippetStartLine ?? 1}
+                    highlightFrom={issue.line}
+                    highlightTo={issue.endLine}
+                  />
+                </Box>
+                <Divider sx={{ mb: 3 }} />
+              </>
+            )}
+
+            {/* AI verification (Batch 4) */}
+            {issue.aiVerdict && (
+              <>
+                <Box
+                  sx={{
+                    mb: 3,
+                    p: 2,
+                    borderRadius: 1.5,
+                    border: "1px solid",
+                    borderColor: `${(VERDICT_STYLE[issue.aiVerdict] ?? VERDICT_STYLE.uncertain).color}55`,
+                    bgcolor: `${(VERDICT_STYLE[issue.aiVerdict] ?? VERDICT_STYLE.uncertain).color}0f`,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      mb: 1,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontFamily: '"Space Mono",monospace',
+                        fontSize: 10,
+                        color: "text.disabled",
+                        letterSpacing: ".08em",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      AI verification
+                    </Typography>
+                    <Chip
+                      label={`${(VERDICT_STYLE[issue.aiVerdict] ?? VERDICT_STYLE.uncertain).label}${
+                        issue.aiConfidence != null
+                          ? ` · ${Math.round(issue.aiConfidence * 100)}%`
+                          : ""
+                      }`}
+                      size="small"
+                      sx={{
+                        fontFamily: '"Space Mono",monospace',
+                        fontSize: 10,
+                        height: 20,
+                        color: (
+                          VERDICT_STYLE[issue.aiVerdict] ??
+                          VERDICT_STYLE.uncertain
+                        ).color,
+                        border: `1px solid ${(VERDICT_STYLE[issue.aiVerdict] ?? VERDICT_STYLE.uncertain).color}66`,
+                        bgcolor: "transparent",
+                      }}
+                    />
+                  </Box>
+                  {issue.aiReason && (
+                    <Typography
+                      sx={{
+                        fontSize: 13,
+                        color: "text.secondary",
+                        lineHeight: 1.7,
+                      }}
+                    >
+                      {issue.aiReason}
+                    </Typography>
+                  )}
+                  {issue.aiFix && (
+                    <Typography
+                      sx={{
+                        fontSize: 13,
+                        color: "text.primary",
+                        lineHeight: 1.7,
+                        mt: 1,
+                      }}
+                    >
+                      <Box component="span" sx={{ fontWeight: 700 }}>
+                        Suggested fix:{" "}
+                      </Box>
+                      {issue.aiFix}
+                    </Typography>
+                  )}
+                  <Typography
+                    sx={{ fontSize: 10.5, color: "text.disabled", mt: 1 }}
+                  >
+                    AI-generated — check before acting on it.
+                  </Typography>
+                </Box>
+                <Divider sx={{ mb: 3 }} />
+              </>
+            )}
+
+            {/* AI fix suggestion ("Show me the fix") */}
+            {repoId && <FixSuggestionPanel issue={issue} repoId={repoId} />}
 
             {/* Location */}
             <Box sx={{ mb: 3 }}>

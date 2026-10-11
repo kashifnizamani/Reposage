@@ -1,10 +1,16 @@
+import { AiGenerationWorker } from 'src/ai/ai-generation.worker';
+import { TriageService } from 'src/ai/triage.service';
+import { RequestQuotaGuard } from 'src/common/guards/request-quota.guard';
 import {
   BadRequestException,
   Body,
+  ServiceUnavailableException,
+  Optional,
   Controller,
   Get,
   Logger,
   NotFoundException,
+  UnauthorizedException,
   Param,
   Post,
   Request,
@@ -22,6 +28,7 @@ import { AnalysisJobResponseDto } from './dto/analysis-job-response.dto';
 import { PublicAnalysisDto } from './dto/public-analysis.dto';
 import { parseGithubUrl } from './utils/github-url-parser.util';
 import { AiService } from 'src/ai/ai.service';
+import { OptionalJwtAuthGuard } from 'src/auth/guards/optional-jwt-auth.guard';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { EmbeddingService } from 'src/ai/embedding.service';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -40,22 +47,27 @@ export class AnalysisController {
     private readonly aiService: AiService,
     private readonly embeddingService: EmbeddingService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly aiWorker?: AiGenerationWorker,
+    @Optional() private readonly triageService?: TriageService,
   ) {}
 
   /**
    * GUEST FLOW — no auth required.
    * Accepts a full GitHub URL, parses it, and starts an analysis job.
-   * Results are ephemeral — nothing is saved to DB.
+   * Results expire from the temporary job store; no permanent repository history is created.
    * Poll GET /analysis/jobs/:jobId for progress and results.
    */
   @Post('public')
+  @UseGuards(RequestQuotaGuard)
   @ApiOperation({
     summary: 'Start a public (guest) analysis from a GitHub URL',
     description:
-      'No authentication required. Accepts a GitHub repo URL, runs all analysis tools, and returns a jobId to poll for results. Results are not persisted.',
+      'No authentication required. Accepts a GitHub repo URL, runs all analysis tools, and returns a jobId to poll for results. Results expire after one hour.',
   })
   @ApiOkResponse({ type: AnalysisJobResponseDto })
-  startPublicAnalysis(@Body() dto: PublicAnalysisDto): AnalysisJobResponseDto {
+  async startPublicAnalysis(
+    @Body() dto: PublicAnalysisDto,
+  ): Promise<AnalysisJobResponseDto> {
     let parsed: { owner: string; repo: string };
 
     try {
@@ -64,13 +76,13 @@ export class AnalysisController {
       throw new BadRequestException(error.message);
     }
 
-    // Reuse the exact same job system — no repositoryId means no DB persistence
+    // No repositoryId means no permanent report/issue history.
     const runDto: RunAnalysisDto = {
       owner: parsed.owner,
       repo: parsed.repo,
     };
 
-    const job = this.analysisService.startAnalysis(runDto);
+    const job = await this.analysisService.startAnalysis(runDto);
 
     return {
       jobId: job.id,
@@ -87,7 +99,7 @@ export class AnalysisController {
    * from the database record (not from the request body).
    */
   @Post('run')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RequestQuotaGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Start a background analysis job (authenticated)' })
   @ApiOkResponse({ type: AnalysisJobResponseDto })
@@ -110,7 +122,7 @@ export class AnalysisController {
     const owner = dbOwner && dbRepo ? dbOwner : dto.owner;
     const repoName = dbOwner && dbRepo ? dbRepo : dto.repo;
 
-    const job = this.analysisService.startAnalysis({
+    const job = await this.analysisService.startAnalysis({
       owner,
       repo: repoName,
       repositoryId: repo.id,
@@ -125,18 +137,38 @@ export class AnalysisController {
 
   /**
    * POLLING ENDPOINT — used by both guest and authenticated flows.
-   * Job IDs are random UUIDs, so they can't be guessed.
+   * Guest job IDs are random capabilities; authenticated jobs additionally check ownership.
    */
+  @Get('active/:repositoryId')
+  @UseGuards(JwtAuthGuard)
+  async getActiveJob(
+    @Param('repositoryId') repositoryId: string,
+    @Request() req: any,
+  ) {
+    await assertRepoOwner(this.prisma, repositoryId, req.user.id);
+    const job = await this.analysisService.getActiveJob(repositoryId);
+    return job ? { jobId: job.id, status: job.status, step: job.step } : null;
+  }
+
   @Get('jobs/:jobId')
+  @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Poll job status and result' })
   @ApiOkResponse({ type: AnalysisJobResponseDto })
-  getJob(@Param('jobId') jobId: string): AnalysisJobResponseDto {
-    const job = this.analysisService.getJob(jobId);
+  async getJob(
+    @Param('jobId') jobId: string,
+    @Request() req: any,
+  ): Promise<AnalysisJobResponseDto> {
+    const job = await this.analysisService.getJob(jobId);
 
     if (!job) {
       throw new NotFoundException(`Job ${jobId} not found`);
     }
 
+    if (job.repositoryId) {
+      if (!req.user)
+        throw new UnauthorizedException('Sign in to view this analysis');
+      await assertRepoOwner(this.prisma, job.repositoryId, req.user.id);
+    }
     return {
       jobId: job.id,
       status: job.status,
@@ -147,24 +179,37 @@ export class AnalysisController {
   }
 
   @Post('summarize/:reportId')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RequestQuotaGuard)
   @ApiBearerAuth()
   async summarize(@Param('reportId') reportId: string, @Request() req: any) {
     // Only the owner of the report's repository may trigger AI summarization
     const report = await assertReportOwner(this.prisma, reportId, req.user.id);
 
-    // Run summarization, then embedding sequentially in background
-    this.aiService
-      .summarizeAndStore(reportId)
-      .then(() =>
-        this.embeddingService.embedAndStore(reportId, report.repositoryId),
-      )
-      .catch((err) =>
-        this.logger.error(
-          `Summarize/embed failed for report ${reportId}: ${err?.message ?? err}`,
-        ),
-      );
+    if (!this.aiWorker)
+      throw new ServiceUnavailableException('AI worker unavailable');
+    await this.aiWorker.enqueue(reportId, report.repositoryId);
 
     return { message: 'Summarization started' };
+  }
+
+  /**
+   * AI triage: Gemini verifies the most severe issues of a report as
+   * real problem / false alarm / uncertain, then the adjusted score is computed.
+   * Runs in the background — poll the repository (latestReport.triageStatus).
+   */
+  @Post('triage/:reportId')
+  @UseGuards(JwtAuthGuard, RequestQuotaGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Verify issues with AI (false-positive triage)' })
+  async triage(@Param('reportId') reportId: string, @Request() req: any) {
+    await assertReportOwner(this.prisma, reportId, req.user.id);
+    if (!this.triageService)
+      throw new ServiceUnavailableException('AI verification unavailable');
+
+    const started = await this.triageService.startTriage(reportId);
+    return {
+      message: started ? 'Triage started' : 'Triage is already running',
+      status: 'running',
+    };
   }
 }

@@ -4,10 +4,13 @@ import DashboardIcon from "@mui/icons-material/GridViewRounded";
 import RepoIcon from "@mui/icons-material/AccountTreeRounded";
 import LogoutIcon from "@mui/icons-material/LogoutRounded";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { getResearchStatus } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import AnalyzeIcon from "@mui/icons-material/ManageSearchRounded";
 import SearchIcon from "@mui/icons-material/SearchRounded";
 import BugReportIcon from "@mui/icons-material/BugReportRounded";
+import LabellingIcon from "@mui/icons-material/FactCheckRounded";
 
 const NAV = [
   {
@@ -30,12 +33,30 @@ const NAV = [
     icon: <SearchIcon sx={{ fontSize: 17 }} />,
     path: "/analyze",
   },
+  {
+    label: "Labelling",
+    icon: <LabellingIcon sx={{ fontSize: 17 }} />,
+    path: "/research/labelling",
+  },
 ];
 
 export default function Sidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+
+  // The Labelling page is an internal research tool: only shown when the
+  // backend runs with RESEARCH_MODE=true.
+  const { data: research } = useQuery({
+    queryKey: ["research-status"],
+    queryFn: getResearchStatus,
+    enabled: !!user,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+  const navItems = NAV.filter(
+    (item) => item.path !== "/research/labelling" || research?.enabled,
+  );
 
   return (
     <Box
@@ -110,7 +131,7 @@ export default function Sidebar() {
 
       {/* Nav */}
       <Box sx={{ px: 1.5, flex: 1, pt: 0.5 }}>
-        {NAV.map((item) => {
+        {navItems.map((item) => {
           const active =
             pathname === item.path || pathname.startsWith(item.path + "/");
           return (

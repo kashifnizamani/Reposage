@@ -36,22 +36,23 @@ const MAX_FILES = 20_000; // safety cap for huge repos
  * Never throws — returns 0 if anything goes wrong, and the health score
  * then falls back to its minimum-size assumption.
  */
-export async function countLinesOfCode(repoPath: string): Promise<number> {
+export async function countLinesOfCode(repoPath: string, strict = false): Promise<number> {
   let total = 0;
   let filesSeen = 0;
 
   async function walk(dir: string): Promise<void> {
-    if (filesSeen >= MAX_FILES) return;
+    if (filesSeen >= MAX_FILES) throw new Error('Source line counting exceeded the 20,000-file limit');
 
     let entries: fs.Dirent[];
     try {
       entries = await fs.promises.readdir(dir, { withFileTypes: true });
-    } catch {
+    } catch (error) {
+      if (strict) throw error;
       return;
     }
 
     for (const entry of entries) {
-      if (filesSeen >= MAX_FILES) return;
+      if (filesSeen >= MAX_FILES) throw new Error('Source line counting exceeded the 20,000-file limit');
 
       const fullPath = path.join(dir, entry.name);
 
@@ -87,7 +88,8 @@ export async function countLinesOfCode(repoPath: string): Promise<number> {
 
   try {
     await walk(repoPath);
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return 0;
   }
 

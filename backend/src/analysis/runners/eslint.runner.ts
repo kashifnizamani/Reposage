@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
+import * as os from 'os';
 import { pathToFileURL } from 'url';
 import { CliUtil } from '../utils/cli.util';
 import { AnalysisIssue } from '../dto/analysis-issue.dto';
@@ -11,7 +12,7 @@ import {
   nodeCommand,
   quote,
   resolveLocalNodeBin,
-  toRepoRelativePath,
+  safeRepoRelativePath,
 } from '../utils/tool-paths.util';
 
 // Preferred: run eslint's JS entry with our own Node executable (see tool-paths.util.ts).
@@ -29,7 +30,10 @@ const ESLINT_EXECUTABLE = ESLINT_ENTRY
 const FALLBACK_CONFIG = `
 import tsParser from '${
   pathToFileURL(
-    path.join(process.cwd(), 'node_modules/@typescript-eslint/parser/dist/index.js'),
+    path.join(
+      process.cwd(),
+      'node_modules/@typescript-eslint/parser/dist/index.js',
+    ),
   ).href
 }';
 
@@ -79,8 +83,14 @@ export class EslintRunner implements AnalysisRunner {
   async run(repoPath: string): Promise<AnalysisIssue[]> {
     // Always write our own config — never rely on the repo's config
     // because it may import packages that aren't installed
-    const configPath = path.join(repoPath, INJECTED_CONFIG_NAME);
-    fs.writeFileSync(configPath, FALLBACK_CONFIG, 'utf-8');
+    const configDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'reposage-eslint-'),
+    );
+    const configPath = path.join(configDir, INJECTED_CONFIG_NAME);
+    fs.writeFileSync(configPath, FALLBACK_CONFIG, {
+      encoding: 'utf-8',
+      flag: 'wx',
+    });
 
     try {
       // --no-config-lookup: ignore any config files in the repo
@@ -91,7 +101,7 @@ export class EslintRunner implements AnalysisRunner {
       const { stdout } = await this.cliUtil.runCommand(command, repoPath);
       return this.parseOutput(stdout, repoPath);
     } catch (error: any) {
-      if (error.stdout?.trim()) {
+      if (error.code === 1 && error.stdout?.trim()) {
         try {
           return this.parseOutput(error.stdout, repoPath);
         } catch {
@@ -107,11 +117,11 @@ export class EslintRunner implements AnalysisRunner {
         stderr: error.stderr?.slice(0, 500),
       });
 
-      return [];
+      throw new Error('ESLint scan failed');
     } finally {
       // Always clean up our injected config
       try {
-        fs.unlinkSync(configPath);
+        fs.rmSync(configDir, { recursive: true, force: true });
       } catch {
         // non-critical
       }
@@ -123,7 +133,13 @@ export class EslintRunner implements AnalysisRunner {
     const issues: AnalysisIssue[] = [];
 
     for (const fileResult of results) {
-      const relativePath = toRepoRelativePath(repoPath, fileResult.filePath);
+      const relativePath = safeRepoRelativePath(repoPath, fileResult.filePath);
+      if (!relativePath) {
+        this.logger.warn(
+          `Skipping ESLint result outside the repository: ${fileResult.filePath}`,
+        );
+        continue;
+      }
 
       // Skip anything reported on our own injected config file
       if (relativePath === INJECTED_CONFIG_NAME) continue;

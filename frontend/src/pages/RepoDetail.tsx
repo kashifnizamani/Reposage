@@ -37,12 +37,20 @@ export default function RepoDetail() {
     // Poll while AI summary is still generating
     refetchInterval: (query) => {
       const status = query.state.data?.latestReport?.aiStatus;
-      if (status === "pending") return 3000;
+      if (
+        status === "pending" ||
+        query.state.data?.latestReport?.embeddingStatus === "pending"
+      )
+        return 3000;
+      // Batch 4: follow a running AI verification
+      if (query.state.data?.latestReport?.triageStatus === "running")
+        return 4000;
       return false;
     },
   });
 
-  const { start, isStarting, job, reset } = useAuthAnalysis(repoId!);
+  const { start, isStarting, job, reset, startError, pollError } =
+    useAuthAnalysis(repoId!);
 
   const handleAnalyze = () => {
     if (!repo) return;
@@ -237,6 +245,16 @@ export default function RepoDetail() {
         </Box>
       </motion.div>
 
+      {startError && (
+        <Alert severity="error">
+          Could not start analysis. The analyzer may be busy; please retry.
+        </Alert>
+      )}
+      {pollError && (
+        <Alert severity="error">
+          Could not load job progress. Please retry or refresh.
+        </Alert>
+      )}
       {/* Job progress bar */}
       <JobStatusBar job={job} isStarting={isStarting} />
 

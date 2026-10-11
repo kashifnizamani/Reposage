@@ -1,3 +1,4 @@
+import { RequestQuotaGuard } from 'src/common/guards/request-quota.guard';
 import {
   Body,
   Controller,
@@ -49,16 +50,17 @@ export class ChatController {
 
   // Send a message (only about a repo you own)
   @Post(':repositoryId')
+  @UseGuards(RequestQuotaGuard)
   async chat(
     @Param('repositoryId') repositoryId: string,
     @Body() dto: ChatDto,
     @Request() req: any,
   ) {
-    await assertRepoOwner(this.prisma, repositoryId, req.user.id);
+    const repo = await assertRepoOwner(this.prisma, repositoryId, req.user.id);
 
     return this.chatService.chat(
       repositoryId,
-      dto.repoName,
+      repo.fullName,
       req.user.id,
       dto.message,
       dto.sessionId,
