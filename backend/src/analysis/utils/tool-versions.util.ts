@@ -35,7 +35,10 @@ export function toolVersions(): Promise<Record<string, string>> {
               env: toolEnvironment(),
             },
           );
-          versions[name as string] = result.stdout.trim();
+          // Some tools print their own name first ("ruff 0.17.0")
+          versions[name as string] = result.stdout
+            .trim()
+            .replace(new RegExp(`^${name}\\s+`, 'i'), '');
         } catch {
           versions[name as string] = 'unknown';
         }
