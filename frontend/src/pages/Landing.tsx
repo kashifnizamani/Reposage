@@ -181,8 +181,8 @@ export default function Landing() {
                 lineHeight: 1.7,
               }}
             >
-              Analyze any public GitHub repository instantly. ESLint, Semgrep,
-              Gitleaks, and JSCPD — all in parallel, results in
+              Analyze any public GitHub repository instantly. ESLint, Ruff,
+              Semgrep, Gitleaks, and JSCPD — all in parallel, results in
               seconds.
             </Typography>
 
@@ -414,6 +414,11 @@ export default function Landing() {
             >
               {[
                 { label: "ESLint", desc: "Code quality", color: "#00d4ff" },
+                {
+                  label: "Ruff",
+                  desc: "Python linting",
+                  color: "#34d399",
+                },
                 {
                   label: "Semgrep",
                   desc: "Security scanning",
